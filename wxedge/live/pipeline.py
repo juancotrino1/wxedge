@@ -288,21 +288,24 @@ class Ciclo:
             self.polymarket_ok = True
         for a in av:
             self.aviso(a)
-        # resumen compacto para el historial (solo intervalos activos)
+        # resumen compacto para el historial (solo intervalos activos):
+        # [id de mercado, mejor bid, mejor ask, acciones al bid, acciones al ask, $ a 2 c del bid, $ a 2 c del ask, último]
+        mercado_de = {m.token_yes: m.id for d in self.predicciones.values() for m in d["evento"].mercados if m.token_yes}
         filas = []
         for t, lb in self.libros.items():
             if lb.best_bid is None and lb.best_ask is None:
                 continue
             if (lb.best_ask or 1) <= 0.002 or (lb.best_bid or 0) >= 0.998:
                 continue
-            filas.append({"t": t, "b": lb.best_bid, "a": lb.best_ask,
-                          "bs": lb.bids[0][1] if lb.bids else None, "as": lb.asks[0][1] if lb.asks else None,
-                          "l": lb.last, "db": round(sum(p * s for p, s in lb.bids if p >= (lb.best_bid or 0) - 0.02), 1),
-                          "da": round(evm.depth_within(lb.asks, 0.02), 1)})
+            filas.append([mercado_de.get(t, t), lb.best_bid, lb.best_ask,
+                          round(lb.bids[0][1]) if lb.bids else None, round(lb.asks[0][1]) if lb.asks else None,
+                          round(sum(p * s for p, s in lb.bids if p >= (lb.best_bid or 0) - 0.02)),
+                          round(evm.depth_within(lb.asks, 0.02)), lb.last])
         if filas:
             hora = self.ahora.strftime("%H")
             agregar_jsonl(DATA / "libros" / self.ahora.date().isoformat() / f"{hora}.jsonl",
-                          [{"ts": iso(self.ahora), "libros": filas}])
+                          [{"ts": iso(self.ahora), "campos": ["mercado", "bid", "ask", "acc_bid", "acc_ask", "usd_bid_2c", "usd_ask_2c", "ultimo"],
+                            "libros": filas}])
         # completa el mercado en cada predicción y guarda los registros
         filas_log = []
         for eid, d in self.predicciones.items():
