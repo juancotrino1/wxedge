@@ -438,6 +438,14 @@ class Ciclo:
                     ev_ = evm.evaluate(qq, asks, best_bid, self.p.stake_usd, fee, q_low=q_bajo, side=lado)
                     prof = evm.depth_within(asks, 0.02)
                     nivel, razones = evm.classify(ev_, prof, horas, amb, seg_obj)
+                    # Un mercado líquido rara vez se equivoca por tanto: una discrepancia extrema
+                    # suele ser un error del modelo. Se vigila, pero no se opera.
+                    mid = ev_.mid
+                    if nivel.startswith("candidata") and mid is not None and 0 < mid < 1:
+                        lg = lambda x: math.log(min(max(x, 1e-4), 1 - 1e-4) / (1 - min(max(x, 1e-4), 1 - 1e-4)))
+                        if abs(qq - mid) > 0.30 or abs(lg(qq) - lg(mid)) > 2.5:
+                            nivel = "vigilar"
+                            razones = [f"discrepancia extrema con el mercado ({qq:.2f} vs {mid:.2f}): posible error del modelo"] + razones
                     score, _ = evm.opportunity_score(ev_, prof, horas, amb, seg_obj, pred.sd_c)
                     fila = {
                         "evento": eid, "mercado": m.id, "label": m.label, "lado": lado, "q": r4(qq), "q_bajo": r4(q_bajo),

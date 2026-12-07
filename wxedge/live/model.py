@@ -78,7 +78,8 @@ def parametros_calibracion(cal: dict | None, tipo: str, plazo: int) -> tuple[flo
     else:
         c = cal[tipo]
         n = int(c.get("n") or 0)
-        bias = float(c.get("sesgo") or 0.0) * n / (n + 15.0)  # sesgos con pocos días se encogen
+        n_eff = float(c.get("n_eff") or n)
+        bias = float(c.get("sesgo") or 0.0) * n_eff / (n_eff + 5.0)  # sesgos con pocos días se encogen
         r1, r2 = c.get("rmse1"), c.get("rmse2")
     rm1 = rmse_shrink(r1, n, p.rmse_prior_c, p.rmse_prior_peso)
     rm2 = rmse_shrink(r2, n, p.rmse_prior_c * 1.2, p.rmse_prior_peso)
@@ -188,9 +189,11 @@ def calibrar(prev: dict, obs_diarios: dict[date, dict], tz: str) -> dict:
     """
     zona = ZoneInfo(tz)
     t = np.asarray(prev.get("t", []), dtype=np.int64)
+    ultimo = max(obs_diarios) if obs_diarios else None
     out = {}
     for tipo in ("max", "min"):
         res = {"d1": [], "d2": []}
+        edades = {"d1": [], "d2": []}
         for dia, o in obs_diarios.items():
             if o.get(tipo) is None:
                 continue
@@ -211,15 +214,23 @@ def calibrar(prev: dict, obs_diarios: dict[date, dict], tz: str) -> dict:
                     vals.append(np.nanmax(x) if tipo == "max" else np.nanmin(x))
                 if vals:
                     res[k].append(o[tipo] - float(np.mean(vals)))
+                    edades[k].append((ultimo - dia).days)
         e1, e2 = np.asarray(res["d1"]), np.asarray(res["d2"])
         if e1.size == 0:
             continue
-        sesgo = float(e1.mean())
+        # los días recientes pesan más (vida media de 14 días): el sesgo cambia con la estación
+        w1 = 0.5 ** (np.asarray(edades["d1"]) / 14.0)
+        sesgo = float(np.sum(w1 * e1) / np.sum(w1))
+        n_eff = float(np.sum(w1) ** 2 / np.sum(w1**2))
+        rm1 = float(np.sqrt(np.sum(w1 * (e1 - sesgo) ** 2) / np.sum(w1)))
+        rm2 = None
+        if e2.size:
+            w2 = 0.5 ** (np.asarray(edades["d2"]) / 14.0)
+            rm2 = float(np.sqrt(np.sum(w2 * (e2 - sesgo) ** 2) / np.sum(w2)))
         out[tipo] = {
-            "n": int(e1.size),
-            "sesgo": round(sesgo, 3),
-            "rmse1": round(float(np.sqrt(np.mean((e1 - sesgo) ** 2))), 3),
-            "rmse2": round(float(np.sqrt(np.mean((e2 - sesgo) ** 2))), 3) if e2.size else None,
+            "n": int(e1.size), "n_eff": round(n_eff, 1),
+            "sesgo": round(sesgo, 3), "sesgo_plano": round(float(e1.mean()), 3),
+            "rmse1": round(rm1, 3), "rmse2": None if rm2 is None else round(rm2, 3),
             "mae1_crudo": round(float(np.mean(np.abs(e1))), 3),
         }
     return out

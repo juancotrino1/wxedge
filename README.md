@@ -38,7 +38,7 @@ Predicciones y Estado. Se actualiza solo cada 2 minutos con el último ciclo pub
 |---|---|
 | Candidata | EV neto ≥ $0,03 por acción, EV con margen de seguridad > 0, spread ≤ 0,10, profundidad ≥ $50, > 1 h al cierre |
 | Candidata validada | Lo anterior y, además, ≥ 60 eventos oficiales con log score mejor que el mercado (IC 95 % < 0) y ECE ≤ 0,05 |
-| Vigilar | Diferencia ≥ 5 puntos o EV neto ≥ $0,01 sin pasar todos los filtros |
+| Vigilar | Diferencia ≥ 5 puntos o EV neto ≥ $0,01 sin pasar todos los filtros, o discrepancia extrema con el mercado (más de 30 puntos o un factor > 12 en momios): un mercado líquido rara vez se equivoca tanto, así que se trata como posible error del modelo |
 
 Margen de seguridad: `q_bajo = q − 1,28·√(q(1−q)/200)`. Cada operación simulada recorre el libro real
 del momento con $10 y paga la comisión de Weather (`0,01 · p · (1 − p)` por acción). Máximo 40 abiertas
