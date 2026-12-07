@@ -52,7 +52,7 @@
   "tz": "Europe/Amsterdam",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-07T22:25:00Z"
+  "ultimo_metar": "2026-12-07T22:55:00Z"
  },
  "EPWA": {
   "lat": 52.163,
@@ -195,7 +195,7 @@
   "tz": "America/Los_Angeles",
   "escala": "tenths",
   "fraccion_grupo_t": 1.0,
-  "ultimo_metar": "2026-12-07T21:56:00Z"
+  "ultimo_metar": "2026-12-07T22:56:00Z"
  },
  "LEMD": {
   "lat": 40.466,
