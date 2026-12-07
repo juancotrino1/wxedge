@@ -1,0 +1,134 @@
+{
+ "KORD": {
+  "fecha": "2026-12-07T22:53:18Z",
+  "dias_obs": 45,
+  "max": {
+   "n": 44,
+   "n_eff": 32.2,
+   "sesgo": 1.148,
+   "sesgo_plano": 0.933,
+   "rmse1": 0.787,
+   "rmse2": 1.101,
+   "mae1_crudo": 1.091
+  },
+  "min": {
+   "n": 44,
+   "n_eff": 32.2,
+   "sesgo": 0.633,
+   "sesgo_plano": 0.636,
+   "rmse1": 0.859,
+   "rmse2": 1.321,
+   "mae1_crudo": 0.891
+  }
+ },
+ "KLGA": {
+  "fecha": "2026-12-07T22:53:18Z",
+  "dias_obs": 45,
+  "max": {
+   "n": 44,
+   "n_eff": 32.2,
+   "sesgo": 0.943,
+   "sesgo_plano": 0.851,
+   "rmse1": 0.682,
+   "rmse2": 0.798,
+   "mae1_crudo": 0.91
+  },
+  "min": {
+   "n": 44,
+   "n_eff": 32.2,
+   "sesgo": 2.812,
+   "sesgo_plano": 3.002,
+   "rmse1": 1.26,
+   "rmse2": 1.414,
+   "mae1_crudo": 3.002
+  }
+ },
+ "LFPB": {
+  "fecha": "2026-12-07T22:53:18Z",
+  "dias_obs": 46,
+  "max": {
+   "n": 45,
+   "n_eff": 32.5,
+   "sesgo": -0.031,
+   "sesgo_plano": -0.037,
+   "rmse1": 1.115,
+   "rmse2": 1.094,
+   "mae1_crudo": 0.828
+  },
+  "min": {
+   "n": 45,
+   "n_eff": 32.5,
+   "sesgo": -0.586,
+   "sesgo_plano": -0.657,
+   "rmse1": 1.14,
+   "rmse2": 1.359,
+   "mae1_crudo": 1.027
+  }
+ },
+ "EGLC": {
+  "fecha": "2026-12-07T22:53:18Z",
+  "dias_obs": 46,
+  "max": {
+   "n": 45,
+   "n_eff": 32.5,
+   "sesgo": 0.243,
+   "sesgo_plano": 0.257,
+   "rmse1": 0.748,
+   "rmse2": 0.701,
+   "mae1_crudo": 0.651
+  },
+  "min": {
+   "n": 45,
+   "n_eff": 32.5,
+   "sesgo": 0.172,
+   "sesgo_plano": 0.076,
+   "rmse1": 0.701,
+   "rmse2": 1.085,
+   "mae1_crudo": 0.515
+  }
+ },
+ "EHAM": {
+  "fecha": "2026-12-07T22:53:18Z",
+  "dias_obs": 45,
+  "max": {
+   "n": 45,
+   "n_eff": 32.5,
+   "sesgo": -0.002,
+   "sesgo_plano": -0.02,
+   "rmse1": 0.771,
+   "rmse2": 0.821,
+   "mae1_crudo": 0.619
+  },
+  "min": {
+   "n": 45,
+   "n_eff": 32.5,
+   "sesgo": -0.83,
+   "sesgo_plano": -0.984,
+   "rmse1": 1.238,
+   "rmse2": 1.634,
+   "mae1_crudo": 1.231
+  }
+ },
+ "EDDM": {
+  "fecha": "2026-12-07T22:53:18Z",
+  "dias_obs": 45,
+  "max": {
+   "n": 45,
+   "n_eff": 32.5,
+   "sesgo": -0.786,
+   "sesgo_plano": -0.465,
+   "rmse1": 1.373,
+   "rmse2": 1.509,
+   "mae1_crudo": 1.076
+  },
+  "min": {
+   "n": 45,
+   "n_eff": 32.5,
+   "sesgo": -0.688,
+   "sesgo_plano": -0.836,
+   "rmse1": 1.704,
+   "rmse2": 1.835,
+   "mae1_crudo": 1.579
+  }
+ }
+}
