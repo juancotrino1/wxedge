@@ -415,6 +415,18 @@ class Ciclo:
                 amb = 0.5
             if pred.plazo == 0 and st.get("ultimo_metar") and (self.ahora - parse_iso(st["ultimo_metar"])).total_seconds() > 3 * 3600:
                 amb += 0.15
+            # salvaguardas del modelo preliminar
+            cal_k = self.calib.get(e.icao, {}).get(e.tipo) or {}
+            calibrada = (cal_k.get("n") or 0) >= self.p.min_dias_calibracion
+            mk = d["snap"].get("mercado") or []
+            dif_c = None
+            if mk and all(x is not None for x in mk):
+                m_mod = model.mediana_intervalos(e.brackets, pred.probs)
+                m_mer = model.mediana_intervalos(e.brackets, mk)
+                if m_mod is not None and m_mer is not None:
+                    dif_c = (m_mod - m_mer) * (5 / 9 if e.unidad == "F" else 1.0)
+            d["dif_mediana_c"] = dif_c
+            lejos = dif_c is not None and abs(dif_c) > self.p.max_dif_mediana_rmse * max(pred.rmse_c, 0.5)
             seg_key = "pred_vispera" if pred.plazo >= 1 else "pred_mediodia"
             seg = segs.get(seg_key, {})
             seg_obj = evm.SegmentStats(n_events=seg.get("n", 0),
@@ -446,6 +458,12 @@ class Ciclo:
                         if abs(qq - mid) > 0.30 or abs(lg(qq) - lg(mid)) > 2.5:
                             nivel = "vigilar"
                             razones = [f"discrepancia extrema con el mercado ({qq:.2f} vs {mid:.2f}): posible error del modelo"] + razones
+                    if nivel.startswith("candidata") and lejos:
+                        nivel = "vigilar"
+                        razones = [f"la mediana del modelo se aleja {dif_c:+.1f} °C de la del mercado: posible error del modelo"] + razones
+                    if nivel.startswith("candidata") and not calibrada:
+                        nivel = "vigilar"
+                        razones = ["estación aún sin calibrar: no se opera en papel"] + razones
                     score, _ = evm.opportunity_score(ev_, prof, horas, amb, seg_obj, pred.sd_c)
                     fila = {
                         "evento": eid, "mercado": m.id, "label": m.label, "lado": lado, "q": r4(qq), "q_bajo": r4(q_bajo),

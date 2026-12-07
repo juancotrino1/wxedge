@@ -44,8 +44,10 @@ class Params:
     calib_refresco_h: float = 24.0
     calib_por_ciclo: int = 6          # estaciones calibradas por ciclo (IEM limita la frecuencia)
     # Modelo
-    rmse_prior_c: float = 1.5         # error típico a 1 día si no hay calibración (°C)
-    rmse_prior_peso: float = 10.0     # días equivalentes del valor a priori
+    rmse_prior_c: float = 1.1         # error típico a 1 día si no hay calibración (°C)
+    rmse_prior_peso: float = 5.0      # días equivalentes del valor a priori
+    min_dias_calibracion: int = 20    # sin esto la estación no opera en papel
+    max_dif_mediana_rmse: float = 1.5 # mediana modelo vs mercado > 1,5 errores típicos -> vigilar
     tau_min_c: float = 0.4            # dispersión adicional mínima (°C)
     # Ejecución simulada
     stake_usd: float = 10.0

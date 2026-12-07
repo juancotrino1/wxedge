@@ -40,6 +40,9 @@ Predicciones y Estado. Se actualiza solo cada 2 minutos con el último ciclo pub
 | Candidata validada | Lo anterior y, además, ≥ 60 eventos oficiales con log score mejor que el mercado (IC 95 % < 0) y ECE ≤ 0,05 |
 | Vigilar | Diferencia ≥ 5 puntos o EV neto ≥ $0,01 sin pasar todos los filtros, o discrepancia extrema con el mercado (más de 30 puntos o un factor > 12 en momios): un mercado líquido rara vez se equivoca tanto, así que se trata como posible error del modelo |
 
+Salvaguardas del modelo preliminar: no se opera en papel en estaciones sin al menos 20 días de
+calibración, ni cuando la mediana del modelo se aleja del mercado más de 1,5 errores típicos.
+
 Margen de seguridad: `q_bajo = q − 1,28·√(q(1−q)/200)`. Cada operación simulada recorre el libro real
 del momento con $10 y paga la comisión de Weather (`0,01 · p · (1 − p)` por acción). Máximo 40 abiertas
 y 2 por evento.

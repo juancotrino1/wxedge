@@ -84,11 +84,11 @@ def parametros_calibracion(cal: dict | None, tipo: str, plazo: int) -> tuple[flo
     rm1 = rmse_shrink(r1, n, p.rmse_prior_c, p.rmse_prior_peso)
     rm2 = rmse_shrink(r2, n, p.rmse_prior_c * 1.2, p.rmse_prior_peso)
     if plazo <= 0:
-        rm = max(0.85 * rm1, 0.75)
+        rm = max(0.85 * rm1, 0.5)
     elif plazo == 1:
-        rm = max(rm1, 0.9)
+        rm = max(rm1, 0.6)
     else:
-        rm = max(rm2, 1.0) * (1.15 ** max(0, plazo - 2))
+        rm = max(rm2, 0.7) * (1.15 ** max(0, plazo - 2))
     return bias, rm, n
 
 
@@ -234,3 +234,20 @@ def calibrar(prev: dict, obs_diarios: dict[date, dict], tz: str) -> dict:
             "mae1_crudo": round(float(np.mean(np.abs(e1))), 3),
         }
     return out
+
+
+def mediana_intervalos(brackets: list[Bracket], probs) -> float | None:
+    """Mediana aproximada (en la unidad del mercado) de una distribución sobre intervalos."""
+    p = np.asarray([0.0 if x is None else float(x) for x in probs], dtype=float)
+    if p.sum() <= 0:
+        return None
+    p = p / p.sum()
+    c = np.cumsum(p)
+    i = int(min(np.searchsorted(c, 0.5), len(p) - 1))
+    b = brackets[i]
+    ancho = 2 if b.unit == "F" else 1
+    lo = b.lo if b.lo is not None else b.hi - ancho + 1
+    hi = b.hi if b.hi is not None else b.lo + ancho - 1
+    prev = c[i - 1] if i > 0 else 0.0
+    frac = (0.5 - prev) / max(p[i], 1e-9)
+    return float(lo - 0.5 + frac * (hi - lo + 1))
