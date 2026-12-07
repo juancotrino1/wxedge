@@ -1,0 +1,54 @@
+name: Ciclo WXEDGE
+
+on:
+  schedule:
+    - cron: "4,19,34,49 * * * *"   # cada 15 minutos (GitHub puede retrasarlo)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: ciclo
+  cancel-in-progress: false
+
+jobs:
+  ciclo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Instalar dependencias
+        run: pip install -q -r requirements.txt
+      - name: Ciclo (datos reales, operación solo en papel)
+        run: python -m wxedge.live ciclo
+      - name: Guardar datos en el repositorio
+        run: |
+          git config user.name "wxedge-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if ! git diff --cached --quiet; then
+            git commit -q -m "datos $(date -u +%Y-%m-%dT%H:%MZ)"
+            for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 7; done
+          fi
+      - name: Preparar tablero
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  publicar:
+    needs: ciclo
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

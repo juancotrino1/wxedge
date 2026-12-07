@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>WXEDGE · En vivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Terminal cuantitativa: grafito; cian = modelo, violeta = mercado; verde/rojo solo para resultados y EV. */
+:root{color-scheme:dark;--bg:#0b0e13;--p1:#10151c;--p2:#151b24;--p3:#1b2330;--line:#222c39;--grid:#1c2531;
+--ink:#e4e9f0;--ink2:#9aa6b5;--ink3:#6b7787;--model:#1FB0C2;--mkt:#9B7DF7;--base:#8B97A6;--good:#3DDC97;--bad:#FF5C6C;
+--risk:#FF9F43;--mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+--sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans);overflow-x:clip}
+.n,.mono,td.n{font-family:var(--mono);font-variant-numeric:tabular-nums}
+a{color:var(--model)}button,select,input{font:inherit;color:inherit}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px max(2vw,12px);background:var(--p1);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.brand{font:600 15px var(--mono);letter-spacing:.02em}.brand small{font:400 13px var(--sans);color:var(--ink2);margin-left:8px}
+.badge{font:600 11px var(--mono);padding:3px 8px;border-radius:4px;white-space:nowrap}
+.b-live{color:#04120c;background:var(--good)}.b-warn{color:#1a1300;background:repeating-linear-gradient(135deg,#f0b84c 0 6px,#e3a634 6px 12px)}
+.status{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.chip{font:500 12px var(--mono);border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--ink2);white-space:nowrap}
+.chip b{color:var(--ink);font-weight:500}.chip.ok b{color:var(--good)}.chip.bad b{color:var(--bad)}
+.banner{padding:8px max(2vw,12px);background:#1d1606;color:#f3d79a;border-bottom:1px solid #3a2c0c;font-size:13px}
+.banner.err{background:#260d11;color:#ffc2c8;border-color:#4a1820}
+.tabs{display:flex;gap:2px;padding:0 max(2vw,12px);background:var(--p1);border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs a{flex:none;padding:10px 14px;color:var(--ink2);text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--ink)}
+main{padding:14px max(2vw,12px) 48px;max-width:1500px;margin:0 auto}
+section[hidden]{display:none}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.kpi{background:var(--p1);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.kpi span{display:block;color:var(--ink2);font-size:12px}.kpi b{font:500 20px var(--mono)}.kpi i{display:block;font-style:normal;color:var(--ink3);font-size:12px}
+.panel{background:var(--p1);border:1px solid var(--line);border-radius:8px;margin-bottom:12px}
+.ph{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.ph h2{margin:0;font-size:13px;font-weight:600}.pb{padding:10px 12px}
+.note{color:var(--ink3);font-size:12px}.muted{color:var(--ink2)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}.top{position:static}.status{margin-left:0}}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font-weight:500;color:var(--ink2);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--p1)}
+td{padding:6px 8px;border-bottom:1px solid var(--grid);white-space:nowrap;vertical-align:top}
+td.wrap{white-space:normal;min-width:220px}
+th.n,td.n{text-align:right}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--p2)}
+.pill{display:inline-block;font:500 11px var(--mono);padding:1px 6px;border-radius:4px;border:1px solid var(--line);color:var(--ink2)}
+.l-candidata_validada{color:#04120c;background:var(--good);border-color:var(--good)}
+.l-candidata{color:var(--good);border-color:#1f5a43}.l-vigilar{color:var(--risk);border-color:#5a3a16}
+.r-ok{color:var(--good)}.r-bad{color:var(--bad)}.r-prov{color:var(--risk)}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.filters select,.filters input{background:var(--p2);border:1px solid var(--line);border-radius:6px;padding:5px 8px;min-height:32px}
+.ev-card{border-top:1px solid var(--grid)}
+.ev-head{display:grid;grid-template-columns:minmax(150px,1.4fr) repeat(5,minmax(80px,1fr));gap:6px 12px;padding:10px 12px;cursor:pointer;align-items:center}
+.ev-head:hover{background:var(--p2)}
+.ev-head .t{font-weight:600}.ev-head .s{color:var(--ink2);font-size:12px}
+@media(max-width:700px){.ev-head{grid-template-columns:1fr 1fr}.ev-head>div:first-child{grid-column:1/-1}}
+.ev-body{padding:4px 12px 14px;background:var(--p2)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink2);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.empty{padding:22px 12px;color:var(--ink2);text-align:center}
+#tip{position:fixed;pointer-events:none;z-index:50;background:#0e131a;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:12px/1.4 var(--mono);color:var(--ink);max-width:320px;display:none;white-space:pre-line}
+.health{display:flex;gap:2px;flex-wrap:wrap}.health span{width:8px;height:16px;border-radius:2px;background:var(--good)}
+.health span.f{background:var(--bad)}.health span.w{background:var(--risk)}
+details summary{cursor:pointer;color:var(--ink2)}
+code{font-family:var(--mono);font-size:12px;color:var(--ink2)}
+.bb{display:grid;gap:3px}.bb-r{display:grid;grid-template-columns:104px minmax(0,1fr) 52px;gap:8px;align-items:center;font-size:12px}
+.bb-l{text-align:right;color:var(--ink2)}.bb-t{display:grid;gap:2px}.bb-t i{display:block;height:7px;border-radius:2px}
+.bb-v{text-align:right;font-size:11px;line-height:1.15}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">WXEDGE<small>Mercados de temperatura · en vivo</small></div>
+  <span class="badge b-live">DATOS REALES</span>
+  <span class="badge b-warn" title="El modelo todavía no tiene ventaja validada frente al mercado">MODELO NO VALIDADO · OPERACIÓN EN PAPEL</span>
+  <div class="status" id="status"></div>
+</header>
+<div id="banners"></div>
+<nav class="tabs" id="tabs">
+  <a href="#resumen">Resumen</a><a href="#mercados">Mercados</a><a href="#senales">Señales</a>
+  <a href="#papel">Operación en papel</a><a href="#predicciones">Predicciones</a><a href="#estado">Estado</a>
+</nav>
+<main>
+<section id="v-resumen"></section>
+<section id="v-mercados" hidden></section>
+<section id="v-senales" hidden></section>
+<section id="v-papel" hidden></section>
+<section id="v-predicciones" hidden></section>
+<section id="v-estado" hidden></section>
+</main>
+<div id="tip"></div>
+<script>
+"use strict";
+let D = null, abierto = new Set(), filtros = {fecha: "", ciudad: "", tipo: ""};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = (x, d = 2) => (x === null || x === undefined || Number.isNaN(x)) ? "—" : Number(x).toFixed(d);
+const pct = (x, d = 1) => (x === null || x === undefined) ? "—" : (100 * x).toFixed(d) + " %";
+const usd = x => (x === null || x === undefined) ? "—" : (x < 0 ? "−" : "") + "$" + Math.abs(x).toFixed(2);
+const sgn = (x, d = 3) => (x === null || x === undefined) ? "—" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(d);
+const cls = x => x > 0 ? "pos" : x < 0 ? "neg" : "";
+const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const fh = iso => iso ? new Date(iso).toLocaleString("es-CO", {day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit"}) : "—";
+const hace = iso => { if (!iso) return "—"; const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 1 ? "hace <1 min" : m < 60 ? `hace ${m} min` : `hace ${Math.floor(m / 60)} h ${m % 60} min`; };
+const tipoTxt = t => t === "max" ? "Máxima" : "Mínima";
+const NIVEL = {candidata_validada: "Candidata validada", candidata: "Candidata", vigilar: "Vigilar", no_accionable: "—"};
+const nivel = (n, lado) => n && n !== "no_accionable" ? `<span class="pill l-${n}">${lado ? (lado === "YES" ? "Sí · " : "No · ") : ""}${NIVEL[n]}</span>` : "";
+const fechaTxt = f => new Date(f + "T12:00:00Z").toLocaleDateString("es-CO", {weekday: "short", day: "2-digit", month: "short"});
+
+// ------------------------------------------------------------------ carga
+async function cargar() {
+  try {
+    const r = await fetch("data.json?t=" + Date.now(), {cache: "no-store"});
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    D = await r.json();
+    pintar();
+  } catch (e) {
+    $("#banners").innerHTML = `<div class="banner err">No se pudo leer data.json (${esc(e.message)}). El primer ciclo puede tardar unos minutos en publicarse.</div>`;
+  }
+}
+
+function pintar() {
+  const s = D.salud || {}, et = s.etapas || {};
+  const malas = Object.entries(et).filter(([, v]) => !v.ok);
+  const pm = s.polymarket_accesible;
+  $("#status").innerHTML = [
+    `<span class="chip">ciclo <b>${hace(D.generado)}</b></span>`,
+    `<span class="chip ${pm === false ? "bad" : "ok"}">Polymarket <b>${pm === false ? "sin acceso" : "ok"}</b></span>`,
+    `<span class="chip ${malas.length ? "bad" : "ok"}">etapas <b>${malas.length ? malas.length + " con error" : "ok"}</b></span>`,
+    `<span class="chip">modelo <b>${esc(D.version)}</b></span>`,
+    `<span class="chip">hora <b>${esc(tz)}</b></span>`].join("");
+  const min = (Date.now() - new Date(D.generado)) / 60000;
+  let b = "";
+  if (min > 45) b += `<div class="banner err">El último ciclo fue ${hace(D.generado)}. GitHub puede retrasar las ejecuciones programadas; si pasa de 2 horas, revisa la pestaña Estado.</div>`;
+  if (pm === false) b += `<div class="banner err">Polymarket no respondió en el último ciclo: sin precios nuevos ni señales.</div>`;
+  $("#banners").innerHTML = b;
+  vResumen(); vMercados(); vSenales(); vPapel(); vPredicciones(); vEstado();
+}
+
+// ------------------------------------------------------------------ gráficos
+function lineChart(el, series, opts = {}) {
+  const W = el.clientWidth || 600, H = opts.h || 220, m = {l: 56, r: 14, t: 12, b: 26};
+  const pts = series.flatMap(s => s.pts);
+  if (!pts.length) { el.innerHTML = `<div class="empty">${opts.vacio || "Sin datos todavía"}</div>`; return; }
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y).concat([0]);
+  let x0 = Math.min(...xs, 0), x1 = Math.max(...xs); if (x0 === x1) { x1 = x0 + 1; }
+  let y0 = Math.min(...ys), y1 = Math.max(...ys); if (y0 === y1) { y0 -= 1; y1 += 1; }
+  const pad = (y1 - y0) * 0.08; y0 -= pad; y1 += pad;
+  m.b = 34;
+  const X = x => m.l + (x - x0) / (x1 - x0) * (W - m.l - m.r), Y = y => m.t + (1 - (y - y0) / (y1 - y0)) * (H - m.t - m.b);
+  const ticks = 4, g = [];
+  for (let i = 0; i <= ticks; i++) { const v = y0 + (y1 - y0) * i / ticks; g.push(`<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end" fill="var(--ink3)" font-size="11" font-family="var(--mono)">${opts.fy ? opts.fy(v) : v.toFixed(1)}</text>`); }
+  const xt = [...new Set([x0, Math.round((x0 + x1) / 2), x1])].map(v => `<text x="${X(v)}" y="${H - 6}" text-anchor="middle" fill="var(--ink3)" font-size="11" font-family="var(--mono)">${v}</text>`).join("") +
+    `<text x="${W - m.r}" y="${H - 18}" text-anchor="end" fill="var(--ink3)" font-size="11">operaciones liquidadas →</text>`;
+  const lines = series.map(s => `<polyline fill="none" stroke="${s.color}" stroke-width="2" ${s.dash ? 'stroke-dasharray="5 4"' : ""} points="${s.pts.map(p => X(p.x) + "," + Y(p.y)).join(" ")}"/>` +
+    s.pts.map(p => `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="7" fill="transparent" data-tip="${esc(s.name + " · operación " + p.x + "\n" + fh(p.ts) + "\n" + (opts.fy ? opts.fy(p.y) : p.y))}"/>`).join("")).join("");
+  el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="${esc(opts.label || "")}"><line x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--base)" stroke-opacity=".5"/>${g.join("")}${xt}${lines}</svg>`;
+}
+
+function bracketBars(ev) {
+  const rows = ev.brackets, mx = Math.max(0.05, ...rows.map(r => Math.max(r.q || 0, r.mercado || 0)));
+  return `<div class="legend" style="margin-bottom:6px"><span><i style="background:var(--model)"></i>Modelo (probabilidad)</span><span><i style="background:var(--mkt)"></i>Mercado (precio mostrado)</span></div>
+  <div class="bb" role="img" aria-label="Probabilidad del modelo frente al precio por intervalo">${rows.map(r => `<div class="bb-r" data-tip="${esc(`${r.label}\nModelo: ${pct(r.q, 1)}\nMercado: ${r.mercado == null ? "—" : fmt(r.mercado, 3)}\nEV neto Sí: ${sgn(r.ev_yes)} · No: ${sgn(r.ev_no)}`)}">
+    <span class="bb-l n">${esc(r.label)}</span>
+    <span class="bb-t"><i style="width:${Math.max(0.4, (r.q || 0) / mx * 100)}%;background:var(--model)"></i><i style="width:${r.mercado == null ? 0 : Math.max(0.4, r.mercado / mx * 100)}%;background:var(--mkt)"></i></span>
+    <span class="bb-v n">${pct(r.q, 0)}<br><span class="muted">${r.mercado == null ? "—" : fmt(r.mercado, 2)}</span></span></div>`).join("")}</div>`;
+}
+
+// ------------------------------------------------------------------ vistas
+function vResumen() {
+  const pr = D.papel.resumen, liq = pr.todas_liquidadas || {}, sv = D.segmentos.pred_vispera || {}, sm = D.segmentos.pred_mediodia || {};
+  const cand = D.senales.filter(s => s.nivel.startsWith("candidata")).length;
+  const hist = (D.historial || []).slice(-96);
+  $("#v-resumen").innerHTML = `
+  <div class="kpis">
+    <div class="kpi"><span>Eventos con modelo</span><b>${D.eventos.length}</b><i>${(n => n + (n === 1 ? " estación" : " estaciones"))(Object.values(D.estaciones).filter(e => e.modelada).length)}</i></div>
+    <div class="kpi"><span>Señales candidatas</span><b>${cand}</b><i>${D.senales.length - cand} para vigilar</i></div>
+    <div class="kpi"><span>Papel: abiertas</span><b>${pr.abiertas}</b><i>${usd(pr.expuesto_usd)} expuestos · EV ${usd(pr.ev_abiertas)}</i></div>
+    <div class="kpi"><span>Papel: liquidadas</span><b>${liq.n || 0}</b><i>${liq.n ? `${liq.aciertos} aciertos (${pct(liq.tasa_acierto, 0)})` : "aún ninguna"}</i></div>
+    <div class="kpi"><span>P&amp;L en papel</span><b class="${cls(liq.pnl)}">${liq.n ? usd(liq.pnl) : "—"}</b><i>${liq.n ? `EV esperado ${usd(liq.ev_esperado)} · ROI ${pct(liq.roi)}` : "sin resultados"}</i></div>
+    <div class="kpi"><span>Favorito acertado (víspera)</span><b>${sv.n_total ? pct(sv.aciertos_modelo, 0) : "—"}</b><i>${sv.n ? `mercado ${pct(sv.aciertos_mercado, 0)} · n=${sv.n}` : "esperando resultados oficiales"}</i></div>
+  </div>
+  <div class="grid2">
+    <div class="panel"><div class="ph"><h2>P&amp;L acumulado en papel</h2><div class="legend"><span><i style="background:var(--model)"></i>Realizado</span><span><i style="background:var(--base)"></i>EV esperado al abrir</span></div></div>
+      <div class="pb"><div id="ch-pnl"></div><p class="note">Si el realizado queda sistemáticamente por debajo del esperado, el modelo sobreestima su ventaja (maldición del ganador).</p></div></div>
+    <div class="panel"><div class="ph"><h2>Modelo frente al mercado (resultados oficiales)</h2></div><div class="pb tw">
+      <table><thead><tr><th>Registro</th><th class="n">n</th><th class="n">Acierto modelo</th><th class="n">Acierto mercado</th><th class="n">Log modelo</th><th class="n">Log mercado</th><th class="n">Dif. (IC 95 %)</th><th>Validado</th></tr></thead><tbody>
+      ${[["Víspera", sv], ["Mismo día", sm]].map(([n, s]) => `<tr><td>${n}</td><td class="n">${s.n || 0}</td><td class="n">${pct(s.aciertos_modelo, 0)}</td><td class="n">${pct(s.aciertos_mercado, 0)}</td><td class="n">${fmt(s.log_modelo, 3)}</td><td class="n">${fmt(s.log_mercado, 3)}</td><td class="n">${s.dif_log == null ? "—" : sgn(s.dif_log) + (s.ic_inf != null ? ` (${sgn(s.ic_inf)} a ${sgn(s.ic_sup)})` : "")}</td><td>${s.validado ? '<span class="r-ok">Sí</span>' : "No"}</td></tr>`).join("")}
+      </tbody></table>
+      <p class="note">Log score: menor es mejor. Se considera validado con al menos 60 eventos, IC 95 % por debajo de cero y error de calibración ≤ 0,05. Hasta entonces ninguna señal pasa de “candidata”.</p></div></div>
+  </div>
+  <div class="panel"><div class="ph"><h2>Ciclos recientes</h2><span class="note">cada barra es un ciclo de ~15 min · verde = todas las etapas bien</span></div>
+    <div class="pb"><div class="health">${hist.map(h => `<span class="${h.ok ? "" : "f"}" data-tip="${esc(fh(h.inicio) + "\n" + (h.ok ? "sin errores" : "con errores") + "\nPolymarket: " + (h.polymarket === false ? "sin acceso" : "ok") + "\n" + (h.duracion_s || "—") + " s")}"></span>`).join("")}</div></div></div>`;
+  lineChart($("#ch-pnl"), [
+    {name: "EV esperado", color: "var(--base)", dash: true, pts: D.papel.curva.map((p, i) => ({x: i + 1, y: p.ev, ts: p.ts}))},
+    {name: "P&L realizado", color: "var(--model)", pts: D.papel.curva.map((p, i) => ({x: i + 1, y: p.pnl, ts: p.ts}))}],
+    {fy: v => usd(v), label: "P&L acumulado", vacio: "Aún no hay operaciones liquidadas. Las primeras se cierran cuando termina el día de su evento."});
+}
+
+function vMercados() {
+  const evs = D.eventos;
+  const fechas = [...new Set(evs.map(e => e.fecha))].sort(), ciudades = [...new Set(evs.map(e => e.ciudad))].sort();
+  const sel = (id, vals, cur, todo, lab = v => v) => `<select id="${id}"><option value="">${todo}</option>${vals.map(v => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(lab(v))}</option>`).join("")}</select>`;
+  const lista = evs.filter(e => (!filtros.fecha || e.fecha === filtros.fecha) && (!filtros.ciudad || e.ciudad === filtros.ciudad) && (!filtros.tipo || e.tipo === filtros.tipo));
+  $("#v-mercados").innerHTML = `
+  <div class="filters">${sel("f-fecha", fechas, filtros.fecha, "Todas las fechas", fechaTxt)}${sel("f-ciudad", ciudades, filtros.ciudad, "Todas las ciudades")}${sel("f-tipo", ["max", "min"], filtros.tipo, "Máximas y mínimas", tipoTxt)}<span class="note">${lista.length} eventos · clic para ver los intervalos</span></div>
+  <div class="panel">${lista.length ? lista.map(e => {
+    const u = "°" + e.unidad, best = e.brackets.reduce((a, r) => Math.max(a, r.ev_yes ?? -9, r.ev_no ?? -9), -9);
+    const lv = e.brackets.flatMap(r => [r.nivel_yes, r.nivel_no]).filter(x => x && x !== "no_accionable");
+    const top = lv.includes("candidata_validada") ? "candidata_validada" : lv.includes("candidata") ? "candidata" : lv.length ? "vigilar" : null;
+    return `<div class="ev-card"><div class="ev-head" data-ev="${esc(e.id)}">
+      <div><div class="t">${esc(e.ciudad)} · ${tipoTxt(e.tipo)} ${nivel(top)}</div><div class="s">${fechaTxt(e.fecha)} · ${esc(e.icao)} · ${e.en_curso ? "en curso" : "faltan " + Math.max(0, Math.round(e.horas_al_cierre - 24)) + " h para empezar"}</div></div>
+      <div><div class="s">Observado hoy</div><div class="n">${e.obs == null ? "—" : e.obs + u}</div></div>
+      <div><div class="s">Modelo (mediana, 80 %)</div><div class="n">${fmt(e.p50, 1)}${u} <span class="muted">${fmt(e.p10, 0)}–${fmt(e.p90, 0)}</span></div></div>
+      <div><div class="s">Favorito modelo</div><div class="n">${esc(e.top_modelo)} <span class="muted">${pct(e.q_top, 0)}</span></div></div>
+      <div><div class="s">Favorito mercado</div><div class="n">${esc(e.top_mercado || "—")} <span class="muted">${e.p_top_mercado == null ? "" : fmt(e.p_top_mercado, 2)}</span></div></div>
+      <div><div class="s">Mejor EV neto</div><div class="n ${cls(best)}">${best > -9 ? sgn(best) : "—"}</div></div>
+    </div>${abierto.has(e.id) ? `<div class="ev-body">
+      <div class="grid2"><div>${bracketBars(e)}</div><div class="tw"><table><thead><tr><th>Intervalo</th><th class="n">Modelo</th><th class="n">Bid</th><th class="n">Ask</th><th class="n">EV YES</th><th class="n">EV NO</th><th>Nivel</th></tr></thead><tbody>
+      ${e.brackets.map(r => `<tr><td class="n">${esc(r.label)}</td><td class="n">${pct(r.q, 1)}</td><td class="n">${fmt(r.bid, 3)}</td><td class="n">${fmt(r.ask, 3)}</td><td class="n ${cls(r.ev_yes)}">${sgn(r.ev_yes)}</td><td class="n ${cls(r.ev_no)}">${sgn(r.ev_no)}</td><td>${nivel(r.nivel_yes, "YES")} ${nivel(r.nivel_no, "NO")}</td></tr>`).join("")}
+      </tbody></table>
+      <p class="note">Modelos: ${esc((e.modelos || []).join(", "))} (${e.miembros} miembros) · sesgo corregido ${sgn(e.sesgo_c, 2)} °C · error típico ${fmt(e.rmse_c, 2)} °C${e.error_actual_c != null ? ` · error actual ${sgn(e.error_actual_c, 1)} °C` : ""}. EV neto por acción tras spread, deslizamiento y comisión, para $${D.parametros.stake_usd}.</p></div></div></div>` : ""}</div>`;
+  }).join("") : `<div class="empty">No hay eventos con modelo en este momento.</div>`}</div>`;
+  ["fecha", "ciudad", "tipo"].forEach(k => $("#f-" + k).onchange = ev => { filtros[k] = ev.target.value; vMercados(); });
+  document.querySelectorAll(".ev-head").forEach(h => h.onclick = () => { const id = h.dataset.ev; abierto.has(id) ? abierto.delete(id) : abierto.add(id); vMercados(); });
+}
+
+function vSenales() {
+  const evs = Object.fromEntries(D.eventos.map(e => [e.id, e]));
+  const rows = D.senales;
+  $("#v-senales").innerHTML = `
+  <div class="panel"><div class="ph"><h2>Mercados a los que apunta el modelo ahora</h2><span class="note">${rows.length} señales · se recalculan cada ciclo</span></div>
+  <div class="pb"><p class="note" style="margin-top:0">Una diferencia positiva no es una oportunidad por sí sola. <b>Candidata</b>: EV neto ≥ $0,03 por acción y también positivo con el margen de seguridad, spread ≤ 0,10, profundidad ≥ $50 y más de 1 h para el cierre. <b>Vigilar</b>: diferencia grande pero sin pasar todos los filtros. Ninguna está validada todavía: se registran en papel para medir si aciertan.</p></div>
+  <div class="tw"><table><thead><tr><th>Nivel</th><th>Ciudad</th><th>Día</th><th>Tipo</th><th>Intervalo</th><th>Lado</th><th class="n">Prob. modelo</th><th class="n">Margen</th><th class="n">Precio llenado</th><th class="n">EV neto</th><th class="n">EV con margen</th><th class="n">Spread</th><th class="n">Prof. $</th><th class="n">Horas</th><th>Motivos</th></tr></thead><tbody>
+  ${rows.length ? rows.map(s => { const e = evs[s.evento] || {}; return `<tr><td>${nivel(s.nivel)}</td><td>${esc(e.ciudad)}</td><td>${e.fecha ? fechaTxt(e.fecha) : "—"}</td><td>${tipoTxt(e.tipo)}</td><td class="n">${esc(s.label)}</td><td class="mono">${s.lado === "YES" ? "Sí" : "No"}</td><td class="n">${pct(s.q, 1)}</td><td class="n">${pct(s.q_bajo, 1)}</td><td class="n">${fmt(s.precio, 3)}</td><td class="n ${cls(s.ev_neto)}">${sgn(s.ev_neto)}</td><td class="n ${cls(s.ev_neto_bajo)}">${sgn(s.ev_neto_bajo)}</td><td class="n">${fmt(s.spread, 3)}</td><td class="n">${fmt(s.profundidad_usd, 0)}</td><td class="n">${fmt(s.horas_al_cierre, 1)}</td><td class="wrap note">${esc((s.razones || []).join(" · "))}</td></tr>`; }).join("") : `<tr><td colspan="15" class="empty">Sin señales en este ciclo.</td></tr>`}
+  </tbody></table></div></div>`;
+}
+
+function vPapel() {
+  const ops = D.papel.operaciones, r = D.papel.resumen, c = r.cerradas || {}, p = r.provisionales || {};
+  const est = t => t.estado === "abierta" ? '<span class="pill">Abierta</span>' : t.acerto ? `<span class="r-ok">✓ Acertó</span>${t.estado === "provisional" ? ' <span class="r-prov">(prov.)</span>' : ""}` : `<span class="r-bad">✗ Falló</span>${t.estado === "provisional" ? ' <span class="r-prov">(prov.)</span>' : ""}`;
+  $("#v-papel").innerHTML = `
+  <div class="kpis">
+    <div class="kpi"><span>Abiertas</span><b>${r.abiertas}</b><i>${usd(r.expuesto_usd)} · EV ${usd(r.ev_abiertas)}</i></div>
+    <div class="kpi"><span>Cerradas (resultado oficial)</span><b>${c.n || 0}</b><i>${c.n ? `${c.aciertos} aciertos · ${pct(c.tasa_acierto, 0)}` : "—"}</i></div>
+    <div class="kpi"><span>P&amp;L oficial</span><b class="${cls(c.pnl)}">${c.n ? usd(c.pnl) : "—"}</b><i>${c.n ? `ROI ${pct(c.roi)} · EV esperado ${usd(c.ev_esperado)}` : ""}</i></div>
+    <div class="kpi"><span>Provisionales (solo METAR)</span><b>${p.n || 0}</b><i>${p.n ? `P&L ${usd(p.pnl)} · ${p.aciertos} aciertos` : "—"}</i></div>
+  </div>
+  <div class="panel"><div class="ph"><h2>Registro de operaciones simuladas</h2><span class="note">$${D.parametros.stake_usd} por operación, llenadas contra el libro real del momento, con comisión</span></div>
+  <div class="tw"><table><thead><tr><th>Estado</th><th>Abierta</th><th>Ciudad</th><th>Día</th><th>Tipo</th><th>Intervalo</th><th>Lado</th><th class="n">Precio</th><th class="n">Acciones</th><th class="n">Costo</th><th class="n">Prob. modelo</th><th class="n">EV neto</th><th>Ganó</th><th class="n">P&amp;L</th></tr></thead><tbody>
+  ${ops.length ? ops.map(t => `<tr><td>${est(t)}</td><td class="n">${fh(t.abierta)}</td><td>${esc(t.ciudad)}</td><td>${fechaTxt(t.fecha)}</td><td>${tipoTxt(t.tipo)}</td><td class="n">${esc(t.label)}</td><td class="mono">${t.lado === "YES" ? "Sí" : "No"}</td><td class="n">${fmt(t.precio_medio, 3)}</td><td class="n">${fmt(t.acciones, 1)}</td><td class="n">${usd(t.costo_total)}</td><td class="n">${pct(t.q, 1)}</td><td class="n ${cls(t.ev_neto)}">${sgn(t.ev_neto)}</td><td class="n">${esc(t.resultado_label || "—")}${t.fuente_resultado === "metar" ? ' <span class="note">METAR</span>' : ""}</td><td class="n ${cls(t.pnl)}">${t.pnl == null ? "—" : usd(t.pnl)}</td></tr>`).join("") : `<tr><td colspan="14" class="empty">Todavía no se abrió ninguna operación en papel. Se abren solas cuando aparece una señal candidata.</td></tr>`}
+  </tbody></table></div></div>`;
+}
+
+function vPredicciones() {
+  const P = D.predicciones;
+  const marca = (pt, k) => !pt || pt[k] === undefined ? "" : pt[k] ? '<span class="r-ok">✓</span>' : '<span class="r-bad">✗</span>';
+  const celda = (s, pt) => s ? `${esc(s.label)} <span class="muted">${pct(s.q, 0)}</span> ${marca(pt, "acierto_modelo")}<br><span class="note">mercado: ${esc(s.mercado_label || "—")} ${s.mercado_p == null ? "" : fmt(s.mercado_p, 2)} ${marca(pt, "acierto_mercado")}</span>` : '<span class="note">—</span>';
+  $("#v-predicciones").innerHTML = `
+  <div class="panel"><div class="ph"><h2>Predicción registrada y resultado</h2><span class="note">✓/✗ = si el intervalo favorito fue el ganador</span></div>
+  <div class="pb"><p class="note" style="margin-top:0">Para cada evento se guarda la última predicción antes de empezar el día local (<b>víspera</b>) y antes del mediodía local (<b>mismo día</b>), junto con el precio del mercado en ese instante. El resultado provisional sale de los METAR; el oficial, de Polymarket.</p></div>
+  <div class="tw"><table><thead><tr><th>Día</th><th>Ciudad</th><th>Tipo</th><th>Víspera: favorito del modelo</th><th>Mismo día: favorito del modelo</th><th>METAR</th><th>Oficial</th></tr></thead><tbody>
+  ${P.length ? P.map(x => { const u = "°" + x.unidad, pv = (x.puntaje || {}).pred_vispera, pm = (x.puntaje || {}).pred_mediodia; return `<tr>
+    <td>${fechaTxt(x.fecha)}</td><td>${esc(x.ciudad)} <span class="note">${esc(x.icao)}</span></td><td>${tipoTxt(x.tipo)}</td>
+    <td class="n">${celda(x.vispera, pv)}</td><td class="n">${celda(x.mediodia, pm)}</td>
+    <td class="n">${x.metar && x.metar.valor != null ? `${x.metar.valor}${u} → ${esc(x.metar.label || "—")}<br><span class="note">${x.metar.final ? "final" : "provisional"} · ${x.metar.n} informes${x.metar.completo ? "" : " · incompleto"}</span>` : '<span class="note">pendiente</span>'}</td>
+    <td class="n">${x.oficial ? esc(x.oficial) : '<span class="note">pendiente</span>'}</td></tr>`; }).join("") : `<tr><td colspan="7" class="empty">Aún no hay predicciones registradas.</td></tr>`}
+  </tbody></table></div></div>`;
+}
+
+function vEstado() {
+  const s = D.salud || {}, et = s.etapas || {}, f = s.fuentes || {};
+  const det = v => Object.entries(v).filter(([k]) => !["ok", "s", "error"].includes(k)).map(([k, x]) => `${k}: ${x}`).join(" · ");
+  $("#v-estado").innerHTML = `
+  <div class="grid2">
+  <div class="panel"><div class="ph"><h2>Último ciclo</h2><span class="note">${fh(s.inicio)} · ${fmt(s.duracion_s, 1)} s</span></div><div class="tw"><table><thead><tr><th>Etapa</th><th>Estado</th><th class="n">s</th><th>Detalle</th></tr></thead><tbody>
+  ${Object.entries(et).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v.ok ? '<span class="r-ok">ok</span>' : '<span class="r-bad">error</span>'}</td><td class="n">${fmt(v.s, 1)}</td><td class="wrap note">${esc(v.ok ? det(v) : v.error)}</td></tr>`).join("")}
+  </tbody></table></div></div>
+  <div class="panel"><div class="ph"><h2>Fuentes de datos</h2></div><div class="tw"><table><thead><tr><th>Servicio</th><th class="n">OK</th><th class="n">Errores</th><th class="n">ms</th><th>Último error</th></tr></thead><tbody>
+  ${Object.entries(f).map(([k, v]) => `<tr><td class="mono">${esc(k)}</td><td class="n">${v.ok}</td><td class="n ${v.error ? "neg" : ""}">${v.error ?? 0}</td><td class="n">${fmt(v.ms_promedio, 0)}</td><td class="wrap note">${esc(v.ultimo_error || "")}</td></tr>`).join("")}
+  </tbody></table></div></div></div>
+  ${(s.avisos || []).length || (s.errores || []).length ? `<div class="panel"><div class="ph"><h2>Avisos y errores</h2></div><div class="pb">${(s.errores || []).map(e => `<div class="r-bad">✗ ${esc(e.etapa)}: ${esc(e.error)}</div>`).join("")}${(s.avisos || []).map(a => `<div class="note">• ${esc(a)}</div>`).join("")}</div></div>` : ""}
+  <div class="panel"><div class="ph"><h2>Estaciones</h2><span class="note">calibración: METAR de los últimos ~45 días frente al pronóstico del día anterior</span></div><div class="tw"><table><thead><tr><th>Estación</th><th>Nombre</th><th>Zona horaria</th><th>Precisión</th><th>Último METAR</th><th class="n">Sesgo máx (°C)</th><th class="n">Error típico máx</th><th class="n">Sesgo mín</th><th class="n">Error típico mín</th><th class="n">Días</th></tr></thead><tbody>
+  ${Object.entries(D.estaciones).sort((a, b) => b[1].modelada - a[1].modelada).map(([k, v]) => { const cx = (v.calibracion || {}).max || {}, cn = (v.calibracion || {}).min || {}; return `<tr><td class="mono">${esc(k)} ${v.modelada ? "" : '<span class="note">(solo METAR)</span>'}</td><td>${esc(v.nombre)}</td><td class="note">${esc(v.tz)}</td><td>${v.escala === "whole" ? "°C enteros" : v.escala ? "décimas (grupo T)" : "—"}</td><td class="n">${hace(v.ultimo_metar)}</td><td class="n">${sgn(cx.sesgo, 2)}</td><td class="n">${fmt(cx.rmse1, 2)}</td><td class="n">${sgn(cn.sesgo, 2)}</td><td class="n">${fmt(cn.rmse1, 2)}</td><td class="n">${cx.n || "—"}</td></tr>`; }).join("")}
+  </tbody></table></div></div>
+  <div class="panel"><div class="ph"><h2>Cómo funciona y límites</h2></div><div class="pb">
+    <p>Cada ~15 minutos, una tarea de GitHub Actions lee los eventos de temperatura de Polymarket (solo lectura), los libros de órdenes, los METAR de aviationweather.gov y los pronósticos por conjuntos de Open-Meteo (${esc((D.parametros.modelos || []).join(", "))}). Calcula la probabilidad de cada intervalo, el valor esperado neto contra el libro real y abre operaciones <b>simuladas</b> de $${D.parametros.stake_usd}. Nunca coloca órdenes ni usa billeteras.</p>
+    <p>El modelo es preliminar: corrige el sesgo de cada estación y amplía la dispersión del conjunto hasta el error medido, pero no está validado. Que una señal tenga EV positivo no garantiza ganancias; los datos de esta página no son asesoría financiera.</p>
+    <p class="note">Datos de pronóstico: Open-Meteo (CC BY 4.0, uso no comercial). Observaciones: NOAA Aviation Weather Center e Iowa Environmental Mesonet.</p>
+  </div></div>`;
+}
+
+// ------------------------------------------------------------------ navegación y tooltips
+function ruta() {
+  const v = (location.hash || "#resumen").slice(1);
+  document.querySelectorAll("main>section").forEach(s => s.hidden = s.id !== "v-" + v);
+  document.querySelectorAll("#tabs a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + v ? "page" : "false"));
+  if (v === "resumen" && D) vResumen();
+}
+window.addEventListener("hashchange", ruta);
+const tip = $("#tip");
+document.addEventListener("mousemove", e => {
+  const t = e.target.closest && e.target.closest("[data-tip]");
+  if (!t) { tip.style.display = "none"; return; }
+  tip.textContent = t.dataset.tip; tip.style.display = "block";
+  const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 8);
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+});
+let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => D && vResumen(), 150); });
+ruta(); cargar(); setInterval(cargar, 120000);
+</script>
+</body>
+</html>

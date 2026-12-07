@@ -1,0 +1,154 @@
+"""Genera site/data.json para el tablero (GitHub Pages)."""
+from __future__ import annotations
+
+from datetime import date, datetime, timedelta, timezone
+
+import numpy as np
+
+from ..contracts import c_to_f
+from .config import MODEL_VERSION, PARAMS, SITE
+from .store import escribir_json, leer_json
+from .config import DATA
+
+
+def _u(c, unidad):
+    if c is None:
+        return None
+    return round(float(c_to_f(c)) if unidad == "F" else float(c), 2)
+
+
+def _evento(c, eid, d) -> dict:
+    e, pred, snap = d["evento"], d["pred"], d["snap"]
+    evals = {(f["mercado"], f["lado"]): f for f in d.get("evaluaciones", [])}
+    filas = []
+    for i, m in enumerate(e.mercados):
+        y, n = evals.get((m.id, "YES"), {}), evals.get((m.id, "NO"), {})
+        filas.append({
+            "label": m.label, "q": snap["q"][i], "mercado": snap["mercado"][i], "bid": snap["bid"][i],
+            "ask": snap["ask"][i], "ev_yes": y.get("ev_neto"), "ev_no": n.get("ev_neto"),
+            "nivel_yes": y.get("nivel"), "nivel_no": n.get("nivel"),
+        })
+    q = np.asarray([0 if x is None else x for x in snap["q"]], dtype=float)
+    mk = [x for x in snap["mercado"]]
+    top_m = int(np.argmax([(-1 if x is None else x) for x in mk])) if any(x is not None for x in mk) else None
+    horas = (d["fin"] - c.ahora).total_seconds() / 3600
+    return {
+        "id": eid, "titulo": e.titulo, "ciudad": e.ciudad, "icao": e.icao, "tipo": e.tipo,
+        "fecha": e.fecha.isoformat(), "unidad": e.unidad, "plazo": pred.plazo,
+        "horas_al_cierre": round(horas, 2), "en_curso": c.ahora >= d["inicio"],
+        "volumen": round(e.volumen), "liquidez": round(e.liquidez),
+        "obs": pred.observado, "media": _u(pred.media_c, e.unidad),
+        "p10": snap["p10"], "p50": snap["p50"], "p90": snap["p90"],
+        "sesgo_c": snap["sesgo"], "rmse_c": snap["rmse"], "modelos": pred.modelos, "miembros": pred.n_miembros,
+        "error_actual_c": snap.get("error_actual"),
+        "top_modelo": e.mercados[int(np.argmax(q))].label, "q_top": round(float(q.max()), 4),
+        "top_mercado": e.mercados[top_m].label if top_m is not None else None,
+        "p_top_mercado": mk[top_m] if top_m is not None else None,
+        "brackets": filas,
+    }
+
+
+def _resumen_papel(ops: list[dict]) -> dict:
+    cerr = [t for t in ops if t["estado"] == "cerrada"]
+    prov = [t for t in ops if t["estado"] == "provisional"]
+    abiertas = [t for t in ops if t["estado"] == "abierta"]
+    def agg(lst):
+        if not lst:
+            return {"n": 0}
+        pnl = sum(t["pnl"] for t in lst)
+        costo = sum(t["costo_total"] for t in lst)
+        return {"n": len(lst), "aciertos": sum(bool(t.get("acerto")) for t in lst),
+                "tasa_acierto": round(sum(bool(t.get("acerto")) for t in lst) / len(lst), 4),
+                "pnl": round(pnl, 2), "costo": round(costo, 2), "roi": round(pnl / costo, 4) if costo else None,
+                "ev_esperado": round(sum(t.get("ev_total_usd") or 0 for t in lst), 2),
+                "prob_media": round(float(np.mean([t["q"] for t in lst])), 4)}
+    return {"abiertas": len(abiertas), "expuesto_usd": round(sum(t["costo_total"] for t in abiertas), 2),
+            "ev_abiertas": round(sum(t.get("ev_total_usd") or 0 for t in abiertas), 2),
+            "cerradas": agg(cerr), "provisionales": agg(prov), "todas_liquidadas": agg(cerr + prov)}
+
+
+def _curva(ops: list[dict]) -> list[dict]:
+    liq = sorted([t for t in ops if t["estado"] in ("cerrada", "provisional")], key=lambda t: t.get("cerrada") or "")
+    acc, acc_ev, out = 0.0, 0.0, []
+    for t in liq:
+        acc += t["pnl"]
+        acc_ev += t.get("ev_total_usd") or 0.0
+        out.append({"ts": t["cerrada"], "pnl": round(acc, 3), "ev": round(acc_ev, 3), "id": t["id"]})
+    return out
+
+
+def _predicciones(c) -> list[dict]:
+    out = []
+    hoy = c.ahora.date()
+    for eid, r in c.eventos_reg.items():
+        f = date.fromisoformat(r["fecha"])
+        if f > hoy + timedelta(days=1):
+            continue
+        v, m = r.get("pred_vispera"), r.get("pred_mediodia")
+        if not (v or m or r.get("resultado_metar") or r.get("resultado_oficial")):
+            continue
+        def top(s):
+            if not s or not s.get("q"):
+                return None
+            q = [0 if x is None else x for x in s["q"]]
+            i = int(np.argmax(q))
+            mk = s.get("mercado") or []
+            j = None
+            if mk and any(x is not None for x in mk):
+                j = int(np.argmax([-1 if x is None else x for x in mk]))
+            return {"label": r["labels"][i], "q": round(q[i], 4), "ts": s.get("ts"),
+                    "mercado_label": r["labels"][j] if j is not None else None,
+                    "mercado_p": mk[j] if j is not None else None,
+                    "q_en_ganador": None, "media": s.get("media"), "p10": s.get("p10"), "p90": s.get("p90")}
+        met = r.get("resultado_metar") or {}
+        ofi = r.get("resultado_oficial") or {}
+        out.append({
+            "id": eid, "fecha": r["fecha"], "ciudad": r["ciudad"], "icao": r["icao"], "tipo": r["tipo"],
+            "unidad": r["unidad"], "titulo": r["titulo"], "vispera": top(v), "mediodia": top(m),
+            "metar": {"valor": met.get("valor"), "label": met.get("label"), "final": met.get("final"),
+                      "completo": met.get("completo"), "n": met.get("n"), "hora": met.get("hora_local")} if met else None,
+            "oficial": ofi.get("label"), "puntaje": r.get("puntaje", {}),
+        })
+    out.sort(key=lambda x: (x["fecha"], x["ciudad"]), reverse=True)
+    return out[:400]
+
+
+def construir(c) -> dict:
+    from .scoring import estadisticas_segmento
+    eventos = [_evento(c, eid, d) for eid, d in c.predicciones.items()]
+    eventos.sort(key=lambda x: (x["fecha"], -x["volumen"]))
+    ops = sorted(c.papel, key=lambda t: t["abierta"], reverse=True)
+    segs = c.seg_stats or {k: estadisticas_segmento(c.eventos_reg, k) for k in ("pred_vispera", "pred_mediodia")}
+    hist = leer_json(DATA / "estado" / "salud.json", []) or []
+    salud = {k: v for k, v in c.salud.items() if k != "errores"}
+    salud["errores"] = [{"etapa": e["etapa"], "error": e["error"]} for e in c.salud.get("errores", [])]
+    estaciones = {}
+    for k, st in c.estaciones.items():
+        cal = c.calib.get(k, {})
+        estaciones[k] = {"nombre": st.get("nombre"), "pais": st.get("pais"), "tz": st.get("tz"),
+                         "escala": st.get("escala"), "ultimo_metar": st.get("ultimo_metar"),
+                         "modelada": k in c.modeladas,
+                         "calibracion": {t: cal.get(t) for t in ("max", "min") if cal.get(t)},
+                         "calibrada": cal.get("fecha")}
+    data = {
+        "generado": c.salud["inicio"], "version": MODEL_VERSION,
+        "salud": salud,
+        "historial": [{"inicio": h.get("inicio"), "duracion_s": h.get("duracion_s"),
+                       "ok": all(e.get("ok") for e in h.get("etapas", {}).values()),
+                       "polymarket": h.get("polymarket_accesible")} for h in hist[-96:]] +
+                     [{"inicio": c.salud["inicio"], "duracion_s": c.salud.get("duracion_s"),
+                       "ok": all(e.get("ok") for e in c.salud["etapas"].values()),
+                       "polymarket": c.salud.get("polymarket_accesible")}],
+        "eventos": eventos,
+        "senales": c.senales[:200],
+        "papel": {"operaciones": ops[:600], "resumen": _resumen_papel(c.papel), "curva": _curva(c.papel)},
+        "predicciones": _predicciones(c),
+        "segmentos": segs,
+        "estaciones": estaciones,
+        "parametros": {"stake_usd": PARAMS.stake_usd, "fee_rate": PARAMS.fee_rate,
+                       "n_eff_margen": PARAMS.n_eff_margen, "max_estaciones": PARAMS.max_estaciones,
+                       "modelos": list(PARAMS.ens_modelos), "min_ev_neto": 0.03, "max_spread": 0.10,
+                       "min_profundidad_usd": 50, "min_horas": 1},
+    }
+    escribir_json(SITE / "data.json", data)
+    return {"eventos": len(eventos), "senales": len(data["senales"]), "operaciones": len(ops)}

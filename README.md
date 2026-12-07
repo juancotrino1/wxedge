@@ -1,0 +1,70 @@
+# WXEDGE · mercados de temperatura en vivo (operación en papel)
+
+Sistema que corre solo cada ~15 minutos en GitHub Actions y publica un tablero en GitHub Pages:
+
+1. **Descubre** los eventos diarios de temperatura máxima y mínima de Polymarket (solo lectura).
+2. **Registra** datos reales: METAR de [aviationweather.gov](https://aviationweather.gov), pronósticos por
+   conjuntos de [Open-Meteo](https://open-meteo.com) y el mejor precio de los libros de órdenes.
+3. **Predice** la probabilidad de cada intervalo con un modelo preliminar (`v0-ens-bc`).
+4. **Evalúa** el valor esperado neto contra el libro real (spread, deslizamiento y comisión).
+5. **Opera en papel**: abre operaciones simuladas de $10 cuando una señal pasa todos los filtros.
+6. **Resuelve**: con los METAR (provisional) y con el resultado oficial de Polymarket (final), marca si
+   cada predicción y cada operación **acertó o falló** y acumula el puntaje frente al mercado.
+
+> Nunca coloca órdenes, no usa billeteras ni claves. Nada de esto es asesoría financiera y el modelo
+> **no está validado**: una diferencia positiva frente al mercado no es, por sí sola, una oportunidad.
+> Operar en Polymarket puede estar restringido o prohibido donde vives; consulta la normativa local.
+
+## Tablero
+
+`https://<tu-usuario>.github.io/wxedge/` — pestañas Resumen, Mercados, Señales, Operación en papel,
+Predicciones y Estado. Se actualiza solo cada 2 minutos con el último ciclo publicado.
+
+## Modelo preliminar `v0-ens-bc`
+
+- Miembros de ECMWF IFS ENS (51), GEFS (31) e ICON EPS (40): máxima o mínima horaria de cada miembro
+  dentro del día local de la estación.
+- Corrección de sesgo por estación: METAR de los últimos ~45 días (Iowa Environmental Mesonet) frente al
+  pronóstico del día anterior (Open-Meteo Previous Runs). Los sesgos con pocos días se encogen hacia 0.
+- Mezcla de normales, una por modelo. Si el conjunto es más seguro que el error medido, se ensancha.
+- Durante el día: valor final = máximo entre lo ya observado y el resto del día, con la mitad del error
+  actual trasladado a las horas que faltan. Las mínimas se tratan como máximas con signo cambiado.
+- Probabilidad exacta por intervalo sobre la rejilla de décimas de °C del grupo T (o °C enteros si la
+  estación no reporta grupo T), con redondeo de mitades hacia arriba y conversión a °F.
+
+## Señales y operación en papel
+
+| Nivel | Condición |
+|---|---|
+| Candidata | EV neto ≥ $0,03 por acción, EV con margen de seguridad > 0, spread ≤ 0,10, profundidad ≥ $50, > 1 h al cierre |
+| Candidata validada | Lo anterior y, además, ≥ 60 eventos oficiales con log score mejor que el mercado (IC 95 % < 0) y ECE ≤ 0,05 |
+| Vigilar | Diferencia ≥ 5 puntos o EV neto ≥ $0,01 sin pasar todos los filtros |
+
+Margen de seguridad: `q_bajo = q − 1,28·√(q(1−q)/200)`. Cada operación simulada recorre el libro real
+del momento con $10 y paga la comisión de Weather (`0,01 · p · (1 − p)` por acción). Máximo 40 abiertas
+y 2 por evento.
+
+## Datos guardados en el repositorio
+
+| Ruta | Contenido |
+|---|---|
+| `data/estado/eventos.json` | Eventos activos, predicción de la víspera y del mediodía, resultados y puntajes |
+| `data/estado/papel.json` | Todas las operaciones simuladas |
+| `data/estado/calibracion.json` | Sesgo y error típico por estación |
+| `data/metar/AAAA-MM-DD.txt` | METAR crudos |
+| `data/libros/AAAA-MM-DD/HH.jsonl` | Mejor bid/ask y profundidad de cada intervalo activo, cada ciclo |
+| `data/predicciones/AAAA-MM-DD.jsonl` | Probabilidades del modelo y precio del mercado, cada ciclo |
+| `data/historial/` | Puntajes oficiales y eventos archivados |
+
+## Operación
+
+- **Ejecutar a mano**: Actions → *Ciclo WXEDGE* → *Run workflow*.
+- **Pausar**: Actions → *Ciclo WXEDGE* → menú `…` → *Disable workflow*.
+- **Parámetros**: `wxedge/live/config.py` (monto simulado, número de estaciones, modelos…).
+- **Probar fuentes**: `python -m wxedge.live sondeo`. **Pruebas**: `python -m pytest -q tests`.
+
+GitHub puede retrasar las ejecuciones programadas varios minutos y desactiva los flujos programados de
+repositorios sin actividad durante 60 días (los propios commits de datos cuentan como actividad).
+
+Datos de pronóstico: Open-Meteo (CC BY 4.0; la API gratuita es para uso no comercial).
+Observaciones: NOAA Aviation Weather Center e Iowa Environmental Mesonet.

@@ -1,0 +1,240 @@
+"""Prueba de extremo a extremo del ciclo con respuestas que imitan el formato real de cada servicio."""
+import json
+import math
+import os
+import re
+import sys
+import tempfile
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+TMP = Path(tempfile.mkdtemp(prefix="wxedge_test_"))
+os.environ["WXEDGE_ROOT"] = str(TMP)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import numpy as np  # noqa: E402
+
+from wxedge.live import pipeline, polymarket  # noqa: E402
+from wxedge.live.http import HttpError  # noqa: E402
+
+LABELS = ["39°F or below", "40-41°F", "42-43°F", "44-45°F", "46-47°F", "48-49°F", "50-51°F", "52-53°F",
+          "54-55°F", "56-57°F", "58°F or higher"]
+
+
+def evento_gamma(eid, dia, precios, cerrado=False, ganador=None):
+    mercados = []
+    for i, lab in enumerate(LABELS):
+        p = precios[i]
+        op = ["1", "0"] if (cerrado and lab == ganador) else (["0", "1"] if cerrado else [str(p), str(round(1 - p, 4))])
+        mercados.append({
+            "id": str(7600000 + eid * 20 + i), "question": f"Will the highest temperature in NYC be {lab}?",
+            "groupItemTitle": lab, "outcomes": json.dumps(["Yes", "No"]), "outcomePrices": json.dumps(op),
+            "clobTokenIds": json.dumps([f"tokY{eid}_{i}", f"tokN{eid}_{i}"]), "closed": cerrado,
+            "acceptingOrders": not cerrado, "orderPriceMinTickSize": 0.01, "orderMinSize": 5,
+            "endDate": f"{dia.isoformat()}T12:00:00Z",
+        })
+    mes = dia.strftime("%B").lower()
+    return {
+        "id": str(eid), "title": f"Highest temperature in NYC on {dia.strftime('%B')} {dia.day}?",
+        "slug": f"highest-temperature-in-nyc-on-{mes}-{dia.day}-{dia.year}",
+        "endDate": f"{dia.isoformat()}T12:00:00Z", "closed": cerrado, "volume": "152000.5", "liquidity": "30000",
+        "resolutionSource": f"https://aviationweather.gov/api/data/metar?ids=KLGA&format=raw&date={(dia + timedelta(days=1)).isoformat()}T08:00:00Z&hours=30",
+        "description": "This market will resolve to the highest temperature reported at LaGuardia Airport (KLGA)...",
+        "markets": mercados,
+    }
+
+
+def metar_linea(t: datetime, temp_dec: int, speci=False):
+    tg = f"T{0 if temp_dec >= 0 else 1}{abs(temp_dec):03d}0011"
+    tw = round(temp_dec / 10)
+    cuerpo = f"{'M' if tw < 0 else ''}{abs(tw):02d}/01"
+    tipo = "SPECI" if speci else "METAR"
+    return f"{tipo} KLGA {t.strftime('%d%H%M')}Z 29010KT 10SM FEW060 {cuerpo} A2981 RMK AO2 SLP093 {tg}"
+
+
+def temp_klga(t: datetime) -> float:
+    """Curva diaria sintética (°C): mínimo ~5 °C a las 11Z, máximo ~10.6 °C a las 19Z."""
+    h = (t.hour + t.minute / 60)
+    return 7.8 + 2.8 * math.sin((h - 13) / 24 * 2 * math.pi)
+
+
+class FakeHttp:
+    def __init__(self, ahora, eventos, resolver=None):
+        self.ahora = ahora
+        self.eventos = eventos
+        self.resolver = resolver or {}
+        self.stats = {}
+        self.llamadas = []
+
+    def pace(self, *a, **k):
+        pass
+
+    def resumen(self):
+        return {"fake": {"ok": len(self.llamadas)}}
+
+    def get(self, url, params=None, expect="json", **kw):
+        self.llamadas.append(url)
+        p = dict(params) if isinstance(params, dict) else {}
+        if "gamma-api" in url:
+            if isinstance(params, list):  # por id
+                ids = [v for k, v in params if k == "id"]
+                return [self.resolver.get(i) for i in ids if i in self.resolver]
+            return self.eventos if p.get("offset", 0) == 0 else []
+        if url.endswith("/metar"):
+            horas = int(p["hours"])
+            lineas = []
+            t = self.ahora.replace(minute=51, second=0, microsecond=0)
+            if t > self.ahora:
+                t -= timedelta(hours=1)
+            while t > self.ahora - timedelta(hours=horas):
+                lineas.append(metar_linea(t, int(round(temp_klga(t) * 10))))
+                t -= timedelta(hours=1)
+            lineas.insert(3, metar_linea(self.ahora - timedelta(hours=2, minutes=10), 250, speci=True))  # SPECI absurdo: no debe contar
+            return "\n".join(lineas)
+        if url.endswith("/stationinfo"):
+            return [{"icaoId": "KLGA", "lat": 40.77945, "lon": -73.88027, "elev": 9, "site": "New York/La Guardia Arpt", "country": "US"}]
+        if "ensemble-api" in url:
+            base = self.ahora.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=1)
+            tiempos = [base + timedelta(hours=i) for i in range(24 * 5)]
+            rng = np.random.default_rng(1)
+            hourly = {"time": [t.strftime("%Y-%m-%dT%H:%M") for t in tiempos]}
+            for suf, n, sesgo in (("ecmwf_ifs025_ensemble", 51, -0.6), ("ncep_gefs025", 31, -0.2), ("icon_seamless_eps", 40, -0.9)):
+                for k in range(n):
+                    ruido = rng.normal(0, 0.8)
+                    serie = [round(temp_klga(t) + sesgo + ruido + rng.normal(0, 0.2), 1) for t in tiempos]
+                    key = f"temperature_2m_{suf}" if k == 0 else f"temperature_2m_member{k:02d}_{suf}"
+                    hourly[key] = serie
+            return {"latitude": 40.75, "longitude": -73.75, "elevation": 1, "hourly": hourly}
+        if "previous-runs" in url:
+            dias = int(p["past_days"])
+            base = self.ahora.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=dias)
+            tiempos = [base + timedelta(hours=i) for i in range(24 * (dias + 1))]
+            hourly = {"time": [t.strftime("%Y-%m-%dT%H:%M") for t in tiempos]}
+            for m in ("ecmwf_ifs025", "gfs_seamless", "icon_seamless"):
+                for d in (1, 2):
+                    hourly[f"temperature_2m_previous_day{d}_{m}"] = [round(temp_klga(t) - 0.7, 1) for t in tiempos]
+            return {"hourly": hourly}
+        if url.startswith("https://api.open-meteo.com"):
+            return {"timezone": "America/New_York", "utc_offset_seconds": -18000}
+        if "mesonet" in url:
+            q = dict(params)
+            desde = datetime(int(q["year1"]), int(q["month1"]), int(q["day1"]), tzinfo=timezone.utc)
+            hasta = datetime(int(q["year2"]), int(q["month2"]), int(q["day2"]), tzinfo=timezone.utc)
+            filas = ["station,valid,metar"]
+            t = desde.replace(minute=51)
+            while t < hasta:
+                raw = metar_linea(t, int(round(temp_klga(t) * 10)))[6:]
+                filas.append(f"LGA,{t.strftime('%Y-%m-%d %H:%M')},{raw}")
+                t += timedelta(hours=1)
+            return "\n".join(filas)
+        raise HttpError(f"sin simulación para {url}")
+
+    def post(self, url, json=None, **kw):
+        self.llamadas.append(url)
+        out = []
+        for item in json:
+            tok = item["token_id"]
+            i = int(tok.split("_")[1])
+            centro = {5: 0.30, 6: 0.55, 7: 0.12}.get(i, 0.01)
+            bid, ask = max(0.001, round(centro - 0.01, 3)), min(0.999, round(centro + 0.01, 3))
+            out.append({"asset_id": tok, "bids": [{"price": str(round(bid - 0.01 * k, 3)), "size": "300"} for k in range(3)],
+                        "asks": [{"price": str(round(ask + 0.01 * k, 3)), "size": "300"} for k in range(3)],
+                        "last_trade_price": str(centro), "tick_size": "0.01", "timestamp": "1"})
+        return out
+
+
+def test_ciclo_completo():
+    ahora = datetime(2026, 12, 7, 23, 0, tzinfo=timezone.utc)  # 18:00 en Nueva York
+    hoy, manana = ahora.date(), ahora.date() + timedelta(days=1)
+    precios = [0.001, 0.001, 0.002, 0.003, 0.01, 0.30, 0.55, 0.12, 0.01, 0.002, 0.001]
+    eventos = [evento_gamma(1001, hoy, precios), evento_gamma(1002, manana, precios)]
+    http = FakeHttp(ahora, eventos)
+    c = pipeline.Ciclo(ahora=ahora, http=http)
+    salud = c.ejecutar()
+    malas = {k: v for k, v in salud["etapas"].items() if not v["ok"]}
+    assert not malas, malas
+    assert salud["etapas"]["eventos"]["con_estacion"] == 2
+    assert set(c.predicciones) == {"1001", "1002"}
+    # hoy: ya pasó la máxima (≈10.6 °C ≈ 51 °F a las 14 h local); queda casi toda la masa ahí
+    p_hoy = c.predicciones["1001"]["pred"]
+    assert abs(p_hoy.probs.sum() - 1) < 1e-9
+    obs_max_dec = max(int(round(temp_klga(t) * 10)) for t in [datetime(2026, 12, 7, h, 51, tzinfo=timezone.utc) for h in range(5, 23)])
+    from wxedge.contracts import qualifying_value
+    valor = int(qualifying_value(obs_max_dec, "F"))
+    idx = [i for i, l in enumerate(LABELS) if (l.startswith(str(valor)) or l.startswith(str(valor - 1) + "-"))][0]
+    assert p_hoy.probs[idx] > 0.9, (valor, p_hoy.probs)
+    assert p_hoy.observado == valor
+    # el SPECI de 25 °C no cuenta
+    assert p_hoy.observado < 60
+    # mañana: distribución razonable alrededor de ~51 °F, con calibración que corrige -0.7 °C
+    p_man = c.predicciones["1002"]["pred"]
+    assert 47 < p_man.p50 < 55, p_man.p50
+    assert p_man.plazo == 1
+    assert c.calib["KLGA"]["max"]["n"] >= 30
+    assert abs(c.calib["KLGA"]["max"]["sesgo"] - 0.7) < 0.3
+    # señales y tablero
+    data = json.loads((TMP / "site" / "data.json").read_text())
+    assert len(data["eventos"]) == 2 and data["eventos"][0]["brackets"]
+    assert data["salud"]["etapas"]["tablero"]["ok"] if "tablero" in data["salud"]["etapas"] else True
+    reg = json.loads((TMP / "data" / "estado" / "eventos.json").read_text())
+    assert reg["1002"]["pred_vispera"]["q"]
+
+    # segundo ciclo: 9-dic, el 8 ya terminó; hay METAR completos y resolución oficial
+    ahora2 = datetime(2026, 12, 9, 14, 0, tzinfo=timezone.utc)
+    dia8 = manana
+    # valor METAR del 8: máxima de la curva sintética
+    maxdec = max(int(round(temp_klga(datetime(2026, 12, 8, h, 51, tzinfo=timezone.utc)) * 10)) for h in range(0, 24))
+    v8 = int(qualifying_value(maxdec, "F"))
+    ganador = [l for l in LABELS if l.startswith(f"{v8 - (v8 % 2)}-")][0]
+    resolver = {"1002": evento_gamma(1002, dia8, precios, cerrado=True, ganador=ganador)}
+    http2 = FakeHttp(ahora2, [], resolver)
+    # METAR de todo el día 8 (local) guardados por un ciclo de relleno
+    from wxedge.live.store import MetarStore
+    from wxedge.metar import parse_metar
+    lineas = []
+    t = datetime(2026, 12, 8, 4, 51, tzinfo=timezone.utc)
+    while t < datetime(2026, 12, 9, 6, 0, tzinfo=timezone.utc):
+        lineas.append(parse_metar(metar_linea(t, int(round(temp_klga(t) * 10))), t))
+        t += timedelta(hours=1)
+    MetarStore().agregar(lineas)
+    c2 = pipeline.Ciclo(ahora=ahora2, http=http2)
+    s2 = c2.ejecutar()
+    assert all(v["ok"] for v in s2["etapas"].values()), s2["etapas"]
+    r = c2.eventos_reg["1002"]
+    assert r["resultado_oficial"]["label"] == ganador
+    assert r["resultado_metar"]["label"] == ganador, (r["resultado_metar"], ganador)
+    assert "pred_vispera" in r["puntaje"]
+    ops = [t for t in c2.papel if t["evento"] == "1002"]
+    for t in ops:
+        assert t["estado"] == "cerrada"
+        assert t["acerto"] == ((t["label"] == ganador) == (t["lado"] == "YES"))
+    data2 = json.loads((TMP / "site" / "data.json").read_text())
+    assert any(p["id"] == "1002" and p["oficial"] == ganador for p in data2["predicciones"])
+
+
+def test_parse_evento_real():
+    e = polymarket.parse_evento(evento_gamma(5, datetime(2026, 12, 8).date(), [0.1] * 11))
+    assert e.icao == "KLGA" and e.tipo == "max" and e.unidad == "F" and len(e.mercados) == 11
+    assert e.fecha.isoformat() == "2026-12-08"
+    assert e.mercados[0].bracket.lo is None and e.mercados[-1].bracket.hi is None
+    raw = evento_gamma(6, datetime(2026, 12, 8).date(), [0.1] * 11)
+    raw["title"] = "Lowest temperature in Munich on December 8?"
+    raw["resolutionSource"] = "https://www.wunderground.com/history/daily/de/munich/EDDM"
+    for m, lab in zip(raw["markets"], ["-11°C or below"] + [f"{x}°C" for x in range(-10, -1)] + ["-1°C or higher"]):
+        m["groupItemTitle"] = lab
+    e = polymarket.parse_evento(raw)
+    assert e.tipo == "min" and e.icao == "EDDM" and e.unidad == "C"
+
+
+def test_minimas_y_negdist():
+    from wxedge.contracts import parse_bracket
+    from wxedge.live import model
+    brs = [parse_bracket(x) for x in ["-3°C or below", "-2°C", "-1°C", "0°C", "1°C", "2°C or higher"]]
+    ahora = datetime(2026, 12, 7, 12, tzinfo=timezone.utc)
+    ext = {"a": np.full(30, -0.4) + np.random.default_rng(0).normal(0, 0.5, 30)}
+    p = model.predecir("min", brs, "Europe/Berlin", ahora.date() + timedelta(days=1), ahora, ext, None, None, None, "whole")
+    assert abs(p.probs.sum() - 1) < 1e-9
+    assert brs[int(np.argmax(p.probs))].label in ("0°C", "-1°C")
+    # mismo día con mínima ya observada de -2.0 °C: valores por encima de -2 °C son imposibles
+    p2 = model.predecir("min", brs, "Europe/Berlin", ahora.date(), ahora, ext, {"a": np.full(30, 3.0)}, -20, None, "whole")
+    assert p2.probs[0] + p2.probs[1] > 0.99, p2.probs
