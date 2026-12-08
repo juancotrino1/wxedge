@@ -80,7 +80,7 @@
  {
   "id": "202612081611-7651385-NO",
   "creada": "2026-12-08T16:11:33Z",
-  "estado": "pendiente",
+  "estado": "llenada",
   "evento": "1521104",
   "mercado": "7651385",
   "label": "0°C",
@@ -100,7 +100,8 @@
   "mejor_ask": 0.71,
   "plazo": 0,
   "modelo": "v0-ens-bc",
-  "vence": "2026-12-09T16:00:00Z"
+  "vence": "2026-12-09T16:00:00Z",
+  "llenada": "2026-12-08T16:45:22Z"
  },
  {
   "id": "202612081611-7651357-NO",
@@ -560,7 +561,7 @@
  {
   "id": "202612081611-7673976-NO",
   "creada": "2026-12-08T16:11:33Z",
-  "estado": "pendiente",
+  "estado": "llenada",
   "evento": "1526897",
   "mercado": "7673976",
   "label": "12°C",
@@ -580,7 +581,8 @@
   "mejor_ask": 0.76,
   "plazo": 2,
   "modelo": "v1-mezcla",
-  "vence": "2026-12-10T23:00:00Z"
+  "vence": "2026-12-10T23:00:00Z",
+  "llenada": "2026-12-08T16:45:22Z"
  },
  {
   "id": "202612081611-7673683-NO",
@@ -863,7 +865,7 @@
  {
   "id": "202612081611-7674942-NO",
   "creada": "2026-12-08T16:11:33Z",
-  "estado": "pendiente",
+  "estado": "llenada",
   "evento": "1527287",
   "mercado": "7674942",
   "label": "62-63°F",
@@ -883,7 +885,8 @@
   "mejor_ask": 0.63,
   "plazo": 2,
   "modelo": "v1-mezcla",
-  "vence": "2026-12-11T06:00:00Z"
+  "vence": "2026-12-11T06:00:00Z",
+  "llenada": "2026-12-08T16:45:22Z"
  },
  {
   "id": "202612081611-7674790-NO",
@@ -1441,7 +1444,7 @@
  {
   "id": "202612081615-7674726-NO",
   "creada": "2026-12-08T16:15:18Z",
-  "estado": "pendiente",
+  "estado": "llenada",
   "evento": "1527214",
   "mercado": "7674726",
   "label": "86-87°F",
@@ -1461,7 +1464,8 @@
   "mejor_ask": 0.41,
   "plazo": 2,
   "modelo": "v1-mezcla",
-  "vence": "2026-12-11T05:00:00Z"
+  "vence": "2026-12-11T05:00:00Z",
+  "llenada": "2026-12-08T16:45:22Z"
  },
  {
   "id": "202612081615-7673667-NO",
@@ -1817,7 +1821,7 @@
  {
   "id": "202612081630-7651198-NO",
   "creada": "2026-12-08T16:30:35Z",
-  "estado": "pendiente",
+  "estado": "cancelada",
   "evento": "1521077",
   "mercado": "7651198",
   "label": "13°C",
@@ -1837,7 +1841,9 @@
   "mejor_ask": 0.35,
   "plazo": 1,
   "modelo": "v1-mezcla",
-  "vence": "2026-12-10T00:00:00Z"
+  "vence": "2026-12-10T00:00:00Z",
+  "cerrada": "2026-12-08T16:45:22Z",
+  "motivo": "el modelo se alejó demasiado del mercado"
  },
  {
   "id": "202612081630-7628061-YES",
@@ -1963,5 +1969,105 @@
   "plazo": 1,
   "modelo": "v1-mezcla",
   "vence": "2026-12-10T05:00:00Z"
+ },
+ {
+  "id": "202612081645-7651259-NO",
+  "creada": "2026-12-08T16:45:22Z",
+  "estado": "pendiente",
+  "evento": "1521090",
+  "mercado": "7651259",
+  "label": "26°C",
+  "lado": "NO",
+  "ciudad": "Lucknow",
+  "icao": "VILK",
+  "fecha": "2026-12-09",
+  "tipo": "max",
+  "unidad": "C",
+  "titulo": "Highest temperature in Lucknow on December 9?",
+  "precio": 0.34,
+  "acciones": 29.41,
+  "q": 0.6354,
+  "q_bajo": 0.5917,
+  "precio_max": 0.58,
+  "mejor_bid": 0.34,
+  "mejor_ask": 0.35,
+  "plazo": 1,
+  "modelo": "v1-mezcla",
+  "vence": "2026-12-09T18:30:00Z"
+ },
+ {
+  "id": "202612081645-7652451-NO",
+  "creada": "2026-12-08T16:45:22Z",
+  "estado": "pendiente",
+  "evento": "1521492",
+  "mercado": "7652451",
+  "label": "40-41°F",
+  "lado": "NO",
+  "ciudad": "NYC",
+  "icao": "KLGA",
+  "fecha": "2026-12-09",
+  "tipo": "min",
+  "unidad": "F",
+  "titulo": "Lowest temperature in NYC on December 9?",
+  "precio": 0.65,
+  "acciones": 15.38,
+  "q": 0.7457,
+  "q_bajo": 0.7063,
+  "precio_max": 0.7,
+  "mejor_bid": 0.65,
+  "mejor_ask": 0.66,
+  "plazo": 1,
+  "modelo": "v1-mezcla",
+  "vence": "2026-12-10T05:00:00Z"
+ },
+ {
+  "id": "202612081645-7673958-NO",
+  "creada": "2026-12-08T16:45:22Z",
+  "estado": "pendiente",
+  "evento": "1526892",
+  "mercado": "7673958",
+  "label": "11°C",
+  "lado": "NO",
+  "ciudad": "Busan",
+  "icao": "RKPK",
+  "fecha": "2026-12-10",
+  "tipo": "max",
+  "unidad": "C",
+  "titulo": "Highest temperature in Busan on December 10?",
+  "precio": 0.56,
+  "acciones": 17.86,
+  "q": 0.7131,
+  "q_bajo": 0.6721,
+  "precio_max": 0.66,
+  "mejor_bid": 0.56,
+  "mejor_ask": 0.57,
+  "plazo": 1,
+  "modelo": "v1-mezcla",
+  "vence": "2026-12-10T15:00:00Z"
+ },
+ {
+  "id": "202612081645-7651350-NO",
+  "creada": "2026-12-08T16:45:22Z",
+  "estado": "pendiente",
+  "evento": "1521098",
+  "mercado": "7651350",
+  "label": "14°C",
+  "lado": "NO",
+  "ciudad": "Madrid",
+  "icao": "LEMD",
+  "fecha": "2026-12-09",
+  "tipo": "max",
+  "unidad": "C",
+  "titulo": "Highest temperature in Madrid on December 9?",
+  "precio": 0.74,
+  "acciones": 13.51,
+  "q": 0.9273,
+  "q_bajo": 0.9037,
+  "precio_max": 0.89,
+  "mejor_bid": 0.73,
+  "mejor_ask": 0.76,
+  "plazo": 1,
+  "modelo": "v1-mezcla",
+  "vence": "2026-12-09T23:00:00Z"
  }
 ]
