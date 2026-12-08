@@ -2807,7 +2807,7 @@
  {
   "id": "202612081815-7673827-NO",
   "creada": "2026-12-08T18:15:33Z",
-  "estado": "pendiente",
+  "estado": "cancelada",
   "evento": "1526856",
   "mercado": "7673827",
   "label": "11°C or higher",
@@ -2827,7 +2827,9 @@
   "mejor_ask": 0.35,
   "plazo": 2,
   "modelo": "v1-mezcla",
-  "vence": "2026-12-10T23:00:00Z"
+  "vence": "2026-12-10T23:00:00Z",
+  "cerrada": "2026-12-08T23:00:28Z",
+  "motivo": "la señal se debilitó (modelo 0.37 frente a la oferta de 0.340)"
  },
  {
   "id": "202612081930-7651281-NO",
@@ -2982,5 +2984,30 @@
   "plazo": 0,
   "modelo": "v1-mezcla",
   "vence": "2026-12-09T22:00:00Z"
+ },
+ {
+  "id": "202612082300-7652674-NO",
+  "creada": "2026-12-08T23:00:28Z",
+  "estado": "pendiente",
+  "evento": "1521557",
+  "mercado": "7652674",
+  "label": "46-47°F",
+  "lado": "NO",
+  "ciudad": "Chicago",
+  "icao": "KORD",
+  "fecha": "2026-12-09",
+  "tipo": "max",
+  "unidad": "F",
+  "titulo": "Highest temperature in Chicago on December 9?",
+  "precio": 0.5,
+  "acciones": 20.0,
+  "q": 0.691,
+  "q_bajo": 0.6491,
+  "precio_max": 0.64,
+  "mejor_bid": 0.49,
+  "mejor_ask": 0.52,
+  "plazo": 1,
+  "modelo": "v1-mezcla",
+  "vence": "2026-12-10T06:00:00Z"
  }
 ]
