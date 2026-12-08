@@ -2547,7 +2547,7 @@
  {
   "id": "202612081715-7675632-NO",
   "creada": "2026-12-08T17:15:28Z",
-  "estado": "pendiente",
+  "estado": "cancelada",
   "evento": "1527759",
   "mercado": "7675632",
   "label": "78-79°F",
@@ -2567,7 +2567,9 @@
   "mejor_ask": 0.59,
   "plazo": 2,
   "modelo": "v1-mezcla",
-  "vence": "2026-12-11T08:00:00Z"
+  "vence": "2026-12-11T08:00:00Z",
+  "cerrada": "2026-12-08T22:30:35Z",
+  "motivo": "el modelo se alejó demasiado del mercado"
  },
  {
   "id": "202612081715-7673429-NO",
@@ -2955,5 +2957,30 @@
   "plazo": 0,
   "modelo": "v1-mezcla",
   "vence": "2026-12-09T16:00:00Z"
+ },
+ {
+  "id": "202612082230-7651282-NO",
+  "creada": "2026-12-08T22:30:35Z",
+  "estado": "pendiente",
+  "evento": "1521092",
+  "mercado": "7651282",
+  "label": "16°C",
+  "lado": "NO",
+  "ciudad": "Tel Aviv",
+  "icao": "LLBG",
+  "fecha": "2026-12-09",
+  "tipo": "max",
+  "unidad": "C",
+  "titulo": "Highest temperature in Tel Aviv on December 9?",
+  "precio": 0.89,
+  "acciones": 11.24,
+  "q": 0.968,
+  "q_bajo": 0.9521,
+  "precio_max": 0.93,
+  "mejor_bid": 0.88,
+  "mejor_ask": 0.9,
+  "plazo": 0,
+  "modelo": "v1-mezcla",
+  "vence": "2026-12-09T22:00:00Z"
  }
 ]
