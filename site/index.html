@@ -464,7 +464,7 @@ function vValidacion() {
   ${P.length ? P.map(x => { const u = "°" + x.unidad, pv = (x.puntaje || {}).pred_vispera, pm = (x.puntaje || {}).pred_mediodia; return `<tr>
     <td>${fechaTxt(x.fecha)}</td><td>${esc(x.ciudad)} <span class="note">${esc(x.icao)}</span></td><td>${tipoTxt(x.tipo)}</td>
     <td class="n">${celda(x.vispera, pv)}</td><td class="n">${celda(x.mediodia, pm)}</td>
-    <td class="n">${x.metar && x.metar.valor != null ? `${x.metar.valor}${u} → ${esc(x.metar.label || "—")}<br><span class="note">${x.metar.final ? "final" : "provisional"} · ${x.metar.n} informes${x.metar.completo ? "" : " · incompleto"}</span>` : '<span class="note">pendiente</span>'}</td>
+    <td class="n">${x.metar && x.metar.valor != null ? `${x.metar.valor}${u} → ${esc(x.metar.label || "—")}<br><span class="note">${x.metar.final ? "final" : "provisional"} · ${x.metar.n} informes${x.metar.completo ? "" : " · incompleto"}</span>${(x.metar.descartados || []).length ? `<br><span class="r-prov" data-tip="Un informe se sale de los vecinos por más de 5 °C y vuelve en el siguiente: probable error del sensor. La regla oficial no lo descarta sola; Polymarket puede corregirlo dentro de 7 días.">⚠ dato sospechoso ${x.metar.descartados.map(d => (d.decimas / 10).toFixed(1) + " °C a las " + d.hora).join(", ")}${x.metar.valor_con_picos != null ? ` · con él: ${x.metar.valor_con_picos}${u}` : ""}</span>` : ""}` : '<span class="note">pendiente</span>'}</td>
     <td class="n">${x.oficial ? esc(x.oficial) : '<span class="note">pendiente</span>'}</td></tr>`; }).join("") : `<tr><td colspan="7" class="empty">Aún no hay predicciones registradas.</td></tr>`}
   </tbody></table></div></div>`;
 }

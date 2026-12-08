@@ -23,6 +23,7 @@ from .http import Http, HttpError
 from .store import MetarStore, agregar_jsonl, escribir_json, leer_json
 
 Z = 1.2816  # cuantil 90 % unilateral
+CAL_VERSION = 2  # 2: v1 + filtro de picos METAR + errores recortados
 
 
 def iso(d: datetime) -> str:
@@ -296,10 +297,10 @@ class Ciclo:
         pendientes = []
         for k in self.modeladas:
             c = self.calib.get(k)
-            if c and "v1" in c and c.get("fecha") and (self.ahora - parse_iso(c["fecha"])).total_seconds() / 3600 < self.p.calib_refresco_h:
+            if c and c.get("cal_version") == CAL_VERSION and c.get("fecha") and (self.ahora - parse_iso(c["fecha"])).total_seconds() / 3600 < self.p.calib_refresco_h:
                 continue
-            if c and "v1" not in c:
-                pendientes.insert(0, k)  # calibraciones anteriores a v1: primero
+            if c and c.get("cal_version") != CAL_VERSION:
+                pendientes.insert(0, k)  # calibraciones de una versión anterior: primero
                 continue
             pendientes.append(k)
         for k in pendientes[: self.p.calib_por_ciclo]:
@@ -339,7 +340,7 @@ class Ciclo:
             except Exception as e:  # noqa: BLE001 — si v1 falla, la estación sigue con v0
                 self.aviso(f"calibración v1 {k}: {type(e).__name__}: {e}")
                 v1 = {}
-            self.calib[k] = {"fecha": iso(self.ahora), "dias_obs": len(diarios), **res, "v1": v1}
+            self.calib[k] = {"fecha": iso(self.ahora), "cal_version": CAL_VERSION, "dias_obs": len(diarios), **res, "v1": v1}
             hechas += 1
         return {"calibradas": hechas, "pendientes": max(0, len(pendientes) - hechas)}
 
@@ -436,9 +437,12 @@ class Ciclo:
             ens = self.ens.get(k)
             ext_dia = weather.extremos_diarios(ens, inicio.astimezone(timezone.utc), fin.astimezone(timezone.utc), e.tipo) if ens else {}
             obs_dec, ext_resto, err = None, None, None
+            ex = {}
             if self.ahora >= inicio:
                 ex = obs.extremo_del_dia(self.obs.get(k, []), st["tz"], e.fecha, e.unidad, e.tipo, hasta=self.ahora)
                 obs_dec = ex["decimas"]
+                if ex.get("descartados"):
+                    self.aviso(f"{k} {e.fecha}: dato sospechoso descartado {ex['descartados']}")
                 if ens:
                     ext_resto = weather.extremos_diarios(ens, inicio.astimezone(timezone.utc), fin.astimezone(timezone.utc),
                                                          e.tipo, desde_utc=self.ahora)
@@ -484,7 +488,9 @@ class Ciclo:
                 "sesgo": r4(pred.sesgo_c), "rmse": r4(pred.rmse_c), "modelos": pred.modelos,
                 "miembros": pred.n_miembros, "error_actual": r4(err), "version": version,
             }
-            self.predicciones[e.id] = {"evento": e, "pred": pred, "snap": snap, "fin": fin, "inicio": inicio, "version": version}
+            self.predicciones[e.id] = {"evento": e, "pred": pred, "snap": snap, "fin": fin, "inicio": inicio, "version": version,
+                                       "picos": ex.get("descartados") or [], "valor_con_picos": ex.get("valor_con_picos"),
+                                       "valor_sin_picos": ex.get("valor")}
             hechas += 1
             v1n += version == MODEL_VERSION
         return {"predicciones": hechas, "con_v1": v1n, "sin_pronostico": sin_datos}
@@ -519,6 +525,10 @@ class Ciclo:
             if frac is not None and 0.2 < frac < 0.8:
                 amb += 0.15
             if e.avisos:
+                amb = 0.5
+            # un dato sospechoso que cambiaría el resultado oficial: no se opera ese evento
+            picos_cambian = d.get("valor_con_picos") is not None and d.get("valor_con_picos") != d.get("valor_sin_picos")
+            if picos_cambian:
                 amb = 0.5
             if pred.plazo == 0 and st.get("ultimo_metar") and (self.ahora - parse_iso(st["ultimo_metar"])).total_seconds() > 3 * 3600:
                 amb += 0.15
@@ -568,6 +578,9 @@ class Ciclo:
                     if nivel.startswith("candidata") and lejos:
                         nivel = "vigilar"
                         razones = [f"la mediana del modelo se aleja {dif_c:+.1f} °C de la del mercado: posible error del modelo"] + razones
+                    if nivel.startswith("candidata") and picos_cambian:
+                        nivel = "vigilar"
+                        razones = ["hay un METAR sospechoso que cambiaría el resultado oficial: resolución incierta"] + razones
                     if nivel.startswith("candidata") and not calibrada:
                         nivel = "vigilar"
                         razones = ["estación aún sin calibrar: no se opera en papel"] + razones

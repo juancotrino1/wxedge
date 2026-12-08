@@ -109,7 +109,8 @@ def _predicciones(c) -> list[dict]:
             "id": eid, "fecha": r["fecha"], "ciudad": r["ciudad"], "icao": r["icao"], "tipo": r["tipo"],
             "unidad": r["unidad"], "titulo": r["titulo"], "vispera": top(v), "mediodia": top(m),
             "metar": {"valor": met.get("valor"), "label": met.get("label"), "final": met.get("final"),
-                      "completo": met.get("completo"), "n": met.get("n"), "hora": met.get("hora_local")} if met else None,
+                      "completo": met.get("completo"), "n": met.get("n"), "hora": met.get("hora_local"),
+                      "descartados": met.get("descartados") or [], "valor_con_picos": met.get("valor_con_picos")} if met else None,
             "oficial": ofi.get("label"), "puntaje": r.get("puntaje", {}),
         })
     out.sort(key=lambda x: (x["fecha"], x["ciudad"]), reverse=True)

@@ -64,6 +64,17 @@ class _Punto:
         return 0.0
 
 
+def recortar(e: np.ndarray, k: float = 3.5) -> np.ndarray:
+    """Recorta errores extremos (datos dudosos o días raros) a ±k desviaciones robustas alrededor de la mediana."""
+    e = np.asarray(e, dtype=float)
+    if e.size < 8:
+        return e
+    med = float(np.median(e))
+    mad = float(np.median(np.abs(e - med))) * 1.4826
+    s = max(mad, 0.3)
+    return np.clip(e, med - k * s, med + k * s)
+
+
 def rmse_shrink(rmse: float | None, n: int, prior: float, peso: float) -> float:
     if rmse is None or not np.isfinite(rmse) or n <= 0:
         return prior
@@ -215,7 +226,7 @@ def calibrar(prev: dict, obs_diarios: dict[date, dict], tz: str) -> dict:
                 if vals:
                     res[k].append(o[tipo] - float(np.mean(vals)))
                     edades[k].append((ultimo - dia).days)
-        e1, e2 = np.asarray(res["d1"]), np.asarray(res["d2"])
+        e1, e2 = recortar(np.asarray(res["d1"])), recortar(np.asarray(res["d2"]))
         if e1.size == 0:
             continue
         # los días recientes pesan más (vida media de 14 días): el sesgo cambia con la estación
@@ -305,7 +316,7 @@ def calibrar_v1(prev: dict, obs_diarios: dict[date, dict], tz: str, nbs_filas: l
             ds = [d for d in serie if d in O]
             if len(ds) < 5:
                 continue
-            e = np.asarray([O[d] - serie[d] for d in ds])
+            e = recortar(np.asarray([O[d] - serie[d] for d in ds]))
             w = 0.5 ** (np.asarray([(ultimo - d).days for d in ds]) / 14.0)
             b = float(np.sum(w * e) / np.sum(w))
             r1 = float(np.sqrt(np.sum(w * (e - b) ** 2) / np.sum(w)))
@@ -313,7 +324,7 @@ def calibrar_v1(prev: dict, obs_diarios: dict[date, dict], tz: str, nbs_filas: l
             s2 = F["d2"].get(m, {})
             ds2 = [d for d in s2 if d in O]
             if len(ds2) >= 5:
-                e2 = np.asarray([O[d] - s2[d] for d in ds2])
+                e2 = recortar(np.asarray([O[d] - s2[d] for d in ds2]))
                 w2 = 0.5 ** (np.asarray([(ultimo - d).days for d in ds2]) / 14.0)
                 r2 = float(np.sqrt(np.sum(w2 * (e2 - b) ** 2) / np.sum(w2)))
             modelos[m] = {"sesgo": round(b, 3), "rmse1": round(r1, 3), "rmse2": None if r2 is None else round(r2, 3), "n": len(ds)}
@@ -341,6 +352,7 @@ def calibrar_v1(prev: dict, obs_diarios: dict[date, dict], tz: str, nbs_filas: l
                     edad.append((ultimo - d).days)
             if len(res) >= 8:
                 w = 0.5 ** (np.asarray(edad) / 14.0)
+                res = recortar(np.asarray(res))
                 bl[f"rmse{k[1]}"] = round(float(np.sqrt(np.sum(w * np.square(res)) / np.sum(w))), 3)
                 bl[f"n{k[1]}"] = len(res)
         if "rmse1" in bl:

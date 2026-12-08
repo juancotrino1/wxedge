@@ -278,3 +278,20 @@ def test_minimas_y_negdist():
     # mismo día con mínima ya observada de -2.0 °C: valores por encima de -2 °C son imposibles
     p2 = model.predecir("min", brs, "Europe/Berlin", ahora.date(), ahora, ext, {"a": np.full(30, 3.0)}, -20, None, "whole")
     assert p2.probs[0] + p2.probs[1] > 0.99, p2.probs
+
+
+def test_pico_kord_6_dic():
+    """Dato real: KORD 6-dic-2026 09:51 local, T02000089 entre informes de 10,0 °C."""
+    from wxedge.live import obs as obsm
+    from wxedge.metar import parse_metar
+    serie = [(0, 94), (1, 89), (2, 89), (3, 89), (4, 94), (5, 100), (6, 94), (7, 94), (8, 100), (9, 200), (10, 100), (11, 100),
+             (12, 94), (13, 94), (14, 89), (15, 83), (16, 72), (17, 67), (18, 61), (19, 56), (20, 56), (21, 50), (22, 44), (23, 22)]
+    lst = []
+    for h, dec in serie:
+        t = datetime(2026, 12, 6, 6, 51, tzinfo=timezone.utc) + timedelta(hours=h)  # 00:51 CST = 06:51 UTC
+        raw = f"METAR KORD {t:%d%H%M}Z 27010KT 10SM CLR {round(dec / 10):02d}/01 A3000 RMK AO2 T0{dec:03d}0011"
+        lst.append(parse_metar(raw, t))
+    ex = obsm.extremo_del_dia(lst, "America/Chicago", datetime(2026, 12, 6).date(), "F", "max")
+    assert ex["decimas"] == 100 and ex["valor"] == 50
+    assert ex["descartados"] == [{"hora": "09:51", "decimas": 200}]
+    assert ex["valor_con_picos"] == 68
