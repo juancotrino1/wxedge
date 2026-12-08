@@ -388,8 +388,8 @@ function vRegistro() {
   const filtros = [["todas", "Todas"]].concat(lim ? [["pendientes", "Ofertas pendientes"]] : [], [["abiertas", "Abiertas"], ["acerto", "✓ Acertaron"], ["fallo", "✗ Fallaron"]], lim ? [["sin_llenar", "Sin llenar"]] : []);
   if (!filtros.some(([k]) => k === filtroReg)) filtroReg = "todas";
   const lista = items.filter(F[filtroReg]);
-  const res = t => t.orden ? (t.estado === "pendiente" ? '<span class="pill">Oferta pendiente</span>' : `<span class="note">${t.estado === "vencida" ? "Vencida" : "Cancelada"}</span>`)
-    : t.estado === "abierta" ? '<span class="pill">Abierta</span>' : (t.acerto ? '<span class="r-ok">✓ Acertó</span>' : '<span class="r-bad">✗ Falló</span>') + (t.estado === "provisional" ? ' <span class="note">provisional</span>' : "");
+  const res = (t, corto) => t.orden ? (t.estado === "pendiente" ? '<span class="pill">Oferta pendiente</span>' : `<span class="note">${t.estado === "vencida" ? "Vencida" : "Cancelada"}</span>`)
+    : t.estado === "abierta" ? '<span class="pill">Abierta</span>' : (t.acerto ? '<span class="r-ok">✓ Acertó</span>' : '<span class="r-bad">✗ Falló</span>') + (t.estado === "provisional" && !corto ? ' <span class="note">provisional</span>' : "");
   const gan = t => {
     if (t.orden) return `<span class="note">${t.estado === "pendiente" ? `libro al ponerla: ${fp(t.mejor_bid)} / ${fp(t.mejor_ask)}` : esc(t.motivo || "")}</span>`;
     if (t.estado !== "abierta") return `<span class="${cls(t.pnl)}">${t.pnl > 0 ? "+" : ""}${usd(t.pnl)}</span>`;
@@ -408,7 +408,7 @@ function vRegistro() {
   <div class="hero"><div><h1>Registro de entradas</h1>
   <p class="muted">${D.registro_desde ? `Desde el ${fh(D.registro_desde)}. ` : ""}${intro}</p><p class="muted">${como}</p></div></div>
   <div class="panel"><div class="ph"><h2>Resultados de las últimas 24 horas</h2><span class="note">${ultimos.length ? "el más reciente primero" : ""}</span></div><div class="pb">
-  ${ultimos.length ? ultimos.map(t => `<div class="lm"><div class="lm-1">${res(t)}<span class="mono">${t.lado === "YES" ? "SÍ" : "NO"} ${esc(t.label)}</span></div>
+  ${ultimos.length ? ultimos.map(t => `<div class="lm"><div class="lm-1">${res(t, true)}<span class="mono">${t.lado === "YES" ? "SÍ" : "NO"} ${esc(t.label)}</span></div>
     <div class="lm-2">${esc(t.ciudad)} · ${tipoTxt(t.tipo)} · ${fechaTxt(t.fecha)} · <span class="${cls(t.pnl)}">${t.pnl > 0 ? "+" : ""}${usd(t.pnl)}</span> · ${hace(t.cerrada)}</div>
     <div class="lm-2 note">${COMO(t)}</div></div>`).join("") : `<p class="note">Todavía no se ha resuelto ninguna entrada${lim ? " de esta estrategia" : ""}. Aparecerán aquí en cuanto se sepa el resultado.</p>`}</div></div>
   <div class="seg est">${[["inmediata", "Compra inmediata", "var(--model)", (D.papel.operaciones || []).length], ["limite", "Orden límite", "var(--lim)", (P.operaciones || []).length + ((P.cuenta || {}).pendiente || 0)]].map(([k, l, c, n]) => `<button class="segb ${estrategiaReg === k ? "on" : ""}" data-e="${k}"><i class="sw" style="background:${c}"></i>${l}<span>${n}</span></button>`).join("")}</div>
