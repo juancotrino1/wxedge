@@ -457,7 +457,9 @@ function vCapital() {
     ["En juego", s => `<b>${usd(s.a.costo_abierto || 0)}</b><i>${s.a.n_abiertas || 0} abiertas · hoy valen ${usd(s.a.valor_abierto || 0)}</i>`],
     ["Si se vendiera todo ahora", s => { const dm = (s.a.capital ?? ini) - libro(s); return `<b>${usd(s.a.capital ?? ini)}</b><i>${dm < 0 && s.k === "inmediata" ? `${usd(dm)}: costo de entrar (spread y comisión), no un resultado` : "a precio medio del mercado"}</i>`; }],
     ["Caja libre", s => `<b>${usd(s.a.caja ?? ini)}</b><i>${s.k === "limite" ? `${usd(s.a.reservado || 0)} reservados en ${cu.pendiente || 0} ofertas pendientes` : "para nuevas entradas"}</i>`],
-    ["Cómo entra", s => s.k === "limite" ? `<b>${cu.llenada || 0} llenadas</b><i>${(cu.cancelada || 0) + (cu.vencida || 0)} sin llenar${P.tasa_llenado != null ? ` · se llena el ${pct(P.tasa_llenado, 0)} de las ofertas` : ""}</i>` : `<b>Al instante</b><i>${s.como}</i>`],
+    ["Cómo entra", s => { if (s.k !== "limite") return `<b>Al instante</b><i>${s.como}</i>`;
+      const sin = (cu.cancelada || 0) + (cu.vencida || 0), fin = (cu.llenada || 0) + sin, tot = fin + (cu.pendiente || 0);
+      return `<b>${cu.llenada || 0} llenadas</b><i>de ${tot} ofertas puestas · ${cu.pendiente || 0} pendientes · ${sin} canceladas o vencidas${fin >= 20 ? ` · de las ya terminadas se llenó el ${pct(cu.llenada / fin, 0)}` : ""}</i>`; }],
     ["Peor caída", s => `<b class="${cls(s.caida)}">${usd(s.caida || 0)}</b><i>${pct(s.caidaPct || 0, 1)} desde el punto más alto, con entradas resueltas</i>`],
   ];
   $("#v-capital").innerHTML = `
