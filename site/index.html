@@ -401,23 +401,24 @@ function barsChart(el, rows, opts = {}) {
 function vCapital() {
   const C = D.capital || {}, a = C.actual || {}, ini = C.inicial || 1000;
   const r = (D.papel.resumen || {}).todas_liquidadas || {};
-  const cap = a.capital ?? ini, d = cap - ini;
+  const libro = ini + (a.pnl_realizado || 0), d = libro - ini, mk = a.capital ?? ini, dm = mk - libro;
   $("#v-capital").innerHTML = `
   <div class="hero"><div><h1>Evolución del capital simulado</h1>
   <p class="muted">${D.registro_desde ? `Desde el ${fh(D.registro_desde)}: e` : "E"}mpieza con ${usd(ini)} y pone $${C.stake || STAKE()} en cada entrada registrada, mientras haya caja libre. Es dinero simulado: sirve para ver si el modelo gana o pierde antes de arriesgar nada.</p></div></div>
   <div class="kpis">
-    <div class="kpi"><span>Capital ahora</span><b class="${cls(d)}">${usd(cap)}</b><i>${d >= 0 ? "+" : ""}${usd(d)} (${pct(d / ini, 1)}) desde el inicio</i></div>
+    <div class="kpi"><span>Capital ahora</span><b class="${cls(d)}">${usd(libro)}</b><i>${d === 0 ? "solo cambia cuando se resuelven las entradas" : `${d > 0 ? "+" : ""}${usd(d)} (${pct(d / ini, 1)}) desde el inicio`}</i></div>
     <div class="kpi"><span>Ganancia liquidada</span><b class="${cls(a.pnl_realizado)}">${a.pnl_realizado == null ? "—" : (a.pnl_realizado > 0 ? "+" : "") + usd(a.pnl_realizado)}</b><i>${r.n ? `${r.n} cerradas · ${pct(r.tasa_acierto, 0)} acertadas` : "aún no se cierra ninguna"}</i></div>
     <div class="kpi"><span>En juego</span><b>${usd(a.costo_abierto)}</b><i>${a.n_abiertas || 0} abiertas · hoy valen ${usd(a.valor_abierto)}</i></div>
+    <div class="kpi"><span>Si se vendiera todo ahora</span><b>${usd(mk)}</b><i>${dm < 0 ? `${usd(dm)}: costo de entrar (spread y comisión), no un resultado` : `${dm > 0 ? "+" : ""}${usd(dm)} a precio medio del mercado`}</i></div>
     <div class="kpi"><span>Caja libre</span><b>${usd(a.caja)}</b><i>para nuevas entradas</i></div>
-    <div class="kpi"><span>Peor caída</span><b class="${cls(C.caida_max_usd)}">${usd(C.caida_max_usd)}</b><i>${pct(C.caida_max_pct, 1)} desde el punto más alto</i></div>
+    <div class="kpi"><span>Peor caída</span><b class="${cls(C.caida_max_usd)}">${usd(C.caida_max_usd)}</b><i>${pct(C.caida_max_pct, 1)} desde el punto más alto, con entradas resueltas</i></div>
   </div>
-  <div class="panel"><div class="ph"><h2>Capital en el tiempo</h2><div class="legend"><span><i style="background:var(--model)"></i>Capital, con lo abierto a precio medio de hoy</span><span><i style="background:var(--base)"></i>Capital liquidado</span></div></div><div class="pb"><div id="ch-cap"></div><p class="note">Las entradas abiertas se valoran al precio medio del mercado en cada ciclo; la ganancia solo se vuelve definitiva cuando el evento se resuelve. Si la caja libre se agota, las entradas nuevas no se registran hasta que se cierren otras.</p></div></div>
+  <div class="panel"><div class="ph"><h2>Capital en el tiempo</h2><div class="legend"><span><i style="background:var(--model)"></i>Capital (entradas resueltas)</span><span><i style="background:var(--base)"></i>Si se vendiera todo a precio medio</span></div></div><div class="pb"><div id="ch-cap"></div><p class="note">El capital cambia solo cuando una entrada se resuelve: si acierta, cada acción paga $1; si falla, $0. La línea punteada valora lo abierto al precio medio del mercado; justo después de entrar queda por debajo porque se compra más caro que el precio medio y se paga comisión. Si la caja libre se agota, las entradas nuevas no se registran hasta que se cierren otras.</p></div></div>
   <div class="panel"><div class="ph"><h2>Ganancia por día del evento</h2><span class="note">entradas cerradas, agrupadas por el día que se midió la temperatura</span></div><div class="pb"><div id="ch-dia"></div></div></div>`;
   const S = C.serie || [];
   timeChart($("#ch-cap"), [
-    {name: "Capital liquidado", color: "var(--base)", dash: true, pts: S.map(p => ({x: +new Date(p.ts), y: p.realizado}))},
-    {name: "Capital", color: "var(--model)", pts: S.map(p => ({x: +new Date(p.ts), y: p.capital}))}],
+    {name: "Si se vendiera todo", color: "var(--base)", dash: true, pts: S.map(p => ({x: +new Date(p.ts), y: p.capital}))},
+    {name: "Capital", color: "var(--model)", pts: S.map(p => ({x: +new Date(p.ts), y: p.realizado}))}],
     {ref: ini, refLabel: "capital inicial", fy: v => usd(v), label: "Capital simulado en el tiempo", vacio: "La curva aparece después de dos ciclos."});
   const porDia = {};
   for (const t of D.papel.operaciones || []) if (t.estado !== "abierta" && t.pnl != null) { const k = t.fecha; porDia[k] = porDia[k] || {y: 0, n: 0, a: 0}; porDia[k].y += t.pnl; porDia[k].n++; porDia[k].a += t.acerto ? 1 : 0; }

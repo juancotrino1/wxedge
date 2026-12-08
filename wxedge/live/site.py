@@ -153,7 +153,7 @@ def _capital(c) -> dict:
                 horas.add(h)
                 compacta.append(p)
         serie = compacta + recientes
-    cap = [p["capital"] for p in serie]
+    cap = [PARAMS.capital_inicial + p["pnl_realizado"] for p in serie]  # caída sobre lo ya resuelto
     dd, pico = 0.0, PARAMS.capital_inicial
     for v in cap:
         pico = max(pico, v)
