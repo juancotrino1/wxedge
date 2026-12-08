@@ -44,7 +44,7 @@ class Params:
     calib_modelos: tuple = ("ecmwf_ifs025", "gfs_seamless", "icon_seamless")
     calib_dias: int = 45
     calib_refresco_h: float = 24.0
-    calib_por_ciclo: int = 6          # estaciones calibradas por ciclo (IEM limita la frecuencia)
+    calib_por_ciclo: int = 10         # estaciones calibradas por ciclo (IEM limita la frecuencia)
     # Modelo v1: mezcla de modelos deterministas calibrados por estación
     det_modelos: tuple = ("ncep_nbm_conus", "ecmwf_ifs025", "ecmwf_aifs025_single", "gfs_seamless", "icon_seamless",
                           "meteofrance_seamless", "ukmo_seamless", "jma_seamless", "gem_seamless")
