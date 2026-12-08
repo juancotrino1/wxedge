@@ -195,6 +195,7 @@ def construir(c) -> dict:
         "senales": c.senales[:200],
         "papel": {"operaciones": ops[:1500], "resumen": _resumen_papel(c.papel), "curva": _curva(c.papel)},
         "ahora": _ahora(c),
+        "registro_desde": (leer_json(DATA / "estado" / "inicio.json", {}) or {}).get("desde"),
         "capital": _capital(c),
         "predicciones": _predicciones(c),
         "segmentos": segs,

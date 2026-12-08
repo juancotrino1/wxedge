@@ -337,7 +337,7 @@ function vRegistro() {
   };
   $("#v-registro").innerHTML = `
   <div class="hero"><div><h1>Registro de entradas</h1>
-  <p class="muted">Cada entrada que aparece en «Ahora» se registra una sola vez, al precio de ese momento, con $${STAKE()} simulados. Cuando termina el día del evento se marca si acertó: primero con los METAR (provisional) y luego con el resultado oficial de Polymarket.</p></div></div>
+  <p class="muted">${D.registro_desde ? `Desde el ${fh(D.registro_desde)}. ` : ""}Cada entrada que aparece en «Ahora» se registra una sola vez, al precio de ese momento, con $${STAKE()} simulados. Cuando termina el día del evento se marca si acertó: primero con los METAR (provisional) y luego con el resultado oficial de Polymarket.</p></div></div>
   <div class="seg">${[["todas", "Todas"], ["abiertas", "Abiertas"], ["acerto", "✓ Acertaron"], ["fallo", "✗ Fallaron"]].map(([k, l]) => `<button class="segb ${filtroReg === k ? "on" : ""}" data-f="${k}">${l}<span>${ops.filter(F[k]).length}</span></button>`).join("")}</div>
   <div class="panel lista-m">${lista.length ? lista.map(t => `<div class="lm"><div class="lm-1">${res(t)}<span class="mono">${t.lado === "YES" ? "SÍ" : "NO"} ${esc(t.label)}</span></div>
     <div class="lm-2">${esc(t.ciudad)} · ${tipoTxt(t.tipo)} · ${fechaTxt(t.fecha)}${t.resultado_label ? ` · ganó ${esc(t.resultado_label)}` : ""}</div>
@@ -404,7 +404,7 @@ function vCapital() {
   const cap = a.capital ?? ini, d = cap - ini;
   $("#v-capital").innerHTML = `
   <div class="hero"><div><h1>Evolución del capital simulado</h1>
-  <p class="muted">Empieza con ${usd(ini)} y pone $${C.stake || STAKE()} en cada entrada registrada, mientras haya caja libre. Es dinero simulado: sirve para ver si el modelo gana o pierde antes de arriesgar nada.</p></div></div>
+  <p class="muted">${D.registro_desde ? `Desde el ${fh(D.registro_desde)}: e` : "E"}mpieza con ${usd(ini)} y pone $${C.stake || STAKE()} en cada entrada registrada, mientras haya caja libre. Es dinero simulado: sirve para ver si el modelo gana o pierde antes de arriesgar nada.</p></div></div>
   <div class="kpis">
     <div class="kpi"><span>Capital ahora</span><b class="${cls(d)}">${usd(cap)}</b><i>${d >= 0 ? "+" : ""}${usd(d)} (${pct(d / ini, 1)}) desde el inicio</i></div>
     <div class="kpi"><span>Ganancia liquidada</span><b class="${cls(a.pnl_realizado)}">${a.pnl_realizado == null ? "—" : (a.pnl_realizado > 0 ? "+" : "") + usd(a.pnl_realizado)}</b><i>${r.n ? `${r.n} cerradas · ${pct(r.tasa_acierto, 0)} acertadas` : "aún no se cierra ninguna"}</i></div>
