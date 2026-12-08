@@ -583,11 +583,9 @@ class Ciclo:
                 continue
             lb = self.libros.get(token_de.get(t["mercado"]) or "")
             marca = None
-            if lb is not None:
-                if t["lado"] == "YES":
-                    marca = lb.best_bid
-                elif lb.best_ask is not None:
-                    marca = round(1.0 - lb.best_ask, 4)
+            if lb is not None and lb.mid is not None:
+                # precio medio del mercado (marcar al bid restaría el spread a cada entrada recién abierta)
+                marca = round(lb.mid if t["lado"] == "YES" else 1.0 - lb.mid, 4)
             if marca is not None:
                 t["marca"], t["marca_ts"] = marca, iso(self.ahora)
             valor += t["acciones"] * (t.get("marca") if t.get("marca") is not None else t["precio_medio"])

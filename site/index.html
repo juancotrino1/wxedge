@@ -333,7 +333,7 @@ function vRegistro() {
     if (t.estado !== "abierta") return `<span class="${cls(t.pnl)}">${t.pnl > 0 ? "+" : ""}${usd(t.pnl)}</span>`;
     if (t.marca == null) return '<span class="note">—</span>';
     const v = t.acciones * t.marca - t.costo_total;
-    return `<span class="note" data-tip="Si se vendiera ahora al mejor precio de compra">${v > 0 ? "+" : ""}${usd(v)} hoy</span>`;
+    return `<span class="note" data-tip="Valor a precio medio del mercado ahora">${v > 0 ? "+" : ""}${usd(v)} hoy</span>`;
   };
   $("#v-registro").innerHTML = `
   <div class="hero"><div><h1>Registro de entradas</h1>
@@ -412,7 +412,7 @@ function vCapital() {
     <div class="kpi"><span>Caja libre</span><b>${usd(a.caja)}</b><i>para nuevas entradas</i></div>
     <div class="kpi"><span>Peor caída</span><b class="${cls(C.caida_max_usd)}">${usd(C.caida_max_usd)}</b><i>${pct(C.caida_max_pct, 1)} desde el punto más alto</i></div>
   </div>
-  <div class="panel"><div class="ph"><h2>Capital en el tiempo</h2><div class="legend"><span><i style="background:var(--model)"></i>Capital, con lo abierto a precio de hoy</span><span><i style="background:var(--base)"></i>Capital liquidado</span></div></div><div class="pb"><div id="ch-cap"></div></div></div>
+  <div class="panel"><div class="ph"><h2>Capital en el tiempo</h2><div class="legend"><span><i style="background:var(--model)"></i>Capital, con lo abierto a precio medio de hoy</span><span><i style="background:var(--base)"></i>Capital liquidado</span></div></div><div class="pb"><div id="ch-cap"></div><p class="note">Las entradas abiertas se valoran al precio medio del mercado en cada ciclo; la ganancia solo se vuelve definitiva cuando el evento se resuelve. Si la caja libre se agota, las entradas nuevas no se registran hasta que se cierren otras.</p></div></div>
   <div class="panel"><div class="ph"><h2>Ganancia por día del evento</h2><span class="note">entradas cerradas, agrupadas por el día que se midió la temperatura</span></div><div class="pb"><div id="ch-dia"></div></div></div>`;
   const S = C.serie || [];
   timeChart($("#ch-cap"), [
