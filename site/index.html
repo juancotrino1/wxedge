@@ -91,9 +91,10 @@ code{font-family:var(--mono);font-size:12px;color:var(--ink2)}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .seg.est .segb{border-radius:8px}.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .card-ord{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);margin:4px 0 6px}
-.cmp{width:100%;border-collapse:collapse}.cmp th,.cmp td{padding:8px 10px;border-bottom:1px solid var(--grid);text-align:left;vertical-align:top}
-.cmp th{font-weight:500;color:var(--ink2);font-size:12px}.cmp td:first-child{color:var(--ink2);font-size:12px;width:28%}
-.cmp b{display:block;font:500 17px var(--mono)}.cmp i{display:block;font-style:normal;color:var(--ink3);font-size:12px}
+.cmp{width:100%;border-collapse:collapse;table-layout:fixed}.cmp th,.cmp td{padding:8px 10px;border-bottom:1px solid var(--grid);text-align:left;vertical-align:top;white-space:normal;position:static}
+.cmp th{font-weight:500;color:var(--ink);font-size:13px}.cmp td:first-child,.cmp th:first-child{color:var(--ink2);font-size:12px;width:24%}
+.cmp td b{display:block;font:500 17px var(--mono)}.cmp td i{display:block;font-style:normal;color:var(--ink3);font-size:12px}
+@media (max-width:640px){.cmp th,.cmp td{padding:7px 6px}.cmp td b{font-size:14px}.cmp td i{font-size:11px}.cmp td:first-child,.cmp th:first-child{width:26%}}
 .legend i.dash{background:repeating-linear-gradient(90deg,var(--ink2) 0 4px,transparent 4px 7px);height:2px;width:16px;vertical-align:3px}
 .segb{background:var(--p1);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--ink2);min-height:34px}
 .segb.on{color:var(--ink);border-color:var(--ink2);background:var(--p2)}.segb span{font-family:var(--mono);color:var(--ink3);margin-left:6px}
@@ -144,6 +145,7 @@ let D = null, abierto = new Set(), filtros = {fecha: "", ciudad: "", tipo: ""};
 const tip = document.getElementById("tip");
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fp = x => (x === null || x === undefined) ? "—" : Number(x).toFixed(Math.abs(x * 100 - Math.round(x * 100)) < 1e-6 ? 2 : 3);
 const fmt = (x, d = 2) => (x === null || x === undefined || Number.isNaN(x)) ? "—" : Number(x).toFixed(d);
 const pct = (x, d = 1) => (x === null || x === undefined) ? "—" : (100 * x).toFixed(d) + " %";
 const NF = new Intl.NumberFormat("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
@@ -289,8 +291,8 @@ const REG = {sin_capital: "No registrada: sin capital simulado libre", limite: "
 
 const ORDEN = o => {
   if (!o) return "";
-  const t = o.estado === "pendiente" ? `Orden límite simulada: oferta a ${fmt(o.precio, 3)}, espera a que alguien venda a ese precio`
-    : o.estado === "llenada" ? `Orden límite simulada: se llenó a ${fmt(o.precio, 3)} · ${fh(o.llenada)}`
+  const t = o.estado === "pendiente" ? `Orden límite simulada: oferta a ${fp(o.precio)}, espera a que alguien venda a ese precio`
+    : o.estado === "llenada" ? `Orden límite simulada: se llenó a ${fp(o.precio)} · ${fh(o.llenada)}`
     : `Orden límite simulada ${o.estado === "vencida" ? "vencida" : "cancelada"}${o.motivo ? ": " + esc(o.motivo) : ""}`;
   return `<div class="card-ord"><i class="sw" style="background:var(--lim)"></i><span>${t}</span></div>`;
 };
@@ -362,20 +364,20 @@ function vRegistro() {
   const res = t => t.orden ? (t.estado === "pendiente" ? '<span class="pill">Oferta pendiente</span>' : `<span class="note">${t.estado === "vencida" ? "Vencida" : "Cancelada"}</span>`)
     : t.estado === "abierta" ? '<span class="pill">Abierta</span>' : (t.acerto ? '<span class="r-ok">✓ Acertó</span>' : '<span class="r-bad">✗ Falló</span>') + (t.estado === "provisional" ? ' <span class="note">provisional</span>' : "");
   const gan = t => {
-    if (t.orden) return `<span class="note">${t.estado === "pendiente" ? `reserva ${usd(t.precio * t.acciones)}` : esc(t.motivo || "")}</span>`;
+    if (t.orden) return `<span class="note">${t.estado === "pendiente" ? `libro al ponerla: ${fp(t.mejor_bid)} / ${fp(t.mejor_ask)}` : esc(t.motivo || "")}</span>`;
     if (t.estado !== "abierta") return `<span class="${cls(t.pnl)}">${t.pnl > 0 ? "+" : ""}${usd(t.pnl)}</span>`;
     if (t.marca == null) return '<span class="note">—</span>';
     const v = t.acciones * t.marca - t.costo_total;
     return `<span class="note" data-tip="Valor a precio medio del mercado ahora">${v > 0 ? "+" : ""}${usd(v)} hoy</span>`;
   };
-  const precio = t => fmt(t.orden ? t.precio : t.precio_medio, 3), costo = t => usd(t.orden ? t.precio * t.acciones : t.costo_total);
+  const precio = t => t.orden ? fp(t.precio) : fmt(t.precio_medio, 3), costo = t => usd(t.orden ? t.precio * t.acciones : t.costo_total);
   const intro = lim
     ? "Por cada entrada de «Ahora» se deja también una <b>oferta de compra simulada</b> al mejor precio de compra del libro (un centavo más si cabe), sin comisión. Solo se llena si en una revisión posterior alguien ofrece vender a ese precio o menos; se cancela si la señal se debilita y vence al terminar el día del evento. Así se mide si esperar, en vez de pagar el spread, mejora el resultado."
     : `Cada entrada que aparece en «Ahora» se registra una sola vez, al precio de venta de ese momento más la comisión, con $${STAKE()} simulados. Cuando termina el día del evento se marca si acertó: primero con los METAR (provisional) y luego con el resultado oficial de Polymarket.`;
   $("#v-registro").innerHTML = `
   <div class="hero"><div><h1>Registro de entradas</h1>
   <p class="muted">${D.registro_desde ? `Desde el ${fh(D.registro_desde)}. ` : ""}${intro}</p></div></div>
-  <div class="seg est">${[["inmediata", "Compra inmediata", "var(--model)", (D.papel.operaciones || []).length], ["limite", "Orden límite", "var(--lim)", (P.operaciones || []).length]].map(([k, l, c, n]) => `<button class="segb ${estrategiaReg === k ? "on" : ""}" data-e="${k}"><i class="sw" style="background:${c}"></i>${l}<span>${n}</span></button>`).join("")}</div>
+  <div class="seg est">${[["inmediata", "Compra inmediata", "var(--model)", (D.papel.operaciones || []).length], ["limite", "Orden límite", "var(--lim)", (P.operaciones || []).length + ((P.cuenta || {}).pendiente || 0)]].map(([k, l, c, n]) => `<button class="segb ${estrategiaReg === k ? "on" : ""}" data-e="${k}"><i class="sw" style="background:${c}"></i>${l}<span>${n}</span></button>`).join("")}</div>
   <div class="seg">${filtros.map(([k, l]) => `<button class="segb ${filtroReg === k ? "on" : ""}" data-f="${k}">${l}<span>${items.filter(F[k]).length}</span></button>`).join("")}</div>
   <div class="panel lista-m">${lista.length ? lista.map(t => `<div class="lm"><div class="lm-1">${res(t)}<span class="mono">${t.lado === "YES" ? "SÍ" : "NO"} ${esc(t.label)}</span></div>
     <div class="lm-2">${esc(t.ciudad)} · ${tipoTxt(t.tipo)} · ${fechaTxt(t.fecha)}${t.resultado_label ? ` · ganó ${esc(t.resultado_label)}` : ""}</div>
@@ -398,9 +400,10 @@ function timeChart(el, series, opts = {}) {
   const X = x => m.l + (x - x0) / (x1 - x0) * (W - m.l - m.r), Y = y => m.t + (1 - (y - y0) / (y1 - y0)) * (H - m.t - m.b);
   let g = "";
   for (const v of ticks(y0, y1)) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end" fill="var(--ink3)" font-size="11" font-family="var(--mono)">${opts.fy ? opts.fy(v) : v}</text>`;
-  const ancho = W - m.l - m.r, nx = Math.max(1, Math.min(6, Math.floor(ancho / 120))), corto = (x1 - x0) > 2 * 864e5 || ancho < 420;
-  for (let i = 0; i <= nx; i++) { const v = x0 + (x1 - x0) * i / nx, d = new Date(v);
-    const t = corto ? d.toLocaleDateString("es-CO", {day: "numeric", month: "short"}) : d.toLocaleString("es-CO", {day: "numeric", month: "short", hour: "2-digit"});
+  const ancho = W - m.l - m.r, rango = x1 - x0, horas = rango <= 864e5, dias = rango > 2 * 864e5 || (ancho < 420 && !horas);
+  const nx = Math.max(1, Math.min(6, Math.floor(ancho / (horas || dias ? 90 : 125))));
+  for (let i = 0; i <= nx; i++) { const v = x0 + rango * i / nx, d = new Date(v);
+    const t = horas ? d.toLocaleTimeString("es-CO", {hour: "numeric", minute: "2-digit"}) : dias ? d.toLocaleDateString("es-CO", {day: "numeric", month: "short"}) : d.toLocaleString("es-CO", {day: "numeric", month: "short", hour: "numeric"});
     g += `<text x="${X(v)}" y="${H - 8}" text-anchor="${i === 0 ? "start" : i === nx ? "end" : "middle"}" fill="var(--ink3)" font-size="11">${t}</text>`; }
   if (opts.ref != null) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(opts.ref)}" y2="${Y(opts.ref)}" stroke="var(--ink3)" stroke-dasharray="2 4"/><text x="${W - m.r}" y="${Y(opts.ref) - 5}" text-anchor="end" fill="var(--ink3)" font-size="11">${esc(opts.refLabel || "")}</text>`;
   const lines = series.map(s => `<polyline fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" ${s.dash ? 'stroke-dasharray="6 4"' : ""} points="${s.pts.map(p => X(p.x).toFixed(1) + "," + Y(p.y).toFixed(1)).join(" ")}"/>`).join("");
