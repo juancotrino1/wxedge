@@ -217,7 +217,7 @@
   "tz": "Europe/Paris",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-08T15:00:00Z"
+  "ultimo_metar": "2026-12-08T15:30:00Z"
  },
  "LIMC": {
   "lat": 45.631,
@@ -437,7 +437,7 @@
   "tz": "Asia/Singapore",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-08T15:00:00Z"
+  "ultimo_metar": "2026-12-08T15:30:00Z"
  },
  "ZBAA": {
   "lat": 40.082,
