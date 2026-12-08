@@ -94,6 +94,11 @@ code{font-family:var(--mono);font-size:12px;color:var(--ink2)}
 .tabs .sep{flex:none;width:1px;background:var(--line);margin:9px 6px}
 .tabs .cnt{font:600 11px var(--mono);background:var(--model);color:#041417;border-radius:999px;padding:1px 6px;margin-left:6px}
 .tabs a.sec{color:var(--ink3)}
+.barra{display:block;height:8px;border-radius:4px;background:var(--p3);overflow:hidden}.barra i{display:block;height:100%;background:var(--model);border-radius:4px}
+.aviso a{color:inherit}
+.sem-r{display:grid;grid-template-columns:130px minmax(0,1fr) 180px 150px;gap:6px 14px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--grid);font-size:13px}
+.sem-v{text-align:right;font-family:var(--mono)}
+@media(max-width:700px){.sem-r{grid-template-columns:minmax(0,1fr) auto}.sem-e,.sem-t{grid-column:1/-1}.sem-b:empty{display:none}}
 details>summary{list-style:none}details>summary::-webkit-details-marker{display:none}
 details[open]>summary{border-bottom:1px solid var(--line)}
 .lista-m{display:none}.lm{padding:9px 12px;border-bottom:1px solid var(--grid)}.lm:last-child{border-bottom:0}
@@ -116,14 +121,14 @@ details[open]>summary{border-bottom:1px solid var(--line)}
 <div id="banners"></div>
 <nav class="tabs" id="tabs">
   <a href="#ahora">Ahora<span class="cnt" id="cnt-ahora" hidden></span></a><a href="#registro">Registro</a><a href="#capital">Capital</a>
-  <span class="sep"></span><a class="sec" href="#mercados">Mercados</a><a class="sec" href="#modelo">Modelo</a><a class="sec" href="#estado">Estado</a>
+  <span class="sep"></span><a class="sec" href="#mercados">Mercados</a><a class="sec" href="#validacion">Validación</a><a class="sec" href="#estado">Estado</a>
 </nav>
 <main>
 <section id="v-ahora"></section>
 <section id="v-registro" hidden></section>
 <section id="v-capital" hidden></section>
 <section id="v-mercados" hidden></section>
-<section id="v-modelo" hidden></section>
+<section id="v-validacion" hidden></section>
 <section id="v-estado" hidden></section>
 </main>
 <div id="tip"></div>
@@ -180,7 +185,7 @@ function pintar() {
   if (min > 45) b += `<div class="banner err">El último ciclo fue ${hace(D.generado)}. GitHub puede retrasar las ejecuciones programadas; si pasa de 2 horas, revisa la pestaña Estado.</div>`;
   if (pm === false) b += `<div class="banner err">Polymarket no respondió en el último ciclo: sin precios nuevos ni señales.</div>`;
   $("#banners").innerHTML = b;
-  for (const f of [vAhora, vRegistro, vCapital, vMercados, vModelo, vEstado]) { try { f(); } catch (e) { console.error(f.name, e); } }
+  for (const f of [vAhora, vRegistro, vCapital, vMercados, vValidacion, vEstado]) { try { f(); } catch (e) { console.error(f.name, e); } }
 }
 
 // ------------------------------------------------------------------ vistas
@@ -298,15 +303,16 @@ function vAhora() {
   avisar(nuevas);
   document.title = (recientes.size ? `(${recientes.size}) ` : "") + "WXEDGE · En vivo";
   const cnt = $("#cnt-ahora"); if (cnt) { cnt.textContent = ent.length; cnt.hidden = !ent.length; }
-  const liq = (D.papel.resumen || {}).todas_liquidadas || {};
-  const val = liq.n ? `lleva <b>${liq.aciertos} aciertos de ${liq.n}</b> entradas cerradas (${pct(liq.tasa_acierto, 0)}) y <b class="${cls(liq.pnl)}">${usd(liq.pnl)}</b> en papel` : "todavía no tiene entradas cerradas para medir si acierta";
+  const liq = (D.papel.resumen || {}).todas_liquidadas || {}, V = D.validacion || {};
+  const val = (liq.n ? `lleva <b>${liq.aciertos} aciertos de ${liq.n}</b> entradas cerradas (${pct(liq.tasa_acierto, 0)}) y <b class="${cls(liq.pnl)}">${usd(liq.pnl)}</b> en papel` : "todavía no tiene entradas cerradas para medir si acierta") +
+    (V.total ? `; semáforo <a href="#validacion">${V.verdes} de ${V.total} en verde</a>` : "");
   const soporta = "Notification" in window, activos = soporta && Notification.permission === "granted" && LS.get("wx_avisos", false);
   const lista = verTodas ? ent : ent.slice(0, 12);
   $("#v-ahora").innerHTML = `
   <div class="hero"><div>
     <h1>¿Dónde entrar ahora?</h1>
     <p class="muted">${ent.length ? `<b>${ent.length}</b> ${ent.length === 1 ? "entrada pasa" : "entradas pasan"} todos los filtros` : "Ninguna entrada pasa todos los filtros en este momento"} · datos ${hace(D.generado)} · se revisa cada 15 min</p>
-    <p class="aviso">Modelo sin validar: ${val}. No es una recomendación de inversión.</p></div>
+    <p class="aviso">Modelo sin validar: ${val}. ${V.verdes === V.total && V.total ? "" : "No arriesgues dinero todavía."} No es una recomendación de inversión.</p></div>
     <div class="hero-btns">${soporta ? `<button class="btn" id="btn-avisos">${activos ? "🔔 Avisos activados · desactivar" : "🔔 Avisarme de entradas nuevas"}</button><span class="note">${activos ? "Llegan mientras esta página siga abierta." : ""}</span>` : ""}</div>
   </div>
   <div class="cards">${lista.map(x => tarjeta(x, recientes.has(x.clave))).join("") || `<div class="empty panel">Cuando el modelo vea una entrada que pase todos los filtros aparecerá aquí, y se registrará sola en «Registro».</div>`}</div>
@@ -427,12 +433,24 @@ function vCapital() {
     {fy: v => usd(v), label: "Ganancia por día del evento", vacio: "Aparece cuando se cierren las primeras entradas."});
 }
 
-function vModelo() {
+function semaforo() {
+  const V = D.validacion; if (!V) return "";
+  const ic = x => x.ic && x.ic[0] != null ? ` (IC ${x.texto.startsWith("Ganancia") ? `${pct(x.ic[0], 1)} a ${pct(x.ic[1], 1)}` : `${sgn(x.ic[0])} a ${sgn(x.ic[1])}`})` : "";
+  const val = x => x.meta ? `${typeof x.valor === "number" ? (Number.isInteger(x.valor) ? x.valor : x.valor.toFixed(1)) : 0} de ${x.meta}` :
+    x.valor == null ? "sin datos aún" : (x.texto.startsWith("Ganancia") ? pct(x.valor, 1) : x.texto.startsWith("El modelo") ? sgn(x.valor) : fmt(x.valor, 3)) + ic(x);
+  const ico = {ok: '<span class="r-ok">✓ Cumple</span>', progreso: '<span class="r-prov">◐ Faltan datos</span>', no: '<span class="r-bad">✗ No cumple</span>'};
+  return `<div class="panel semaforo"><div class="ph"><h2>Semáforo: ${V.verdes} de ${V.total} criterios en verde</h2><span class="${V.verdes === V.total ? "r-ok" : "r-bad"}"><b>${esc(V.veredicto)}</b></span></div>
+  <div>${V.criterios.map(x => `<div class="sem-r"><div class="sem-e">${ico[x.estado]}</div><div class="sem-t">${esc(x.texto)}</div>
+    <div class="sem-b">${x.meta ? `<span class="barra"><i style="width:${Math.min(100, 100 * (x.valor || 0) / x.meta)}%"></i></span>` : ""}</div><div class="sem-v n">${val(x)}</div></div>`).join("")}</div>
+  <p class="note pb">Mientras algún criterio no esté en verde, las entradas son un experimento en papel. Una racha de aciertos de pocos días no basta: el tiempo cambia de régimen y la ventaja puede desaparecer.</p></div>`;
+}
+
+function vValidacion() {
   const sv = D.segmentos.pred_vispera || {}, sm = D.segmentos.pred_mediodia || {};
   const P = D.predicciones || [];
   const marca = (pt, k) => !pt || pt[k] === undefined ? "" : pt[k] ? '<span class="r-ok">✓</span>' : '<span class="r-bad">✗</span>';
   const celda = (s, pt) => s ? `${esc(s.label)} <span class="muted">${pct(s.q, 0)}</span> ${marca(pt, "acierto_modelo")}<br><span class="note">mercado: ${esc(s.mercado_label || "—")} ${s.mercado_p == null ? "" : fmt(s.mercado_p, 2)} ${marca(pt, "acierto_mercado")}</span>` : '<span class="note">—</span>';
-  $("#v-modelo").innerHTML = `
+  $("#v-validacion").innerHTML = semaforo() + `
   <div class="hero"><div><h1>¿El modelo le gana al mercado?</h1>
   <p class="muted">Para cada ciudad y día se guarda la predicción de la víspera (antes de las 00:00 locales) y la del mismo día (antes de las 12:00), junto con el precio del mercado en ese momento, y se comparan con el resultado.</p></div></div>
   <div class="panel"><div class="ph"><h2>Con resultados oficiales</h2></div><div class="tw"><table><thead><tr><th>Predicción</th><th class="n">Eventos</th><th class="n">Acierta el favorito: modelo</th><th class="n">mercado</th><th class="n">Log score modelo</th><th class="n">mercado</th><th class="n">Diferencia (IC 95 %)</th><th>¿Ventaja demostrada?</th></tr></thead><tbody>
@@ -449,7 +467,7 @@ function vModelo() {
 }
 
 // ------------------------------------------------------------------ navegación y tooltips
-const ANTIGUAS = {resumen: "ahora", senales: "ahora", papel: "registro", predicciones: "modelo"};
+const ANTIGUAS = {resumen: "ahora", senales: "ahora", papel: "registro", predicciones: "validacion", modelo: "validacion"};
 function ruta() {
   let v = (location.hash || "#ahora").slice(1);
   v = ANTIGUAS[v] || v;
