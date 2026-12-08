@@ -394,5 +394,137 @@
    "rmse2": 0.711,
    "mae1_crudo": 0.645
   }
+ },
+ "RKSI": {
+  "fecha": "2026-12-08T00:39:41Z",
+  "dias_obs": 45,
+  "max": {
+   "n": 44,
+   "n_eff": 32.2,
+   "sesgo": 0.472,
+   "sesgo_plano": 0.337,
+   "rmse1": 0.822,
+   "rmse2": 1.02,
+   "mae1_crudo": 0.79
+  },
+  "min": {
+   "n": 44,
+   "n_eff": 32.2,
+   "sesgo": -0.824,
+   "sesgo_plano": -0.766,
+   "rmse1": 0.88,
+   "rmse2": 1.025,
+   "mae1_crudo": 0.981
+  }
+ },
+ "SAEZ": {
+  "fecha": "2026-12-08T00:39:41Z",
+  "dias_obs": 45,
+  "max": {
+   "n": 44,
+   "n_eff": 32.2,
+   "sesgo": 0.229,
+   "sesgo_plano": 0.454,
+   "rmse1": 1.516,
+   "rmse2": 1.391,
+   "mae1_crudo": 1.219
+  },
+  "min": {
+   "n": 44,
+   "n_eff": 32.2,
+   "sesgo": -1.854,
+   "sesgo_plano": -1.507,
+   "rmse1": 1.984,
+   "rmse2": 2.246,
+   "mae1_crudo": 1.99
+  }
+ },
+ "MMMX": {
+  "fecha": "2026-12-08T00:39:41Z",
+  "dias_obs": 44,
+  "max": {
+   "n": 43,
+   "n_eff": 31.8,
+   "sesgo": -0.55,
+   "sesgo_plano": -0.654,
+   "rmse1": 1.468,
+   "rmse2": 1.299,
+   "mae1_crudo": 1.073
+  },
+  "min": {
+   "n": 43,
+   "n_eff": 31.8,
+   "sesgo": -1.71,
+   "sesgo_plano": -1.718,
+   "rmse1": 0.993,
+   "rmse2": 1.08,
+   "mae1_crudo": 1.791
+  }
+ },
+ "ZHHH": {
+  "fecha": "2026-12-08T00:39:41Z",
+  "dias_obs": 45,
+  "max": {
+   "n": 44,
+   "n_eff": 32.2,
+   "sesgo": 0.229,
+   "sesgo_plano": 0.311,
+   "rmse1": 1.316,
+   "rmse2": 1.274,
+   "mae1_crudo": 1.064
+  },
+  "min": {
+   "n": 44,
+   "n_eff": 32.2,
+   "sesgo": -0.422,
+   "sesgo_plano": -0.202,
+   "rmse1": 1.268,
+   "rmse2": 1.253,
+   "mae1_crudo": 0.986
+  }
+ },
+ "EFHK": {
+  "fecha": "2026-12-08T00:39:41Z",
+  "dias_obs": 45,
+  "max": {
+   "n": 45,
+   "n_eff": 32.5,
+   "sesgo": 0.199,
+   "sesgo_plano": 0.15,
+   "rmse1": 0.464,
+   "rmse2": 0.543,
+   "mae1_crudo": 0.4
+  },
+  "min": {
+   "n": 45,
+   "n_eff": 32.5,
+   "sesgo": -0.235,
+   "sesgo_plano": -0.325,
+   "rmse1": 0.795,
+   "rmse2": 0.857,
+   "mae1_crudo": 0.704
+  }
+ },
+ "RJTT": {
+  "fecha": "2026-12-08T00:39:41Z",
+  "dias_obs": 45,
+  "max": {
+   "n": 44,
+   "n_eff": 32.2,
+   "sesgo": 1.158,
+   "sesgo_plano": 0.889,
+   "rmse1": 1.567,
+   "rmse2": 1.379,
+   "mae1_crudo": 1.208
+  },
+  "min": {
+   "n": 44,
+   "n_eff": 32.2,
+   "sesgo": 0.734,
+   "sesgo_plano": 0.708,
+   "rmse1": 0.823,
+   "rmse2": 0.822,
+   "mae1_crudo": 0.825
+  }
  }
 }
