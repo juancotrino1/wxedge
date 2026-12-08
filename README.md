@@ -23,9 +23,9 @@ Sistema que corre solo cada ~15 minutos en GitHub Actions y publica un tablero e
   del modelo y del mercado, ganancia esperada y tiempo al cierre). Con «Avisarme de entradas nuevas» el
   navegador avisa mientras la página esté abierta.
 - **Registro**: cada entrada que aparece en «Ahora» se registra una vez, al precio de ese momento, y se marca
-  ✓ o ✗ cuando se resuelve.
-- **Capital**: capital simulado que empieza en $1.000 y pone $10 por entrada mientras haya caja libre; curva en
-  el tiempo (con lo abierto a precio de hoy), caída máxima y ganancia por día.
+  ✓ o ✗ cuando se resuelve. Un selector cambia entre las dos estrategias (compra inmediata y orden límite).
+- **Capital**: las dos estrategias lado a lado, cada una con $1.000 simulados y $10 por entrada mientras haya caja
+  libre; curva en el tiempo (con lo abierto a precio de hoy), caída máxima y ganancia por día.
 - **Mercados**, **Modelo** (predicción registrada contra resultado y contra el mercado) y **Estado**.
 
 ## Modelo `v1-mezcla` (desde el 8-dic-2026)
@@ -67,12 +67,33 @@ Margen de seguridad: `q_bajo = q − 1,28·√(q(1−q)/200)`. Cada operación s
 del momento con $10 y paga la comisión de Weather (`0,01 · p · (1 − p)` por acción). Toda entrada candidata se registra mientras
 haya caja libre en el capital simulado ($1.000 iniciales).
 
+### Orden límite simulada (desde el 8-dic-2026)
+
+Segunda estrategia sobre las mismas señales, con su propio capital de $1.000: en vez de pagar el precio de venta,
+deja una oferta de compra al mejor precio de compra del libro (un centavo más si cabe y no supera el precio máximo),
+sin comisión. Es una simulación conservadora:
+
+- Se llena solo si en un ciclo posterior el precio de venta del mismo lado baja hasta la oferta o más abajo (si
+  alguien ofrece vender ahí, la oferta en reposo habría casado antes). No ve lo que pasa entre ciclos ni la cola.
+- Se revisa primero si se llenó y después si se cancela: así se modela que, cuando el precio se desploma por una
+  observación nueva, otros venden antes de que el modelo reaccione (selección adversa).
+- Se cancela si la señal se debilita (modelo a menos de 3 puntos de la oferta, o margen de seguridad por debajo)
+  o si salta una salvaguarda; vence al terminar el día del evento. Lo pendiente se reserva de la caja.
+
+### Control de calidad de METAR
+
+Un informe rutinario que salta más de 5 °C y vuelve en el siguiente (p. ej. KORD 6-dic-2026 09:51,
+T02000089 entre informes de 10,0 °C) se descarta para calibrar y predecir. La regla oficial no lo descarta sola,
+así que si ese dato cambiaría el resultado oficial el evento no se opera y el tablero lo marca. Los errores de
+calibración, además, se recortan a ±3,5 desviaciones robustas.
+
 ## Datos guardados en el repositorio
 
 | Ruta | Contenido |
 |---|---|
 | `data/estado/eventos.json` | Eventos activos, predicción de la víspera y del mediodía, resultados y puntajes |
-| `data/estado/papel.json` | Todas las operaciones simuladas |
+| `data/estado/papel.json` | Todas las operaciones simuladas de compra inmediata |
+| `data/estado/ordenes.json`, `papel_pasivo.json` | Órdenes límite simuladas y las posiciones que se llenaron |
 | `data/estado/calibracion.json` | Sesgo y error típico por estación |
 | `data/metar/AAAA-MM-DD.txt` | METAR crudos |
 | `data/libros/AAAA-MM-DD/HH.jsonl` | Mejor bid/ask y profundidad de cada intervalo activo, cada ciclo |

@@ -61,6 +61,8 @@ class Ciclo:
         self.estaciones: dict = leer_json(DATA / "estado" / "estaciones.json", {}) or {}
         self.calib: dict = leer_json(DATA / "estado" / "calibracion.json", {}) or {}
         self.papel: list = leer_json(DATA / "estado" / "papel.json", []) or []
+        self.ordenes: list = leer_json(DATA / "estado" / "ordenes.json", []) or []
+        self.papel_pasivo: list = leer_json(DATA / "estado" / "papel_pasivo.json", []) or []
         self.metar_store = MetarStore()
         self.eventos_vivos: list[polymarket.Evento] = []
         self.polymarket_ok = None
@@ -77,6 +79,8 @@ class Ciclo:
         self.registro_senal: dict = {}
         self.senales_vistas: dict = {}
         self.punto_capital: dict | None = None
+        self.resumen_ordenes: dict = {}
+        self.registro_orden: dict = {}
 
     # ---------------------------------------------------------------- utilidades
     def queda(self) -> float:
@@ -567,22 +571,23 @@ class Ciclo:
                     ev_ = evm.evaluate(qq, asks, best_bid, self.p.stake_usd, fee, q_low=q_bajo, side=lado)
                     prof = evm.depth_within(asks, 0.02)
                     nivel, razones = evm.classify(ev_, prof, horas, amb, seg_obj)
+                    guardia = None
                     # Un mercado líquido rara vez se equivoca por tanto: una discrepancia extrema
                     # suele ser un error del modelo. Se vigila, pero no se opera.
                     mid = ev_.mid
                     if nivel.startswith("candidata") and mid is not None and 0 < mid < 1:
                         lg = lambda x: math.log(min(max(x, 1e-4), 1 - 1e-4) / (1 - min(max(x, 1e-4), 1 - 1e-4)))
                         if abs(qq - mid) > 0.30 or abs(lg(qq) - lg(mid)) > 2.5:
-                            nivel = "vigilar"
+                            nivel, guardia = "vigilar", "discrepancia"
                             razones = [f"discrepancia extrema con el mercado ({qq:.2f} vs {mid:.2f}): posible error del modelo"] + razones
                     if nivel.startswith("candidata") and lejos:
-                        nivel = "vigilar"
+                        nivel, guardia = "vigilar", "mediana"
                         razones = [f"la mediana del modelo se aleja {dif_c:+.1f} °C de la del mercado: posible error del modelo"] + razones
                     if nivel.startswith("candidata") and picos_cambian:
-                        nivel = "vigilar"
+                        nivel, guardia = "vigilar", "metar"
                         razones = ["hay un METAR sospechoso que cambiaría el resultado oficial: resolución incierta"] + razones
                     if nivel.startswith("candidata") and not calibrada:
-                        nivel = "vigilar"
+                        nivel, guardia = "vigilar", "sin_calibrar"
                         razones = ["estación aún sin calibrar: no se opera en papel"] + razones
                     score, _ = evm.opportunity_score(ev_, prof, horas, amb, seg_obj, pred.sd_c)
                     fila = {
@@ -595,7 +600,7 @@ class Ciclo:
                         "completo": ev_.fill.complete, "ambiguedad": round(amb, 2), "plazo": pred.plazo,
                         "p_mercado": r4(ev_.mid),
                         "ganancia_esperada_usd": round(ev_.ev_net * ev_.fill.shares, 2) if np.isfinite(ev_.ev_net) else None,
-                        "precio_max": _precio_max(qq, q_bajo, self.p.fee_rate),
+                        "precio_max": _precio_max(qq, q_bajo, self.p.fee_rate), "guardia": guardia,
                     }
                     filas.append(fila)
                     if nivel in ("candidata", "candidata_validada"):
@@ -603,6 +608,11 @@ class Ciclo:
             d["evaluaciones"] = filas
             self.senales += [f for f in filas if f["nivel"] != "no_accionable"]
         abiertas = self._abrir(candidatas)
+        try:
+            self.resumen_ordenes = self._ordenes(candidatas)
+        except Exception as ex:  # noqa: BLE001 — la estrategia pasiva no debe tumbar la de compra inmediata
+            self.aviso(f"órdenes límite: {type(ex).__name__}: {ex}")
+            self.resumen_ordenes = {}
         vistas = leer_json(DATA / "estado" / "senales.json", {}) or {}
         for _, f, *_ in candidatas:
             k = f"{f['mercado']}:{f['lado']}"
@@ -614,13 +624,16 @@ class Ciclo:
         self.senales_vistas = {k: v for k, v in vistas.items() if v.get("ultima", "") >= limite}
         escribir_json(DATA / "estado" / "senales.json", self.senales_vistas)
         self.senales.sort(key=lambda f: ({"candidata_validada": 0, "candidata": 1, "vigilar": 2}.get(f["nivel"], 3), -f["puntaje"]))
-        return {"senales": len(self.senales), "candidatas": len(candidatas), "papel_abiertas_nuevas": abiertas}
+        return {"senales": len(self.senales), "candidatas": len(candidatas), "papel_abiertas_nuevas": abiertas,
+                "ordenes": self.resumen_ordenes}
 
-    def caja(self) -> float:
-        """Capital simulado libre: inicial + resultados liquidados − costo de lo abierto."""
-        liq = sum(t.get("pnl") or 0.0 for t in self.papel if t["estado"] in ("cerrada", "provisional"))
-        abierto = sum(t["costo_total"] for t in self.papel if t["estado"] == "abierta")
-        return self.p.capital_inicial + liq - abierto
+    def caja(self, pasiva: bool = False) -> float:
+        """Capital simulado libre: inicial + resultados liquidados − costo de lo abierto (− órdenes pendientes)."""
+        lista = self.papel_pasivo if pasiva else self.papel
+        liq = sum(t.get("pnl") or 0.0 for t in lista if t["estado"] in ("cerrada", "provisional"))
+        abierto = sum(t["costo_total"] for t in lista if t["estado"] == "abierta")
+        reservado = sum(o["precio"] * o["acciones"] for o in self.ordenes if o["estado"] == "pendiente") if pasiva else 0.0
+        return self.p.capital_inicial + liq - abierto - reservado
 
     def _abrir(self, candidatas) -> int:
         abiertas = [t for t in self.papel if t["estado"] == "abierta"]
@@ -674,6 +687,104 @@ class Ciclo:
             nuevas += 1
         return nuevas
 
+    # ---------------------------------------------------------------- 8a. órdenes límite simuladas
+    def _lado_libro(self, lb, lado: str):
+        """(mejor bid, mejor ask) del lado YES o NO a partir del libro del YES."""
+        if lado == "YES":
+            return lb.best_bid, lb.best_ask
+        return (None if lb.best_ask is None else round(1 - lb.best_ask, 4)), (None if lb.best_bid is None else round(1 - lb.best_bid, 4))
+
+    def _ordenes(self, candidatas) -> dict:
+        """Estrategia pasiva: oferta de compra al mejor bid (+1 tick si cabe), sin comisión de maker.
+
+        Se llena solo si en un ciclo posterior el ask del mismo lado baja a ese precio o menos (si alguien
+        ofrece vender ahí, la oferta en reposo habría casado antes). Se cancela si la señal se debilita y
+        vence al terminar el día del evento. Es conservador: no ve lo que pasa entre ciclos.
+        """
+        token_de = {mk["id"]: mk.get("yes") for r in self.eventos_reg.values() for mk in r.get("mercados", [])}
+        evals = {(f["mercado"], f["lado"]): f for d in self.predicciones.values() for f in d.get("evaluaciones", [])}
+        fins = {eid: d["fin"] for eid, d in self.predicciones.items()}
+        llenadas = canceladas = nuevas = 0
+        # 1) órdenes pendientes
+        for o in self.ordenes:
+            if o["estado"] != "pendiente":
+                continue
+            lb = self.libros.get(token_de.get(o["mercado"]) or "")
+            vence = parse_iso(o["vence"]) if o.get("vence") else fins.get(o["evento"])
+            if vence is None or self.ahora >= vence:
+                o.update({"estado": "vencida", "cerrada": iso(self.ahora), "motivo": "terminó el día del evento sin llenarse"})
+                canceladas += 1
+                continue
+            if lb is not None:
+                _, ask = self._lado_libro(lb, o["lado"])
+                if ask is not None and ask <= o["precio"] + 1e-9:
+                    o.update({"estado": "llenada", "llenada": iso(self.ahora)})
+                    t = {k: o[k] for k in ("evento", "mercado", "label", "lado", "ciudad", "icao", "fecha", "tipo", "unidad", "titulo",
+                                           "q", "q_bajo", "plazo", "modelo")}
+                    t.update({"id": f"P-{o['id']}", "estrategia": "pasiva", "abierta": iso(self.ahora), "orden_creada": o["creada"],
+                              "stake": round(o["precio"] * o["acciones"], 4), "acciones": o["acciones"], "precio_medio": o["precio"],
+                              "comision_por_accion": 0.0, "costo_total": round(o["precio"] * o["acciones"], 4),
+                              "ev_neto": round(o["q"] - o["precio"], 4), "ev_total_usd": round((o["q"] - o["precio"]) * o["acciones"], 3),
+                              "estado": "abierta"})
+                    self.papel_pasivo.append(t)
+                    llenadas += 1
+                    continue
+            if o["evento"] not in self.predicciones:
+                continue  # sin predicción en este ciclo: se mantiene hasta el próximo
+            f = evals.get((o["mercado"], o["lado"]))
+            motivo = None
+            if f is None or f["q"] is None or f["q_bajo"] is None:
+                motivo = "el mercado dejó de evaluarse"
+            elif f.get("guardia"):
+                motivo = {"discrepancia": "discrepancia extrema con el mercado", "mediana": "el modelo se alejó demasiado del mercado",
+                          "metar": "METAR sospechoso que cambiaría el resultado", "sin_calibrar": "estación sin calibrar"}.get(f["guardia"], f["guardia"])
+            elif f["q"] - o["precio"] < 0.03 or f["q_bajo"] <= o["precio"]:
+                motivo = f"la señal se debilitó (modelo {f['q']:.2f} frente a la oferta de {o['precio']:.3f})"
+            if motivo:
+                o.update({"estado": "cancelada", "cerrada": iso(self.ahora), "motivo": motivo})
+                canceladas += 1
+        # 2) órdenes nuevas para señales candidatas sin orden ni posición pasiva
+        ocupadas = {(o["mercado"], o["lado"]) for o in self.ordenes if o["estado"] == "pendiente"}
+        ocupadas |= {(t["mercado"], t["lado"]) for t in self.papel_pasivo if t["estado"] == "abierta"}
+        caja = self.caja(pasiva=True)
+        for score, f, e, ev_, asks in sorted(candidatas, key=lambda x: -x[0]):
+            clave = (f["mercado"], f["lado"])
+            if clave in ocupadas or f.get("precio_max") is None:
+                continue
+            lb = self.libros.get(token_de.get(f["mercado"]) or "")
+            if lb is None:
+                continue
+            bid, ask = self._lado_libro(lb, f["lado"])
+            if bid is None or ask is None:
+                continue
+            tick = lb.tick if lb.tick else (0.001 if bid < 0.04 or bid > 0.96 else 0.01)
+            precio = round(bid + tick, 3) if bid + tick < ask - 1e-9 else bid
+            precio = min(precio, f["precio_max"])
+            if precio <= 0 or precio >= ask:
+                continue
+            acciones = round(self.p.stake_usd / precio, 2)
+            if precio * acciones > caja:
+                continue
+            caja -= precio * acciones
+            self.ordenes.append({
+                "id": f"{self.ahora.strftime('%Y%m%d%H%M')}-{f['mercado']}-{f['lado']}", "creada": iso(self.ahora),
+                "estado": "pendiente", "evento": e.id, "mercado": f["mercado"], "label": f["label"], "lado": f["lado"],
+                "ciudad": e.ciudad, "icao": e.icao, "fecha": e.fecha.isoformat(), "tipo": e.tipo, "unidad": e.unidad,
+                "titulo": e.titulo, "precio": precio, "acciones": acciones, "q": f["q"], "q_bajo": f["q_bajo"],
+                "precio_max": f["precio_max"], "mejor_bid": bid, "mejor_ask": ask, "plazo": f["plazo"],
+                "modelo": self.predicciones[e.id].get("version", MODEL_VERSION),
+                "vence": iso(self.predicciones[e.id]["fin"]),
+            })
+            ocupadas.add(clave)
+            nuevas += 1
+        # recorte del historial de órdenes cerradas (más de 10 días)
+        limite = iso(self.ahora - timedelta(days=10))
+        self.ordenes = [o for o in self.ordenes if o["estado"] == "pendiente" or (o.get("cerrada") or o.get("llenada") or "") >= limite]
+        for o in self.ordenes:  # la más reciente de cada mercado y lado manda
+            self.registro_orden[(o["mercado"], o["lado"])] = {k: o.get(k) for k in ("estado", "precio", "creada", "llenada", "cerrada", "motivo")}
+        return {"nuevas": nuevas, "llenadas": llenadas, "canceladas": canceladas,
+                "pendientes": sum(o["estado"] == "pendiente" for o in self.ordenes)}
+
     # ---------------------------------------------------------------- 8b. capital
     def capital(self):
         """Marca a mercado las operaciones abiertas y agrega un punto a la serie de capital."""
@@ -681,24 +792,29 @@ class Ciclo:
         for r in self.eventos_reg.values():
             for mk in r.get("mercados", []):
                 token_de[mk["id"]] = mk.get("yes")
-        valor = 0.0
-        for t in self.papel:
-            if t["estado"] != "abierta":
-                continue
-            lb = self.libros.get(token_de.get(t["mercado"]) or "")
-            marca = None
-            if lb is not None and lb.mid is not None:
-                # precio medio del mercado (marcar al bid restaría el spread a cada entrada recién abierta)
-                marca = round(lb.mid if t["lado"] == "YES" else 1.0 - lb.mid, 4)
-            if marca is not None:
-                t["marca"], t["marca_ts"] = marca, iso(self.ahora)
-            valor += t["acciones"] * (t.get("marca") if t.get("marca") is not None else t["precio_medio"])
-        abiertas = [t for t in self.papel if t["estado"] == "abierta"]
-        liq = [t for t in self.papel if t["estado"] in ("cerrada", "provisional")]
-        caja = self.caja()
-        punto = {"ts": iso(self.ahora), "caja": round(caja, 2), "costo_abierto": round(sum(t["costo_total"] for t in abiertas), 2),
-                 "valor_abierto": round(valor, 2), "pnl_realizado": round(sum(t["pnl"] for t in liq), 2),
-                 "capital": round(caja + valor, 2), "n_abiertas": len(abiertas), "n_liquidadas": len(liq)}
+        def estado(lista, pasiva):
+            valor = 0.0
+            for t in lista:
+                if t["estado"] != "abierta":
+                    continue
+                lb = self.libros.get(token_de.get(t["mercado"]) or "")
+                marca = None
+                if lb is not None and lb.mid is not None:
+                    # precio medio del mercado (marcar al bid restaría el spread a cada entrada recién abierta)
+                    marca = round(lb.mid if t["lado"] == "YES" else 1.0 - lb.mid, 4)
+                if marca is not None:
+                    t["marca"], t["marca_ts"] = marca, iso(self.ahora)
+                valor += t["acciones"] * (t.get("marca") if t.get("marca") is not None else t["precio_medio"])
+            abiertas = [t for t in lista if t["estado"] == "abierta"]
+            liq = [t for t in lista if t["estado"] in ("cerrada", "provisional")]
+            reservado = sum(o["precio"] * o["acciones"] for o in self.ordenes if o["estado"] == "pendiente") if pasiva else 0.0
+            caja = self.caja(pasiva)
+            return {"caja": round(caja, 2), "costo_abierto": round(sum(t["costo_total"] for t in abiertas), 2),
+                    "valor_abierto": round(valor, 2), "pnl_realizado": round(sum(t["pnl"] for t in liq), 2),
+                    "capital": round(caja + valor + reservado, 2), "reservado": round(reservado, 2),
+                    "n_abiertas": len(abiertas), "n_liquidadas": len(liq)}
+
+        punto = {"ts": iso(self.ahora), **estado(self.papel, False), "pasiva": estado(self.papel_pasivo, True)}
         agregar_jsonl(DATA / "estado" / "capital.jsonl", [punto])
         self.punto_capital = punto
         return {"capital": punto["capital"], "caja": punto["caja"], "abiertas": punto["n_abiertas"]}
@@ -749,7 +865,7 @@ class Ciclo:
 
     def _liquidar(self) -> int:
         n = 0
-        for t in self.papel:
+        for t in self.papel + self.papel_pasivo:
             if t["estado"] not in ("abierta", "provisional"):
                 continue
             r = self.eventos_reg.get(t["evento"])
@@ -798,6 +914,8 @@ class Ciclo:
         escribir_json(DATA / "estado" / "estaciones.json", self.estaciones, indent=1)
         escribir_json(DATA / "estado" / "calibracion.json", self.calib, indent=1)
         escribir_json(DATA / "estado" / "papel.json", self.papel, indent=1)
+        escribir_json(DATA / "estado" / "ordenes.json", self.ordenes, indent=1)
+        escribir_json(DATA / "estado" / "papel_pasivo.json", self.papel_pasivo, indent=1)
 
     def ejecutar(self) -> dict:
         self.etapa("eventos", self.cargar_eventos)

@@ -12,7 +12,7 @@
 /* Terminal cuantitativa: grafito; cian = modelo, violeta = mercado; verde/rojo solo para resultados y EV. */
 :root{color-scheme:dark;--bg:#0b0e13;--p1:#10151c;--p2:#151b24;--p3:#1b2330;--line:#222c39;--grid:#1c2531;
 --ink:#e4e9f0;--ink2:#9aa6b5;--ink3:#6b7787;--model:#1FB0C2;--mkt:#9B7DF7;--base:#8B97A6;--good:#3DDC97;--bad:#FF5C6C;
---risk:#FF9F43;--mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+--risk:#FF9F43;--lim:#C4922A;--mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans);overflow-x:clip}
@@ -89,6 +89,12 @@ code{font-family:var(--mono);font-size:12px;color:var(--ink2)}
 .card-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--grid);padding-top:7px;font-size:12px}
 .tipline{text-decoration:underline dotted;cursor:help}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.seg.est .segb{border-radius:8px}.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.card-ord{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);margin:4px 0 6px}
+.cmp{width:100%;border-collapse:collapse}.cmp th,.cmp td{padding:8px 10px;border-bottom:1px solid var(--grid);text-align:left;vertical-align:top}
+.cmp th{font-weight:500;color:var(--ink2);font-size:12px}.cmp td:first-child{color:var(--ink2);font-size:12px;width:28%}
+.cmp b{display:block;font:500 17px var(--mono)}.cmp i{display:block;font-style:normal;color:var(--ink3);font-size:12px}
+.legend i.dash{background:repeating-linear-gradient(90deg,var(--ink2) 0 4px,transparent 4px 7px);height:2px;width:16px;vertical-align:3px}
 .segb{background:var(--p1);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--ink2);min-height:34px}
 .segb.on{color:var(--ink);border-color:var(--ink2);background:var(--p2)}.segb span{font-family:var(--mono);color:var(--ink3);margin-left:6px}
 .tabs .sep{flex:none;width:1px;background:var(--line);margin:9px 6px}
@@ -256,7 +262,7 @@ const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* almacenamiento no disponible */ } }
 };
-let verTodas = false, filtroReg = "todas";
+let verTodas = false, filtroReg = "todas", estrategiaReg = "inmediata";
 const STAKE = () => (D.parametros || {}).stake_usd || 10;
 
 function marcarVistas(entradas) {
@@ -281,6 +287,14 @@ const apuesta = x => `Apuesta a que ${x.tipo === "max" ? "la máxima" : "la mín
 const quedan = iso => { const h = (new Date(iso) - Date.now()) / 3600e3; if (h <= 0) return "terminó"; const d = Math.floor(h / 24); return d ? `${d} d ${Math.floor(h % 24)} h` : `${Math.floor(h)} h ${Math.round((h % 1) * 60)} min`; };
 const REG = {sin_capital: "No registrada: sin capital simulado libre", limite: "No registrada: límite de operaciones", sin_liquidez: "No registrada: no hay $10 de liquidez"};
 
+const ORDEN = o => {
+  if (!o) return "";
+  const t = o.estado === "pendiente" ? `Orden límite simulada: oferta a ${fmt(o.precio, 3)}, espera a que alguien venda a ese precio`
+    : o.estado === "llenada" ? `Orden límite simulada: se llenó a ${fmt(o.precio, 3)} · ${fh(o.llenada)}`
+    : `Orden límite simulada ${o.estado === "vencida" ? "vencida" : "cancelada"}${o.motivo ? ": " + esc(o.motivo) : ""}`;
+  return `<div class="card-ord"><i class="sw" style="background:var(--lim)"></i><span>${t}</span></div>`;
+};
+
 function tarjeta(x, nueva) {
   const reg = x.registro === "registrada" ? `<span class="r-ok">✓ Registrada a ${fmt(x.registro_precio, 3)} · ${fh(x.registro_ts)}</span>` : `<span class="note">${esc(REG[x.registro] || "")}</span>`;
   return `<article class="card ${nueva ? "card-new" : ""}">
@@ -296,6 +310,7 @@ function tarjeta(x, nueva) {
       <div><span>Mercado</span><b>${pct(x.p_mercado, 0)}</b></div>
       <div><span>Ganancia esperada</span><b>${x.ganancia_esperada_usd == null ? "—" : "+" + usd(x.ganancia_esperada_usd)}</b><i>por cada $${STAKE()}</i></div>
     </div>
+    ${ORDEN(x.orden)}
     <div class="card-foot">${reg}<span class="note tipline" data-tip="${esc(["Por qué aparece:"].concat(x.razones || []).concat([`Liquidez a ese precio: $${fmt(x.profundidad_usd, 0)}`]).join("\n"))}">¿por qué?</span></div>
   </article>`;
 }
@@ -334,27 +349,42 @@ function vAhora() {
 }
 
 function vRegistro() {
-  const ops = D.papel.operaciones || [];
-  const F = {todas: () => true, abiertas: t => t.estado === "abierta", acerto: t => t.estado !== "abierta" && t.acerto === true, fallo: t => t.estado !== "abierta" && t.acerto === false};
-  const lista = ops.filter(F[filtroReg]);
-  const res = t => t.estado === "abierta" ? '<span class="pill">Abierta</span>' : (t.acerto ? '<span class="r-ok">✓ Acertó</span>' : '<span class="r-bad">✗ Falló</span>') + (t.estado === "provisional" ? ' <span class="note">provisional</span>' : "");
+  const lim = estrategiaReg === "limite", P = D.papel.pasiva || {};
+  const ops = lim ? (P.operaciones || []) : (D.papel.operaciones || []);
+  const ords = lim ? (P.ordenes || []).filter(o => o.estado !== "llenada").map(o => ({...o, orden: true, abierta: o.creada})) : [];
+  const items = ops.concat(ords).sort((a, b) => (b.abierta || "").localeCompare(a.abierta || ""));
+  const F = {todas: t => !t.orden || t.estado === "pendiente", pendientes: t => t.orden && t.estado === "pendiente",
+    abiertas: t => !t.orden && t.estado === "abierta", acerto: t => !t.orden && t.estado !== "abierta" && t.acerto === true,
+    fallo: t => !t.orden && t.estado !== "abierta" && t.acerto === false, sin_llenar: t => t.orden && t.estado !== "pendiente"};
+  const filtros = [["todas", "Todas"]].concat(lim ? [["pendientes", "Ofertas pendientes"]] : [], [["abiertas", "Abiertas"], ["acerto", "✓ Acertaron"], ["fallo", "✗ Fallaron"]], lim ? [["sin_llenar", "Sin llenar"]] : []);
+  if (!filtros.some(([k]) => k === filtroReg)) filtroReg = "todas";
+  const lista = items.filter(F[filtroReg]);
+  const res = t => t.orden ? (t.estado === "pendiente" ? '<span class="pill">Oferta pendiente</span>' : `<span class="note">${t.estado === "vencida" ? "Vencida" : "Cancelada"}</span>`)
+    : t.estado === "abierta" ? '<span class="pill">Abierta</span>' : (t.acerto ? '<span class="r-ok">✓ Acertó</span>' : '<span class="r-bad">✗ Falló</span>') + (t.estado === "provisional" ? ' <span class="note">provisional</span>' : "");
   const gan = t => {
+    if (t.orden) return `<span class="note">${t.estado === "pendiente" ? `reserva ${usd(t.precio * t.acciones)}` : esc(t.motivo || "")}</span>`;
     if (t.estado !== "abierta") return `<span class="${cls(t.pnl)}">${t.pnl > 0 ? "+" : ""}${usd(t.pnl)}</span>`;
     if (t.marca == null) return '<span class="note">—</span>';
     const v = t.acciones * t.marca - t.costo_total;
     return `<span class="note" data-tip="Valor a precio medio del mercado ahora">${v > 0 ? "+" : ""}${usd(v)} hoy</span>`;
   };
+  const precio = t => fmt(t.orden ? t.precio : t.precio_medio, 3), costo = t => usd(t.orden ? t.precio * t.acciones : t.costo_total);
+  const intro = lim
+    ? "Por cada entrada de «Ahora» se deja también una <b>oferta de compra simulada</b> al mejor precio de compra del libro (un centavo más si cabe), sin comisión. Solo se llena si en una revisión posterior alguien ofrece vender a ese precio o menos; se cancela si la señal se debilita y vence al terminar el día del evento. Así se mide si esperar, en vez de pagar el spread, mejora el resultado."
+    : `Cada entrada que aparece en «Ahora» se registra una sola vez, al precio de venta de ese momento más la comisión, con $${STAKE()} simulados. Cuando termina el día del evento se marca si acertó: primero con los METAR (provisional) y luego con el resultado oficial de Polymarket.`;
   $("#v-registro").innerHTML = `
   <div class="hero"><div><h1>Registro de entradas</h1>
-  <p class="muted">${D.registro_desde ? `Desde el ${fh(D.registro_desde)}. ` : ""}Cada entrada que aparece en «Ahora» se registra una sola vez, al precio de ese momento, con $${STAKE()} simulados. Cuando termina el día del evento se marca si acertó: primero con los METAR (provisional) y luego con el resultado oficial de Polymarket.</p></div></div>
-  <div class="seg">${[["todas", "Todas"], ["abiertas", "Abiertas"], ["acerto", "✓ Acertaron"], ["fallo", "✗ Fallaron"]].map(([k, l]) => `<button class="segb ${filtroReg === k ? "on" : ""}" data-f="${k}">${l}<span>${ops.filter(F[k]).length}</span></button>`).join("")}</div>
+  <p class="muted">${D.registro_desde ? `Desde el ${fh(D.registro_desde)}. ` : ""}${intro}</p></div></div>
+  <div class="seg est">${[["inmediata", "Compra inmediata", "var(--model)", (D.papel.operaciones || []).length], ["limite", "Orden límite", "var(--lim)", (P.operaciones || []).length]].map(([k, l, c, n]) => `<button class="segb ${estrategiaReg === k ? "on" : ""}" data-e="${k}"><i class="sw" style="background:${c}"></i>${l}<span>${n}</span></button>`).join("")}</div>
+  <div class="seg">${filtros.map(([k, l]) => `<button class="segb ${filtroReg === k ? "on" : ""}" data-f="${k}">${l}<span>${items.filter(F[k]).length}</span></button>`).join("")}</div>
   <div class="panel lista-m">${lista.length ? lista.map(t => `<div class="lm"><div class="lm-1">${res(t)}<span class="mono">${t.lado === "YES" ? "SÍ" : "NO"} ${esc(t.label)}</span></div>
     <div class="lm-2">${esc(t.ciudad)} · ${tipoTxt(t.tipo)} · ${fechaTxt(t.fecha)}${t.resultado_label ? ` · ganó ${esc(t.resultado_label)}` : ""}</div>
-    <div class="lm-3"><span>precio ${fmt(t.precio_medio, 3)} · ${usd(t.costo_total)} · modelo ${pct(t.q, 0)}</span><span>${gan(t)}</span></div></div>`).join("") : '<div class="empty">Nada en esta vista todavía.</div>'}</div>
-  <div class="panel tabla-d"><div class="tw"><table><thead><tr><th>Resultado</th><th>Registrada</th><th>Mercado</th><th>Lado</th><th class="n">Precio</th><th class="n">Costo</th><th class="n">Modelo</th><th>Ganó</th><th class="n">Ganancia</th></tr></thead><tbody>
-  ${lista.length ? lista.map(t => `<tr><td>${res(t)}</td><td class="n">${fh(t.abierta)}</td><td>${esc(t.ciudad)} · ${tipoTxt(t.tipo)} · ${fechaTxt(t.fecha)} · <span class="mono">${esc(t.label)}</span></td><td class="mono">${t.lado === "YES" ? "SÍ" : "NO"}</td><td class="n">${fmt(t.precio_medio, 3)}</td><td class="n">${usd(t.costo_total)}</td><td class="n">${pct(t.q, 0)}</td><td class="n">${esc(t.resultado_label || "—")}</td><td class="n">${gan(t)}</td></tr>`).join("") : `<tr><td colspan="9" class="empty">Nada en esta vista todavía.</td></tr>`}
+    <div class="lm-3"><span>${t.orden ? "oferta" : "precio"} ${precio(t)} · ${costo(t)} · modelo ${pct(t.q, 0)}</span><span>${gan(t)}</span></div></div>`).join("") : '<div class="empty">Nada en esta vista todavía.</div>'}</div>
+  <div class="panel tabla-d"><div class="tw"><table><thead><tr><th>Resultado</th><th>${lim ? "Oferta puesta" : "Registrada"}</th><th>Mercado</th><th>Lado</th><th class="n">Precio</th><th class="n">Costo</th><th class="n">Modelo</th><th>Ganó</th><th class="n">Ganancia</th></tr></thead><tbody>
+  ${lista.length ? lista.map(t => `<tr><td>${res(t)}</td><td class="n">${fh(t.abierta)}</td><td>${esc(t.ciudad)} · ${tipoTxt(t.tipo)} · ${fechaTxt(t.fecha)} · <span class="mono">${esc(t.label)}</span></td><td class="mono">${t.lado === "YES" ? "SÍ" : "NO"}</td><td class="n">${precio(t)}</td><td class="n">${costo(t)}</td><td class="n">${pct(t.q, 0)}</td><td class="n">${esc(t.resultado_label || "—")}</td><td class="n wrap">${gan(t)}</td></tr>`).join("") : `<tr><td colspan="9" class="empty">Nada en esta vista todavía.</td></tr>`}
   </tbody></table></div></div>`;
-  document.querySelectorAll(".segb").forEach(b => b.onclick = () => { filtroReg = b.dataset.f; vRegistro(); });
+  document.querySelectorAll("#v-registro .segb[data-f]").forEach(b => b.onclick = () => { filtroReg = b.dataset.f; vRegistro(); });
+  document.querySelectorAll("#v-registro .segb[data-e]").forEach(b => b.onclick = () => { estrategiaReg = b.dataset.e; filtroReg = "todas"; vRegistro(); });
 }
 
 function timeChart(el, series, opts = {}) {
@@ -392,48 +422,63 @@ function timeChart(el, series, opts = {}) {
   hit.addEventListener("mouseleave", () => { xh.setAttribute("visibility", "hidden"); dots.forEach(d => d.setAttribute("visibility", "hidden")); tip.style.display = "none"; });
 }
 
-function barsChart(el, rows, opts = {}) {
+function barsGrupo(el, rows, series, opts = {}) {
   const W = el.clientWidth || 600, H = opts.h || 200, m = {l: 64, r: 16, t: 12, b: 28};
   if (!rows.length) { el.innerHTML = `<div class="empty">${opts.vacio || "Sin datos todavía"}</div>`; return; }
-  const ys = rows.map(r => r.y).concat([0]); let y0 = Math.min(...ys), y1 = Math.max(...ys); if (y1 - y0 < 1) { y0 -= 0.5; y1 += 0.5; }
+  const ys = rows.flatMap(r => r.ys.filter(y => y != null)).concat([0]); let y0 = Math.min(...ys), y1 = Math.max(...ys); if (y1 - y0 < 1) { y0 -= 0.5; y1 += 0.5; }
   const pad = (y1 - y0) * 0.1; y0 -= pad; y1 += pad;
   const Y = y => m.t + (1 - (y - y0) / (y1 - y0)) * (H - m.t - m.b), bw = (W - m.l - m.r) / rows.length;
   let g = "";
   for (const v of ticks(y0, y1)) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end" fill="var(--ink3)" font-size="11" font-family="var(--mono)">${opts.fy ? opts.fy(v) : v}</text>`;
-  const bars = rows.map((r, i) => { const w = Math.max(2, Math.min(56, bw * 0.7)), x = m.l + i * bw + (bw - w) / 2, ya = Y(Math.max(0, r.y)), yb = Y(Math.min(0, r.y));
-    return `<rect x="${x}" y="${ya}" width="${w}" height="${Math.max(1, yb - ya)}" rx="2" fill="${r.y >= 0 ? "var(--good)" : "var(--bad)"}"/>` +
-      (rows.length <= 16 || i % Math.ceil(rows.length / 10) === 0 ? `<text x="${x + w / 2}" y="${H - 8}" text-anchor="middle" fill="var(--ink3)" font-size="11">${esc(r.label)}</text>` : "") +
+  const k = series.length, w = Math.max(2, Math.min(28, bw * 0.75 / k - 2));
+  const bars = rows.map((r, i) => {
+    const x0 = m.l + i * bw + (bw - (w + 2) * k + 2) / 2;
+    const rect = r.ys.map((y, j) => y == null ? "" : `<rect x="${x0 + j * (w + 2)}" y="${Y(Math.max(0, y))}" width="${w}" height="${Math.max(1, Y(Math.min(0, y)) - Y(Math.max(0, y)))}" rx="2" fill="${series[j].color}"/>`).join("");
+    return rect + (rows.length <= 16 || i % Math.ceil(rows.length / 10) === 0 ? `<text x="${m.l + i * bw + bw / 2}" y="${H - 8}" text-anchor="middle" fill="var(--ink3)" font-size="11">${esc(r.label)}</text>` : "") +
       `<rect x="${m.l + i * bw}" y="${m.t}" width="${bw}" height="${H - m.t - m.b}" fill="transparent" data-tip="${esc(r.tip)}"/>`; }).join("");
   el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="${esc(opts.label || "")}">${g}<line x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ink3)"/>${bars}</svg>`;
 }
 
 function vCapital() {
-  const C = D.capital || {}, a = C.actual || {}, ini = C.inicial || 1000;
-  const r = (D.papel.resumen || {}).todas_liquidadas || {};
-  const libro = ini + (a.pnl_realizado || 0), d = libro - ini, mk = a.capital ?? ini, dm = mk - libro;
+  const C = D.capital || {}, ini = C.inicial || 1000, CP = C.pasiva || {}, P = D.papel.pasiva || {}, cu = P.cuenta || {};
+  const E = [
+    {k: "inmediata", nombre: "Compra inmediata", color: "var(--model)", a: C.actual || {}, r: (D.papel.resumen || {}).todas_liquidadas || {}, caida: C.caida_max_usd, caidaPct: C.caida_max_pct,
+     ops: D.papel.operaciones || [], como: "paga el precio de venta del libro más la comisión y entra al instante"},
+    {k: "limite", nombre: "Orden límite", color: "var(--lim)", a: CP.actual || {}, r: (P.resumen || {}).todas_liquidadas || {}, caida: CP.caida_max_usd, caidaPct: CP.caida_max_pct,
+     ops: P.operaciones || [], como: "deja una oferta al precio de compra del libro, sin comisión, y solo entra si alguien le vende a ese precio"},
+  ];
+  const libro = s => ini + (s.a.pnl_realizado || 0);
+  const filas = [
+    ["Capital ahora", s => { const d = libro(s) - ini; return `<b class="${cls(d)}">${usd(libro(s))}</b><i>${d === 0 ? "cambia cuando se resuelven las entradas" : `${d > 0 ? "+" : ""}${usd(d)} (${pct(d / ini, 1)}) desde el inicio`}</i>`; }],
+    ["Entradas cerradas", s => s.r.n ? `<b>${s.r.n}</b><i>${s.r.aciertos} acertadas (${pct(s.r.tasa_acierto, 0)}) · rendimiento ${pct(s.r.roi, 1)}</i>` : `<b>0</b><i>aún no se cierra ninguna</i>`],
+    ["En juego", s => `<b>${usd(s.a.costo_abierto || 0)}</b><i>${s.a.n_abiertas || 0} abiertas · hoy valen ${usd(s.a.valor_abierto || 0)}</i>`],
+    ["Si se vendiera todo ahora", s => { const dm = (s.a.capital ?? ini) - libro(s); return `<b>${usd(s.a.capital ?? ini)}</b><i>${dm < 0 && s.k === "inmediata" ? `${usd(dm)}: costo de entrar (spread y comisión), no un resultado` : "a precio medio del mercado"}</i>`; }],
+    ["Caja libre", s => `<b>${usd(s.a.caja ?? ini)}</b><i>${s.k === "limite" ? `${usd(s.a.reservado || 0)} reservados en ${cu.pendiente || 0} ofertas pendientes` : "para nuevas entradas"}</i>`],
+    ["Cómo entra", s => s.k === "limite" ? `<b>${cu.llenada || 0} llenadas</b><i>${(cu.cancelada || 0) + (cu.vencida || 0)} sin llenar${P.tasa_llenado != null ? ` · se llena el ${pct(P.tasa_llenado, 0)} de las ofertas` : ""}</i>` : `<b>Al instante</b><i>${s.como}</i>`],
+    ["Peor caída", s => `<b class="${cls(s.caida)}">${usd(s.caida || 0)}</b><i>${pct(s.caidaPct || 0, 1)} desde el punto más alto, con entradas resueltas</i>`],
+  ];
   $("#v-capital").innerHTML = `
   <div class="hero"><div><h1>Evolución del capital simulado</h1>
-  <p class="muted">${D.registro_desde ? `Desde el ${fh(D.registro_desde)}: e` : "E"}mpieza con ${usd(ini)} y pone $${C.stake || STAKE()} en cada entrada registrada, mientras haya caja libre. Es dinero simulado: sirve para ver si el modelo gana o pierde antes de arriesgar nada.</p></div></div>
-  <div class="kpis">
-    <div class="kpi"><span>Capital ahora</span><b class="${cls(d)}">${usd(libro)}</b><i>${d === 0 ? "solo cambia cuando se resuelven las entradas" : `${d > 0 ? "+" : ""}${usd(d)} (${pct(d / ini, 1)}) desde el inicio`}</i></div>
-    <div class="kpi"><span>Ganancia liquidada</span><b class="${cls(a.pnl_realizado)}">${a.pnl_realizado == null ? "—" : (a.pnl_realizado > 0 ? "+" : "") + usd(a.pnl_realizado)}</b><i>${r.n ? `${r.n} cerradas · ${pct(r.tasa_acierto, 0)} acertadas` : "aún no se cierra ninguna"}</i></div>
-    <div class="kpi"><span>En juego</span><b>${usd(a.costo_abierto)}</b><i>${a.n_abiertas || 0} abiertas · hoy valen ${usd(a.valor_abierto)}</i></div>
-    <div class="kpi"><span>Si se vendiera todo ahora</span><b>${usd(mk)}</b><i>${dm < 0 ? `${usd(dm)}: costo de entrar (spread y comisión), no un resultado` : `${dm > 0 ? "+" : ""}${usd(dm)} a precio medio del mercado`}</i></div>
-    <div class="kpi"><span>Caja libre</span><b>${usd(a.caja)}</b><i>para nuevas entradas</i></div>
-    <div class="kpi"><span>Peor caída</span><b class="${cls(C.caida_max_usd)}">${usd(C.caida_max_usd)}</b><i>${pct(C.caida_max_pct, 1)} desde el punto más alto, con entradas resueltas</i></div>
-  </div>
-  <div class="panel"><div class="ph"><h2>Capital en el tiempo</h2><div class="legend"><span><i style="background:var(--model)"></i>Capital (entradas resueltas)</span><span><i style="background:var(--base)"></i>Si se vendiera todo a precio medio</span></div></div><div class="pb"><div id="ch-cap"></div><p class="note">El capital cambia solo cuando una entrada se resuelve: si acierta, cada acción paga $1; si falla, $0. La línea punteada valora lo abierto al precio medio del mercado; justo después de entrar queda por debajo porque se compra más caro que el precio medio y se paga comisión. Si la caja libre se agota, las entradas nuevas no se registran hasta que se cierren otras.</p></div></div>
-  <div class="panel"><div class="ph"><h2>Ganancia por día del evento</h2><span class="note">entradas cerradas, agrupadas por el día que se midió la temperatura</span></div><div class="pb"><div id="ch-dia"></div></div></div>`;
-  const S = C.serie || [];
+  <p class="muted">${D.registro_desde ? `Desde el ${fh(D.registro_desde)}, d` : "D"}os maneras de entrar en las mismas señales, cada una con ${usd(ini)} simulados y $${C.stake || STAKE()} por entrada. <b>Compra inmediata</b> ${E[0].como}; <b>orden límite</b> ${E[1].como}. Es dinero simulado: sirve para ver qué funciona antes de arriesgar nada.</p></div></div>
+  <div class="panel"><div class="tw"><table class="cmp"><thead><tr><th></th>${E.map(s => `<th><i class="sw" style="background:${s.color}"></i>${s.nombre}</th>`).join("")}</tr></thead><tbody>
+  ${filas.map(([t, f]) => `<tr><td>${t}</td>${E.map(s => `<td>${f(s)}</td>`).join("")}</tr>`).join("")}
+  </tbody></table></div></div>
+  <div class="panel"><div class="ph"><h2>Capital en el tiempo</h2><div class="legend">${E.map(s => `<span><i style="background:${s.color}"></i>${s.nombre}</span>`).join("")}<span><i class="dash"></i>si se vendiera todo a precio medio</span></div></div><div class="pb"><div id="ch-cap"></div><p class="note">La línea continua solo cambia cuando una entrada se resuelve: si acierta, cada acción paga $1; si falla, $0. La punteada valora lo abierto al precio medio del mercado; en compra inmediata queda por debajo justo después de entrar porque se paga más que el precio medio y hay comisión. La orden límite empezó el 8 de diciembre de 2026, así que su línea arranca más tarde.</p></div></div>
+  <div class="panel"><div class="ph"><h2>Ganancia por día del evento</h2><div class="legend">${E.map(s => `<span><i style="background:${s.color}"></i>${s.nombre}</span>`).join("")}</div></div><div class="pb"><div id="ch-dia"></div><p class="note">Entradas cerradas, agrupadas por el día en que se midió la temperatura.</p></div></div>`;
+  const S = C.serie || [], SP = S.filter(p => p.realizado_p != null), X = p => +new Date(p.ts);
   timeChart($("#ch-cap"), [
-    {name: "Si se vendiera todo", color: "var(--base)", dash: true, pts: S.map(p => ({x: +new Date(p.ts), y: p.capital}))},
-    {name: "Capital", color: "var(--model)", pts: S.map(p => ({x: +new Date(p.ts), y: p.realizado}))}],
-    {ref: ini, refLabel: "capital inicial", fy: v => usd(v), label: "Capital simulado en el tiempo", vacio: "La curva aparece después de dos ciclos."});
+    {name: "Compra inmediata, a precio medio", color: "var(--model)", dash: true, pts: S.map(p => ({x: X(p), y: p.capital}))},
+    {name: "Orden límite, a precio medio", color: "var(--lim)", dash: true, pts: SP.map(p => ({x: X(p), y: p.capital_p}))},
+    {name: "Compra inmediata", color: "var(--model)", pts: S.map(p => ({x: X(p), y: p.realizado}))},
+    {name: "Orden límite", color: "var(--lim)", pts: SP.map(p => ({x: X(p), y: p.realizado_p}))}].filter(s => s.pts.length),
+    {ref: ini, refLabel: "capital inicial", fy: v => usd(v), label: "Capital simulado de las dos estrategias en el tiempo", vacio: "La curva aparece después de dos ciclos."});
   const porDia = {};
-  for (const t of D.papel.operaciones || []) if (t.estado !== "abierta" && t.pnl != null) { const k = t.fecha; porDia[k] = porDia[k] || {y: 0, n: 0, a: 0}; porDia[k].y += t.pnl; porDia[k].n++; porDia[k].a += t.acerto ? 1 : 0; }
+  E.forEach((s, j) => { for (const t of s.ops) if (t.estado !== "abierta" && t.pnl != null) {
+    const d = porDia[t.fecha] = porDia[t.fecha] || E.map(() => ({y: 0, n: 0, a: 0})); d[j].y += t.pnl; d[j].n++; d[j].a += t.acerto ? 1 : 0; } });
   const dias = Object.keys(porDia).sort();
-  barsChart($("#ch-dia"), dias.map(k => ({label: fechaTxt(k), y: porDia[k].y, tip: `${fechaTxt(k)}\nGanancia: ${usd(porDia[k].y)}\n${porDia[k].a} de ${porDia[k].n} acertadas`})),
-    {fy: v => usd(v), label: "Ganancia por día del evento", vacio: "Aparece cuando se cierren las primeras entradas."});
+  barsGrupo($("#ch-dia"), dias.map(k => ({label: fechaTxt(k), ys: porDia[k].map(v => v.n ? v.y : null),
+    tip: [fechaTxt(k)].concat(E.map((s, j) => `${s.nombre}: ${porDia[k][j].n ? `${porDia[k][j].y > 0 ? "+" : ""}${usd(porDia[k][j].y)} · ${porDia[k][j].a} de ${porDia[k][j].n} acertadas` : "sin entradas cerradas"}`)).join("\n")})),
+    E.map(s => ({name: s.nombre, color: s.color})), {fy: v => usd(v), label: "Ganancia por día del evento y estrategia", vacio: "Aparece cuando se cierren las primeras entradas."});
 }
 
 function semaforo() {

@@ -250,6 +250,11 @@ def test_ciclo_completo():
     abiertas = [t for t in c2.papel if t["estado"] == "abierta"]
     assert abs(a["caja"] - (1000 + sum(t["pnl"] for t in liq) - sum(t["costo_total"] for t in abiertas))) < 0.02
     assert abs(a["capital"] - (a["caja"] + a["valor_abierto"])) < 0.02
+    # estrategia de órdenes límite: mismo esquema de capital, con lo reservado en ofertas pendientes
+    ap = a["pasiva"]
+    assert abs(ap["capital"] - (ap["caja"] + ap["valor_abierto"] + ap["reservado"])) < 0.02
+    assert "ordenes" in data2["papel"]["pasiva"] and "cuenta" in data2["papel"]["pasiva"]
+    assert all("realizado_p" in p for p in cap["serie"])
 
 
 def test_parse_evento_real():
@@ -295,3 +300,50 @@ def test_pico_kord_6_dic():
     assert ex["decimas"] == 100 and ex["valor"] == 50
     assert ex["descartados"] == [{"hora": "09:51", "decimas": 200}]
     assert ex["valor_con_picos"] == 68
+
+
+def test_ordenes_limite():
+    """Oferta al bid + 1 tick; se llena solo si el ask baja a ese precio; se cancela con las salvaguardas; vence."""
+    from types import SimpleNamespace
+    from wxedge.live.polymarket import Libro
+    t0 = datetime(2026, 12, 8, 16, 0, tzinfo=timezone.utc)
+    c = pipeline.Ciclo(ahora=t0, http=FakeHttp(t0, []))
+    c.ordenes, c.papel_pasivo = [], []
+    c.eventos_reg = {"E1": {"mercados": [{"id": "M1", "yes": "tokY"}, {"id": "M2", "yes": "tokY2"}]}}
+    e = SimpleNamespace(id="E1", ciudad="NYC", icao="KLGA", fecha=t0.date(), tipo="max", unidad="F", titulo="t")
+    fila = lambda m, lado, q, qb, guardia=None: {"mercado": m, "lado": lado, "label": "48-49°F", "q": q, "q_bajo": qb,
+                                                "precio_max": round(qb - 0.01, 2), "plazo": 0, "guardia": guardia}
+    f1, f2 = fila("M1", "YES", 0.60, 0.52), fila("M2", "NO", 0.80, 0.74)
+    fin = t0 + timedelta(hours=10)
+    c.predicciones = {"E1": {"fin": fin, "version": "v1-mezcla", "evaluaciones": [f1, f2]}}
+    c.libros = {"tokY": Libro("tokY", [(0.40, 100)], [(0.45, 100)], 0.42, 0.01, None),
+                "tokY2": Libro("tokY2", [(0.20, 100)], [(0.30, 100)], 0.25, 0.01, None)}
+    r = c._ordenes([(10.0, f1, e, None, None), (9.0, f2, e, None, None)])
+    assert r["nuevas"] == 2
+    o1, o2 = c.ordenes
+    assert o1["precio"] == 0.41 and o1["lado"] == "YES"
+    assert o2["precio"] == 0.71  # NO: bid = 1 - 0.30 = 0.70 → +1 tick; ask NO = 0.80
+    assert abs(c.caja(pasiva=True) - (1000 - 0.41 * o1["acciones"] - 0.71 * o2["acciones"])) < 1e-6
+    # ciclo siguiente: el ask del SÍ baja a 0.41 (se llena); el NO ahora tiene una salvaguarda (se cancela)
+    c.ahora = t0 + timedelta(minutes=15)
+    c.libros["tokY"] = Libro("tokY", [(0.39, 100)], [(0.41, 30)], 0.41, 0.01, None)
+    c.predicciones["E1"]["evaluaciones"] = [f1, fila("M2", "NO", 0.80, 0.74, guardia="discrepancia")]
+    r = c._ordenes([])
+    assert r["llenadas"] == 1 and r["canceladas"] == 1 and r["pendientes"] == 0
+    t = c.papel_pasivo[0]
+    assert t["estrategia"] == "pasiva" and t["precio_medio"] == 0.41 and t["comision_por_accion"] == 0.0
+    assert c.registro_orden[("M1", "YES")]["estado"] == "llenada"
+    assert c.registro_orden[("M2", "NO")]["estado"] == "cancelada"
+    # liquidación con el resultado oficial: gana el SÍ de 48-49°F
+    c.eventos_reg["E1"]["resultado_oficial"] = {"label": "48-49°F"}
+    assert c._liquidar() == 1
+    assert abs(t["pnl"] - (t["acciones"] - t["costo_total"])) < 1e-6 and t["acerto"] is True
+    # una oferta que nunca se llena vence al terminar el día del evento
+    c.ordenes = []
+    c.papel_pasivo = []
+    c.libros["tokY"] = Libro("tokY", [(0.40, 100)], [(0.45, 100)], 0.42, 0.01, None)
+    c._ordenes([(10.0, f1, e, None, None)])
+    assert c.ordenes[-1]["estado"] == "pendiente"
+    c.ahora = fin + timedelta(minutes=1)
+    r = c._ordenes([])
+    assert c.ordenes[-1]["estado"] == "vencida" and r["pendientes"] == 0

@@ -80,6 +80,20 @@ def _curva(ops: list[dict]) -> list[dict]:
     return out
 
 
+def _pasiva(c) -> dict:
+    """Estrategia de órdenes límite: posiciones llenadas, órdenes y tasa de llenado."""
+    ops = sorted(c.papel_pasivo, key=lambda t: t["abierta"], reverse=True)
+    ords = sorted(c.ordenes, key=lambda o: o["creada"], reverse=True)
+    cuenta = {k: sum(o["estado"] == k for o in c.ordenes) for k in ("pendiente", "llenada", "cancelada", "vencida")}
+    terminadas = cuenta["llenada"] + cuenta["cancelada"] + cuenta["vencida"]
+    campos = ("id", "creada", "estado", "evento", "mercado", "label", "lado", "ciudad", "icao", "fecha", "tipo", "unidad",
+              "precio", "acciones", "q", "mejor_bid", "mejor_ask", "llenada", "cerrada", "motivo")
+    return {"operaciones": ops[:1500], "resumen": _resumen_papel(c.papel_pasivo), "curva": _curva(c.papel_pasivo),
+            "ordenes": [{k: o.get(k) for k in campos} for o in ords[:800]], "cuenta": cuenta,
+            "tasa_llenado": round(cuenta["llenada"] / terminadas, 4) if terminadas else None,
+            "ciclo": c.resumen_ordenes}
+
+
 def _predicciones(c) -> list[dict]:
     out = []
     hoy = c.ahora.date()
@@ -136,12 +150,12 @@ def _ahora(c) -> dict:
             "horas_al_cierre": f["horas_al_cierre"], "cierre": fin[e.id].astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "nivel": f["nivel"], "razones": f["razones"], "puntaje": f["puntaje"], "primera_vez": f.get("primera_vez"),
             "registro": reg.get("estado"), "registro_id": reg.get("id"), "registro_precio": reg.get("precio"),
-            "registro_ts": reg.get("abierta"),
+            "registro_ts": reg.get("abierta"), "orden": c.registro_orden.get((f["mercado"], f["lado"])),
         }
         (out if f["nivel"].startswith("candidata") else vig).append(fila)
     out.sort(key=lambda x: -x["puntaje"])
     vig.sort(key=lambda x: -x["puntaje"])
-    return {"entradas": out, "vigilar": vig[:40], "caja": round(c.caja(), 2)}
+    return {"entradas": out, "vigilar": vig[:40], "caja": round(c.caja(), 2), "caja_pasiva": round(c.caja(pasiva=True), 2)}
 
 
 def _capital(c) -> dict:
@@ -155,16 +169,23 @@ def _capital(c) -> dict:
                 horas.add(h)
                 compacta.append(p)
         serie = compacta + recientes
-    cap = [PARAMS.capital_inicial + p["pnl_realizado"] for p in serie]  # caída sobre lo ya resuelto
-    dd, pico = 0.0, PARAMS.capital_inicial
-    for v in cap:
-        pico = max(pico, v)
-        dd = min(dd, v - pico)
+    def caida(puntos):
+        dd, pico = 0.0, PARAMS.capital_inicial
+        for p in puntos:
+            v = PARAMS.capital_inicial + p["pnl_realizado"]  # caída sobre lo ya resuelto
+            pico = max(pico, v)
+            dd = min(dd, v - pico)
+        return {"caida_max_usd": round(dd, 2), "caida_max_pct": round(dd / PARAMS.capital_inicial, 4)}
+
     actual = c.punto_capital or (serie[-1] if serie else None)
-    return {"inicial": PARAMS.capital_inicial, "stake": PARAMS.stake_usd, "actual": actual,
-            "caida_max_usd": round(dd, 2), "caida_max_pct": round(dd / PARAMS.capital_inicial, 4),
-            "serie": [{"ts": p["ts"], "capital": p["capital"], "realizado": round(PARAMS.capital_inicial + p["pnl_realizado"], 2),
-                       "abiertas": p["n_abiertas"]} for p in serie]}
+    pas = [p["pasiva"] for p in serie if p.get("pasiva")]
+    fila = lambda p: {"ts": p["ts"], "capital": p["capital"], "realizado": round(PARAMS.capital_inicial + p["pnl_realizado"], 2),
+                      "abiertas": p["n_abiertas"],
+                      **({"capital_p": p["pasiva"]["capital"], "realizado_p": round(PARAMS.capital_inicial + p["pasiva"]["pnl_realizado"], 2)}
+                         if p.get("pasiva") else {})}
+    return {"inicial": PARAMS.capital_inicial, "stake": PARAMS.stake_usd, "actual": actual, **caida(serie),
+            "pasiva": {"actual": (actual or {}).get("pasiva"), **caida(pas)},
+            "serie": [fila(p) for p in serie]}
 
 
 def _validacion(c, segs: dict) -> dict:
@@ -238,7 +259,8 @@ def construir(c) -> dict:
                        "polymarket": c.salud.get("polymarket_accesible")}],
         "eventos": eventos,
         "senales": c.senales[:200],
-        "papel": {"operaciones": ops[:1500], "resumen": _resumen_papel(c.papel), "curva": _curva(c.papel)},
+        "papel": {"operaciones": ops[:1500], "resumen": _resumen_papel(c.papel), "curva": _curva(c.papel),
+                  "pasiva": _pasiva(c)},
         "ahora": _ahora(c),
         "registro_desde": (leer_json(DATA / "estado" / "inicio.json", {}) or {}).get("desde"),
         "capital": _capital(c),
