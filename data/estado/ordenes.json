@@ -414,7 +414,7 @@
  {
   "id": "202612081611-7673957-NO",
   "creada": "2026-12-08T16:11:33Z",
-  "estado": "pendiente",
+  "estado": "llenada",
   "evento": "1526892",
   "mercado": "7673957",
   "label": "10°C",
@@ -434,7 +434,8 @@
   "mejor_ask": 0.65,
   "plazo": 1,
   "modelo": "v1-mezcla",
-  "vence": "2026-12-10T15:00:00Z"
+  "vence": "2026-12-10T15:00:00Z",
+  "llenada": "2026-12-08T23:30:27Z"
  },
  {
   "id": "202612081611-7673698-NO",
