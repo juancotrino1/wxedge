@@ -20,10 +20,11 @@ Sistema que corre solo cada ~15 minutos en GitHub Actions y publica un tablero e
 `https://<tu-usuario>.github.io/wxedge/` — se actualiza solo cada 2 minutos con el último ciclo publicado.
 
 - **Ahora**: dónde entraría el modelo en este momento (comprar Sí/No, precio actual, precio máximo, probabilidad
-  del modelo y del mercado, ganancia esperada y tiempo al cierre). Con «Avisarme de entradas nuevas» el
+  del modelo y del mercado, ganancia esperada y tiempo al cierre). Con «Avisarme de entradas y resultados» el
   navegador avisa mientras la página esté abierta.
 - **Registro**: cada entrada que aparece en «Ahora» se registra una vez, al precio de ese momento, y se marca
-  ✓ o ✗ cuando se resuelve. Un selector cambia entre las dos estrategias (compra inmediata y orden límite).
+  ✓ o ✗ en cuanto se sabe el resultado (ver abajo), con una lista de los resultados de las últimas 24 horas.
+  Un selector cambia entre las dos estrategias (compra inmediata y orden límite).
 - **Capital**: las dos estrategias lado a lado, cada una con $1.000 simulados y $10 por entrada mientras haya caja
   libre; curva en el tiempo (con lo abierto a precio de hoy), caída máxima y ganancia por día.
 - **Mercados**, **Modelo** (predicción registrada contra resultado y contra el mercado) y **Estado**.
@@ -79,6 +80,20 @@ sin comisión. Es una simulación conservadora:
   observación nueva, otros venden antes de que el modelo reaccione (selección adversa).
 - Se cancela si la señal se debilita (modelo a menos de 3 puntos de la oferta, o margen de seguridad por debajo)
   o si salta una salvaguarda; vence al terminar el día del evento. Lo pendiente se reserva de la caja.
+
+### Cuándo se marca el resultado
+
+Se revisa en cada ciclo (cada 15 minutos), del dato más rápido al definitivo:
+
+1. **Durante el día**: la máxima solo puede subir y la mínima solo bajar, así que lo ya observado decide algunos
+   intervalos (si la máxima llegó a 22 °C, «21 °C» ya perdió y «20 °C o más» ya ganó). Se marca como provisional.
+   Si el extremo lo pone el último informe con un salto de más de 3 °C, se espera al siguiente; si ese día hubo un
+   dato sospechoso, no se decide nada antes del oficial.
+2. **Al terminar el día local**: resultado con los METAR del día completo (provisional).
+3. **Oficial**: Polymarket resuelve solo estos mercados, en general menos de una hora después de terminar el día
+   (Pekín, 8-dic-2026: terminó a las 16:00 UTC y se resolvió a las 16:35). Se consulta desde que termina el día y
+   se exigen precios de liquidación exactos (1 y 0). Si el oficial no coincide con el provisional, manda el oficial
+   y la entrada queda marcada como corregida. El semáforo de validación solo cuenta resultados oficiales.
 
 ### Control de calidad de METAR
 

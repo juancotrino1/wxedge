@@ -223,20 +223,49 @@ def eventos_por_id(http: Http, ids: list[str]) -> dict[str, dict]:
     return out
 
 
+def _iso_pm(s) -> str | None:
+    """'2026-12-08 16:35:14.304492+00' o '2026-12-08T16:35:14Z' → '2026-12-08T16:35:14Z'."""
+    if not s:
+        return None
+    try:
+        t = str(s).strip().replace(" ", "T")
+        if t.endswith("+00"):
+            t += ":00"
+        d = datetime.fromisoformat(t.replace("Z", "+00:00"))
+        return d.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        return None
+
+
 def resultado_oficial(ev_raw: dict) -> dict | None:
-    """Intervalo ganador según Polymarket, si el evento ya se resolvió."""
-    ganadores, cerrados, total = [], 0, 0
+    """Intervalo ganador según Polymarket, si el evento ya se resolvió.
+
+    Exige todos los mercados cerrados y precios de liquidación (1 para el ganador, 0 para el resto): un mercado
+    cerrado pero aún sin resolver conserva su último precio (p. ej. 0,995) y no cuenta.
+    """
+    ganadores, cerrados, total, dudosos, auto, cierre = [], 0, 0, 0, False, None
     for mk in ev_raw.get("markets") or []:
         total += 1
         outs = [str(o).strip().lower() for o in _lista(mk.get("outcomes"))]
         precios = [_f(p) for p in _lista(mk.get("outcomePrices"))]
         iy = outs.index("yes") if "yes" in outs else 0
-        if mk.get("closed"):
-            cerrados += 1
-        if len(precios) > iy and precios[iy] is not None and precios[iy] >= 0.99 and mk.get("closed"):
+        if not mk.get("closed"):
+            continue
+        cerrados += 1
+        auto = auto or bool(mk.get("automaticallyResolved"))
+        ct = _iso_pm(mk.get("closedTime"))
+        if ct and (cierre is None or ct > cierre):
+            cierre = ct
+        p = precios[iy] if len(precios) > iy else None
+        if p is None:
+            dudosos += 1
+        elif p >= 0.9999:
             ganadores.append((mk.get("groupItemTitle") or "").strip())
-    if total and cerrados == total and len(ganadores) == 1:
-        return {"label": ganadores[0], "fuente": "polymarket"}
+        elif p > 0.0001:
+            dudosos += 1
+    if total and cerrados == total and len(ganadores) == 1 and not dudosos:
+        return {"label": ganadores[0], "fuente": "polymarket", "automatico": auto,
+                "cerrado": cierre or _iso_pm(ev_raw.get("closedTime"))}
     return None
 
 

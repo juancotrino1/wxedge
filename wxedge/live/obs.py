@@ -87,3 +87,44 @@ def extremo_del_dia(obs: list[MetarObs], tz: str, dia: date, unidad: str, tipo: 
         sin_filtro = max(todos, key=lambda o: o.value_tenths) if tipo == "max" else min(todos, key=lambda o: o.value_tenths)
         out["valor_con_picos"] = int(qualifying_value(int(sin_filtro.value_tenths), unidad))
     return out
+
+
+def extremo_confirmado(obs: list[MetarObs], tz: str, dia: date, unidad: str, tipo: str,
+                       hasta: datetime) -> dict | None:
+    """Máxima (o mínima) observada hasta `hasta` que el resto del día ya no puede deshacer.
+
+    La máxima del día solo puede subir y la mínima solo bajar, así que este valor ya decide algunos intervalos
+    antes de que termine el día. Por prudencia: si el extremo lo marca el último informe y saltó más de 3 °C
+    respecto al anterior, se espera al siguiente; y si ese día hubo un dato sospechoso, no se decide nada antes
+    del resultado oficial.
+    """
+    rut = rutinarios_del_dia(obs, tz, dia, hasta)
+    if len(rutinarios_del_dia(obs, tz, dia, hasta, con_picos=True)) != len(rut):
+        return None
+    if len(rut) >= 2 and abs(rut[-1].value_tenths - rut[-2].value_tenths) > 30:
+        rut = rut[:-1]
+    if not rut:
+        return None
+    el = max(rut, key=lambda o: o.value_tenths) if tipo == "max" else min(rut, key=lambda o: o.value_tenths)
+    return {"valor": int(qualifying_value(int(el.value_tenths), unidad)), "decimas": int(el.value_tenths),
+            "hora_local": el.obs_time_utc.astimezone(ZoneInfo(tz)).strftime("%H:%M"), "n": len(rut)}
+
+
+def decide_si(label: str, tipo: str, valor: int) -> bool | None:
+    """¿Ya se sabe si gana el SÍ de este intervalo, con un extremo confirmado `valor`? True/False, o None."""
+    from ..contracts import parse_bracket
+    try:
+        b = parse_bracket(label)
+    except ValueError:
+        return None
+    if tipo == "max":  # la máxima final será ≥ valor
+        if b.hi is not None and valor > b.hi:
+            return False
+        if b.hi is None and b.lo is not None and valor >= b.lo:
+            return True
+    else:  # la mínima final será ≤ valor
+        if b.lo is not None and valor < b.lo:
+            return False
+        if b.lo is None and b.hi is not None and valor <= b.hi:
+            return True
+    return None

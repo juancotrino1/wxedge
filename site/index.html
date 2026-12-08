@@ -196,6 +196,7 @@ function pintar() {
   if (min > 45) b += `<div class="banner err">El último ciclo fue ${hace(D.generado)}. GitHub puede retrasar las ejecuciones programadas; si pasa de 2 horas, revisa la pestaña Estado.</div>`;
   if (pm === false) b += `<div class="banner err">Polymarket no respondió en el último ciclo: sin precios nuevos ni señales.</div>`;
   $("#banners").innerHTML = b;
+  try { marcarResultados(); } catch (e) { console.error("marcarResultados", e); }
   for (const f of [vAhora, vRegistro, vCapital, vMercados, vValidacion, vEstado]) { try { f(); } catch (e) { console.error(f.name, e); } }
 }
 
@@ -333,7 +334,7 @@ function vAhora() {
     <h1>¿Dónde entrar ahora?</h1>
     <p class="muted">${ent.length ? `<b>${ent.length}</b> ${ent.length === 1 ? "entrada pasa" : "entradas pasan"} todos los filtros` : "Ninguna entrada pasa todos los filtros en este momento"} · datos ${hace(D.generado)} · se revisa cada 15 min</p>
     <p class="aviso">Modelo sin validar: ${val}. ${V.verdes === V.total && V.total ? "" : "No arriesgues dinero todavía."} No es una recomendación de inversión.</p></div>
-    <div class="hero-btns">${soporta ? `<button class="btn" id="btn-avisos">${activos ? "🔔 Avisos activados · desactivar" : "🔔 Avisarme de entradas nuevas"}</button><span class="note">${activos ? "Llegan mientras esta página siga abierta." : ""}</span>` : ""}</div>
+    <div class="hero-btns">${soporta ? `<button class="btn" id="btn-avisos">${activos ? "🔔 Avisos activados · desactivar" : "🔔 Avisarme de entradas y resultados"}</button><span class="note">${activos ? "Llegan mientras esta página siga abierta." : ""}</span>` : ""}</div>
   </div>
   <div class="cards">${lista.map(x => tarjeta(x, recientes.has(x.clave))).join("") || `<div class="empty panel">Cuando el modelo vea una entrada que pase todos los filtros aparecerá aquí, y se registrará sola en «Registro».</div>`}</div>
   ${ent.length > 12 ? `<p><button class="btn" id="btn-todas">${verTodas ? "Ver solo las 12 mejores" : `Ver las ${ent.length} entradas`}</button></p>` : ""}
@@ -344,10 +345,36 @@ function vAhora() {
   const b = $("#btn-avisos");
   if (b) b.onclick = async () => {
     if (activos) { LS.set("wx_avisos", false); return vAhora(); }
-    try { const p = await Notification.requestPermission(); LS.set("wx_avisos", p === "granted"); if (p === "granted") new Notification("WXEDGE · avisos activados", {body: "Te avisaré cuando aparezca una entrada nueva mientras esta página esté abierta."}); } catch (e) { /* sin permiso */ }
+    try { const p = await Notification.requestPermission(); LS.set("wx_avisos", p === "granted"); if (p === "granted") new Notification("WXEDGE · avisos activados", {body: "Te avisaré cuando aparezca una entrada nueva o se resuelva una, mientras esta página esté abierta."}); } catch (e) { /* sin permiso */ }
     vAhora();
   };
   const t = $("#btn-todas"); if (t) t.onclick = () => { verTodas = !verTodas; vAhora(); };
+}
+
+const COMO = t => {
+  if (t.orden || !t.fuente_resultado || t.estado === "abierta") return "";
+  if (t.fuente_resultado === "polymarket") return `Oficial: ganó ${esc(t.resultado_label)}${t.oficial ? ` · ${fh(t.oficial)}` : ""}${t.corregida ? " · corrigió el provisional" : ""}`;
+  if (t.fuente_resultado === "metar") return `Provisional: con los METAR del día completo ganó ${esc(t.resultado_label)}; falta el oficial`;
+  if (t.fuente_resultado === "metar_parcial") return `Provisional: ${esc(t.decision || "lo observado ya lo decide")}; falta el oficial`;
+  return "";
+};
+
+function marcarResultados() {
+  const todas = (D.papel.operaciones || []).map(t => ({...t, est: "inmediata"})).concat(((D.papel.pasiva || {}).operaciones || []).map(t => ({...t, est: "limite"})));
+  const mapa = LS.get("wx_resultados", null), primerUso = mapa === null, m = mapa || {}, nuevas = [];
+  for (const t of todas) {
+    if (t.estado === "abierta" || t.acerto == null) continue;
+    const k = `${t.id}|${t.acerto}`;
+    if (!(k in m)) { m[k] = Date.now(); if (!primerUso && !Object.keys(m).some(x => x.startsWith(t.id + "|") && x !== k)) nuevas.push(t); }
+  }
+  for (const k of Object.keys(m)) if (Date.now() - m[k] > 15 * 864e5) delete m[k];
+  LS.set("wx_resultados", m);
+  try {
+    if (!nuevas.length || !LS.get("wx_avisos", false) || !("Notification" in window) || Notification.permission !== "granted") return;
+    nuevas.slice(0, 3).forEach(t => new Notification(`WXEDGE · ${t.acerto ? "✓ acertó" : "✗ falló"} ${t.lado === "YES" ? "SÍ" : "NO"} ${t.label} · ${t.ciudad}`, {
+      body: `${t.pnl > 0 ? "+" : ""}${usd(t.pnl)} · ${t.est === "limite" ? "orden límite" : "compra inmediata"}\n${COMO(t)}`, tag: "res-" + t.id}));
+    if (nuevas.length > 3) new Notification(`WXEDGE · ${nuevas.length - 3} resultados más`, {tag: "wx-res-mas"});
+  } catch (e) { /* el navegador no permite avisos aquí */ }
 }
 
 function vRegistro() {
@@ -373,17 +400,24 @@ function vRegistro() {
   const precio = t => t.orden ? fp(t.precio) : fmt(t.precio_medio, 3), costo = t => usd(t.orden ? t.precio * t.acciones : t.costo_total);
   const intro = lim
     ? "Por cada entrada de «Ahora» se deja también una <b>oferta de compra simulada</b> al mejor precio de compra del libro (un centavo más si cabe), sin comisión. Solo se llena si en una revisión posterior alguien ofrece vender a ese precio o menos; se cancela si la señal se debilita y vence al terminar el día del evento. Así se mide si esperar, en vez de pagar el spread, mejora el resultado."
-    : `Cada entrada que aparece en «Ahora» se registra una sola vez, al precio de venta de ese momento más la comisión, con $${STAKE()} simulados. Cuando termina el día del evento se marca si acertó: primero con los METAR (provisional) y luego con el resultado oficial de Polymarket.`;
+    : `Cada entrada que aparece en «Ahora» se registra una sola vez, al precio de venta de ese momento más la comisión, con $${STAKE()} simulados.`;
+  const como = "El resultado se marca en cuanto se sabe: durante el día, si la temperatura observada ya lo decide (la máxima solo puede subir y la mínima solo bajar); al terminar el día, con los METAR completos; y luego con el resultado oficial de Polymarket, que suele llegar en menos de una hora. Se revisa cada 15 minutos.";
+  const hace24 = Date.now() - 864e5;
+  const ultimos = ops.filter(t => t.estado !== "abierta" && t.cerrada && new Date(t.cerrada) > hace24).sort((a, b) => b.cerrada.localeCompare(a.cerrada)).slice(0, 8);
   $("#v-registro").innerHTML = `
   <div class="hero"><div><h1>Registro de entradas</h1>
-  <p class="muted">${D.registro_desde ? `Desde el ${fh(D.registro_desde)}. ` : ""}${intro}</p></div></div>
+  <p class="muted">${D.registro_desde ? `Desde el ${fh(D.registro_desde)}. ` : ""}${intro}</p><p class="muted">${como}</p></div></div>
+  <div class="panel"><div class="ph"><h2>Resultados de las últimas 24 horas</h2><span class="note">${ultimos.length ? "el más reciente primero" : ""}</span></div><div class="pb">
+  ${ultimos.length ? ultimos.map(t => `<div class="lm"><div class="lm-1">${res(t)}<span class="mono">${t.lado === "YES" ? "SÍ" : "NO"} ${esc(t.label)}</span></div>
+    <div class="lm-2">${esc(t.ciudad)} · ${tipoTxt(t.tipo)} · ${fechaTxt(t.fecha)} · <span class="${cls(t.pnl)}">${t.pnl > 0 ? "+" : ""}${usd(t.pnl)}</span> · ${hace(t.cerrada)}</div>
+    <div class="lm-2 note">${COMO(t)}</div></div>`).join("") : `<p class="note">Todavía no se ha resuelto ninguna entrada${lim ? " de esta estrategia" : ""}. Aparecerán aquí en cuanto se sepa el resultado.</p>`}</div></div>
   <div class="seg est">${[["inmediata", "Compra inmediata", "var(--model)", (D.papel.operaciones || []).length], ["limite", "Orden límite", "var(--lim)", (P.operaciones || []).length + ((P.cuenta || {}).pendiente || 0)]].map(([k, l, c, n]) => `<button class="segb ${estrategiaReg === k ? "on" : ""}" data-e="${k}"><i class="sw" style="background:${c}"></i>${l}<span>${n}</span></button>`).join("")}</div>
   <div class="seg">${filtros.map(([k, l]) => `<button class="segb ${filtroReg === k ? "on" : ""}" data-f="${k}">${l}<span>${items.filter(F[k]).length}</span></button>`).join("")}</div>
   <div class="panel lista-m">${lista.length ? lista.map(t => `<div class="lm"><div class="lm-1">${res(t)}<span class="mono">${t.lado === "YES" ? "SÍ" : "NO"} ${esc(t.label)}</span></div>
     <div class="lm-2">${esc(t.ciudad)} · ${tipoTxt(t.tipo)} · ${fechaTxt(t.fecha)}${t.resultado_label ? ` · ganó ${esc(t.resultado_label)}` : ""}</div>
-    <div class="lm-3"><span>${t.orden ? "oferta" : "precio"} ${precio(t)} · ${costo(t)} · modelo ${pct(t.q, 0)}</span><span>${gan(t)}</span></div></div>`).join("") : '<div class="empty">Nada en esta vista todavía.</div>'}</div>
-  <div class="panel tabla-d"><div class="tw"><table><thead><tr><th>Resultado</th><th>${lim ? "Oferta puesta" : "Registrada"}</th><th>Mercado</th><th>Lado</th><th class="n">Precio</th><th class="n">Costo</th><th class="n">Modelo</th><th>Ganó</th><th class="n">Ganancia</th></tr></thead><tbody>
-  ${lista.length ? lista.map(t => `<tr><td>${res(t)}</td><td class="n">${fh(t.abierta)}</td><td>${esc(t.ciudad)} · ${tipoTxt(t.tipo)} · ${fechaTxt(t.fecha)} · <span class="mono">${esc(t.label)}</span></td><td class="mono">${t.lado === "YES" ? "SÍ" : "NO"}</td><td class="n">${precio(t)}</td><td class="n">${costo(t)}</td><td class="n">${pct(t.q, 0)}</td><td class="n">${esc(t.resultado_label || "—")}</td><td class="n wrap">${gan(t)}</td></tr>`).join("") : `<tr><td colspan="9" class="empty">Nada en esta vista todavía.</td></tr>`}
+    <div class="lm-3"><span>${t.orden ? "oferta" : "precio"} ${precio(t)} · ${costo(t)} · modelo ${pct(t.q, 0)}</span><span>${gan(t)}</span></div>${COMO(t) ? `<div class="lm-2 note">${COMO(t)}</div>` : ""}</div>`).join("") : '<div class="empty">Nada en esta vista todavía.</div>'}</div>
+  <div class="panel tabla-d"><div class="tw"><table><thead><tr><th>Resultado</th><th>${lim ? "Oferta puesta" : "Registrada"}</th><th>Mercado</th><th>Lado</th><th class="n">Precio</th><th class="n">Costo</th><th class="n">Modelo</th><th>Cómo se supo</th><th class="n">Ganancia</th></tr></thead><tbody>
+  ${lista.length ? lista.map(t => `<tr><td>${res(t)}</td><td class="n">${fh(t.abierta)}</td><td>${esc(t.ciudad)} · ${tipoTxt(t.tipo)} · ${fechaTxt(t.fecha)} · <span class="mono">${esc(t.label)}</span></td><td class="mono">${t.lado === "YES" ? "SÍ" : "NO"}</td><td class="n">${precio(t)}</td><td class="n">${costo(t)}</td><td class="n">${pct(t.q, 0)}</td><td class="wrap note">${COMO(t) || "—"}</td><td class="n wrap">${gan(t)}</td></tr>`).join("") : `<tr><td colspan="9" class="empty">Nada en esta vista todavía.</td></tr>`}
   </tbody></table></div></div>`;
   document.querySelectorAll("#v-registro .segb[data-f]").forEach(b => b.onclick = () => { filtroReg = b.dataset.f; vRegistro(); });
   document.querySelectorAll("#v-registro .segb[data-e]").forEach(b => b.onclick = () => { estrategiaReg = b.dataset.e; filtroReg = "todas"; vRegistro(); });

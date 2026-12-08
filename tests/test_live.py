@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np  # noqa: E402
 
 from wxedge.live import pipeline, polymarket  # noqa: E402
+from wxedge.live.pipeline import iso  # noqa: E402
 from wxedge.live.http import HttpError  # noqa: E402
 
 LABELS = ["39°F or below", "40-41°F", "42-43°F", "44-45°F", "46-47°F", "48-49°F", "50-51°F", "52-53°F",
@@ -347,3 +348,69 @@ def test_ordenes_limite():
     c.ahora = fin + timedelta(minutes=1)
     r = c._ordenes([])
     assert c.ordenes[-1]["estado"] == "vencida" and r["pendientes"] == 0
+
+
+def _metar_serie(dia_utc0, horas_dec, icao="LFPB"):
+    """METAR rutinarios a las hh:00 UTC con temperatura en décimas de °C."""
+    from wxedge.metar import parse_metar
+    out = []
+    for h, dec in horas_dec:
+        t = dia_utc0 + timedelta(hours=h)
+        signo = "M" if dec < 0 else ""
+        tg = f"T{1 if dec < 0 else 0}{abs(dec):03d}0011"
+        raw = f"METAR {icao} {t:%d%H%M}Z 27010KT 9999 FEW030 {signo}{abs(round(dec / 10)):02d}/01 Q1015 RMK {tg}"
+        out.append(parse_metar(raw, t))
+    return out
+
+
+def test_decision_durante_el_dia():
+    """La máxima solo puede subir: lo observado ya decide algunos intervalos antes del cierre."""
+    from wxedge.live import obs as obsm
+    d0 = datetime(2026, 12, 8, 0, 0, tzinfo=timezone.utc)  # Europe/London = UTC en diciembre
+    lst = _metar_serie(d0, [(h, 80 + 10 * min(h, 14)) for h in range(0, 15)] + [(15, 150)])  # sube hasta 22,0 °C a las 14 h
+    ex = obsm.extremo_confirmado(lst, "Europe/London", d0.date(), "C", "max", hasta=d0 + timedelta(hours=15, minutes=30))
+    assert ex["valor"] == 22 and ex["hora_local"] == "14:00"
+    assert obsm.decide_si("21°C", "max", 22) is False        # la máxima ya pasó de 21
+    assert obsm.decide_si("22°C", "max", 22) is None         # aún puede subir a 23
+    assert obsm.decide_si("20°C or higher", "max", 22) is True
+    assert obsm.decide_si("19°C or below", "max", 22) is False
+    assert obsm.decide_si("5°C", "min", 3) is False          # la mínima ya bajó de 5
+    assert obsm.decide_si("4°C or below", "min", 3) is True
+    assert obsm.decide_si("3°C", "min", 3) is None
+    # un último informe que salta más de 3 °C no decide nada hasta que lo confirme el siguiente
+    lst2 = _metar_serie(d0, [(h, 100) for h in range(0, 12)] + [(12, 150)])
+    ex2 = obsm.extremo_confirmado(lst2, "Europe/London", d0.date(), "C", "max", hasta=d0 + timedelta(hours=12, minutes=10))
+    assert ex2["valor"] == 10
+
+
+def test_resultado_oficial_exacto():
+    from wxedge.live import polymarket as pm
+    mk = lambda t, p, closed=True: {"groupItemTitle": t, "outcomes": '["Yes", "No"]', "outcomePrices": json.dumps([str(p), str(1 - p)]),
+                                    "closed": closed, "closedTime": "2026-12-08 16:35:14.304492+00", "automaticallyResolved": True}
+    r = pm.resultado_oficial({"markets": [mk("1°C", 0), mk("2°C", 1), mk("3°C", 0)]})
+    assert r["label"] == "2°C" and r["cerrado"] == "2026-12-08T16:35:14Z" and r["automatico"] is True
+    assert pm.resultado_oficial({"markets": [mk("1°C", 0.005), mk("2°C", 0.995), mk("3°C", 0)]}) is None  # cerrado sin liquidar
+    assert pm.resultado_oficial({"markets": [mk("1°C", 0), mk("2°C", 1), mk("3°C", 0, closed=False)]}) is None
+
+
+def test_liquidacion_por_etapas():
+    """Decisión parcial → METAR del día completo → oficial; registra cuándo se supo y si hubo corrección."""
+    t0 = datetime(2026, 12, 8, 15, 30, tzinfo=timezone.utc)
+    c = pipeline.Ciclo(ahora=t0, http=FakeHttp(t0, []))
+    base = {"evento": "E", "acciones": 20.0, "costo_total": 10.0, "estado": "abierta"}
+    c.papel = [{**base, "id": "a", "label": "21°C", "lado": "NO"}, {**base, "id": "b", "label": "22°C", "lado": "YES"}]
+    c.papel_pasivo = []
+    c.eventos_reg = {"E": {"tipo": "max", "unidad": "C", "decision_parcial": {"valor": 22, "hora_local": "14:00"}}}
+    assert c._liquidar() == 1
+    a, b = c.papel
+    assert a["estado"] == "provisional" and a["acerto"] is True and a["fuente_resultado"] == "metar_parcial"
+    assert "ya llegó a 22°C" in a["decision"] and b["estado"] == "abierta"
+    c.ahora = t0 + timedelta(hours=9)
+    c.eventos_reg["E"]["resultado_metar"] = {"label": "23°C", "completo": True, "valor": 23}
+    assert c._liquidar() == 2  # b se decide con el día completo; a cambia de fuente
+    assert b["acerto"] is False and b["fuente_resultado"] == "metar" and a["resuelta"] == iso(t0)
+    c.ahora = t0 + timedelta(hours=10)
+    c.eventos_reg["E"]["resultado_oficial"] = {"label": "22°C", "cerrado": "2026-12-09T00:35:10Z"}
+    c._liquidar()
+    assert b["estado"] == "cerrada" and b["acerto"] is True and b.get("corregida") is True and b["oficial"] == "2026-12-09T00:35:10Z"
+    assert a["estado"] == "cerrada" and a["acerto"] is True and not a.get("corregida")

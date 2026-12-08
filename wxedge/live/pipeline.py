@@ -821,8 +821,16 @@ class Ciclo:
 
     # ---------------------------------------------------------------- 9. resolución
     def resolver(self):
-        metar_ok, oficiales = 0, 0
+        """Resultados, del más rápido al definitivo.
+
+        1. Durante el día: si lo observado ya decide una posición (la máxima ya superó el intervalo, etc.).
+        2. Al terminar el día local: resultado con los METAR del día completo (provisional).
+        3. Resultado oficial de Polymarket: se consulta en cada ciclo desde que termina el día (Polymarket
+           resuelve solo, en general en menos de una hora).
+        """
+        metar_ok, oficiales, parciales = 0, 0, 0
         por_consultar = []
+        con_pos = {t["evento"] for t in self.papel + self.papel_pasivo if t["estado"] in ("abierta", "provisional")}
         for eid, r in self.eventos_reg.items():
             k = r.get("icao")
             st = self.estaciones.get(k)
@@ -830,8 +838,14 @@ class Ciclo:
                 continue
             dia = date.fromisoformat(r["fecha"])
             zona = ZoneInfo(st["tz"])
-            fin = datetime(dia.year, dia.month, dia.day, tzinfo=zona) + timedelta(days=1)
-            if self.ahora < fin + timedelta(hours=1):
+            inicio = datetime(dia.year, dia.month, dia.day, tzinfo=zona)
+            fin = inicio + timedelta(days=1)
+            if eid in con_pos and self.ahora >= inicio and not r.get("resultado_oficial") and k in self.obs:
+                dec = obs.extremo_confirmado(self.obs[k], st["tz"], dia, r["unidad"], r["tipo"], hasta=min(self.ahora, fin))
+                if dec:
+                    r["decision_parcial"] = {**dec, "calculado": iso(self.ahora)}
+                    parciales += 1
+            if self.ahora < fin:
                 continue
             if not r.get("resultado_metar") or not r["resultado_metar"].get("final"):
                 ex = obs.extremo_del_dia(self.obs.get(k, []), st["tz"], dia, r["unidad"], r["tipo"])
@@ -861,9 +875,11 @@ class Ciclo:
                     self.eventos_reg[eid]["resultado_oficial"] = res
                     oficiales += 1
         liquidadas = self._liquidar()
-        return {"metar": metar_ok, "oficiales_nuevos": oficiales, "operaciones_liquidadas": liquidadas}
+        return {"metar": metar_ok, "oficiales_nuevos": oficiales, "decisiones_parciales": parciales,
+                "operaciones_liquidadas": liquidadas}
 
     def _liquidar(self) -> int:
+        """Marca cada posición con el mejor resultado disponible; devuelve cuántas cambiaron en este ciclo."""
         n = 0
         for t in self.papel + self.papel_pasivo:
             if t["estado"] not in ("abierta", "provisional"):
@@ -871,20 +887,32 @@ class Ciclo:
             r = self.eventos_reg.get(t["evento"])
             if not r:
                 continue
-            ofi = r.get("resultado_oficial")
-            met = r.get("resultado_metar")
+            ofi, met, dec = r.get("resultado_oficial"), r.get("resultado_metar"), r.get("decision_parcial")
+            ganador, decision, si = None, None, None
             if ofi:
                 ganador, fuente, final = ofi["label"], "polymarket", True
-            elif met and met.get("label") and met.get("final"):
+            elif (met and met.get("label") and met.get("completo")
+                  and met.get("valor_con_picos") in (None, met.get("valor"))):
                 ganador, fuente, final = met["label"], "metar", False
+            elif dec and (si := obs.decide_si(t["label"], r["tipo"], dec["valor"])) is not None:
+                fuente, final = "metar_parcial", False
+                decision = (f"{'la máxima ya llegó a' if r['tipo'] == 'max' else 'la mínima ya bajó a'} "
+                            f"{dec['valor']}°{r['unidad']} ({dec['hora_local']} hora local)")
             else:
                 continue
-            gana = (t["label"] == ganador) if t["lado"] == "YES" else (t["label"] != ganador)
+            gana = (((t["label"] == ganador) if ganador is not None else si) == (t["lado"] == "YES"))
             pago = t["acciones"] if gana else 0.0
-            t.update({"resultado_label": ganador, "fuente_resultado": fuente, "acerto": gana,
-                      "pago": round(pago, 4), "pnl": round(pago - t["costo_total"], 4),
-                      "estado": "cerrada" if final else "provisional", "cerrada": iso(self.ahora)})
-            n += 1
+            estado = "cerrada" if final else "provisional"
+            if (t["estado"], t.get("fuente_resultado"), t.get("acerto")) != (estado, fuente, gana):
+                if t.get("acerto") is not None and t["acerto"] != gana:
+                    t["corregida"] = True  # p. ej., el resultado oficial no coincidió con los METAR
+                t["cerrada"] = iso(self.ahora)  # último cambio de resultado
+                n += 1
+            t.setdefault("resuelta", iso(self.ahora))  # primera vez que se supo el resultado
+            t.update({"resultado_label": ganador, "fuente_resultado": fuente, "acerto": gana, "decision": decision,
+                      "pago": round(pago, 4), "pnl": round(pago - t["costo_total"], 4), "estado": estado})
+            if ofi:
+                t["oficial"] = ofi.get("cerrado") or ofi.get("detectado")
         return n
 
     # ---------------------------------------------------------------- 10. puntajes y archivo

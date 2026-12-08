@@ -71,12 +71,12 @@ def _resumen_papel(ops: list[dict]) -> dict:
 
 
 def _curva(ops: list[dict]) -> list[dict]:
-    liq = sorted([t for t in ops if t["estado"] in ("cerrada", "provisional")], key=lambda t: t.get("cerrada") or "")
+    liq = sorted([t for t in ops if t["estado"] in ("cerrada", "provisional")], key=lambda t: t.get("resuelta") or t.get("cerrada") or "")
     acc, acc_ev, out = 0.0, 0.0, []
     for t in liq:
         acc += t["pnl"]
         acc_ev += t.get("ev_total_usd") or 0.0
-        out.append({"ts": t["cerrada"], "pnl": round(acc, 3), "ev": round(acc_ev, 3), "id": t["id"]})
+        out.append({"ts": t.get("resuelta") or t["cerrada"], "pnl": round(acc, 3), "ev": round(acc_ev, 3), "id": t["id"]})
     return out
 
 
