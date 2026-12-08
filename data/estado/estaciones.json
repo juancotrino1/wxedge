@@ -8,7 +8,7 @@
   "tz": "America/Toronto",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-08T15:00:00Z"
+  "ultimo_metar": "2026-12-08T16:00:00Z"
  },
  "EDDM": {
   "lat": 48.348,
@@ -327,7 +327,7 @@
   "tz": "Asia/Taipei",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-08T15:30:00Z"
+  "ultimo_metar": "2026-12-08T16:00:00Z"
  },
  "RJTT": {
   "lat": 35.553,
@@ -338,7 +338,7 @@
   "tz": "Asia/Tokyo",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-08T15:30:00Z"
+  "ultimo_metar": "2026-12-08T16:00:00Z"
  },
  "RKPK": {
   "lat": 35.179,
@@ -426,7 +426,7 @@
   "tz": "Asia/Kuala_Lumpur",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-08T15:30:00Z"
+  "ultimo_metar": "2026-12-08T16:00:00Z"
  },
  "WSSS": {
   "lat": 1.368,
@@ -470,7 +470,7 @@
   "tz": "Asia/Shanghai",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-08T15:30:00Z"
+  "ultimo_metar": "2026-12-08T16:00:00Z"
  },
  "ZHHH": {
   "lat": 30.783,
@@ -481,7 +481,7 @@
   "tz": "Asia/Shanghai",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-08T15:00:00Z"
+  "ultimo_metar": "2026-12-08T16:00:00Z"
  },
  "ZSPD": {
   "lat": 31.146,
@@ -503,7 +503,7 @@
   "tz": "Asia/Shanghai",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-08T15:00:00Z"
+  "ultimo_metar": "2026-12-08T16:00:00Z"
  },
  "ZUCK": {
   "lat": 29.718,
@@ -514,7 +514,7 @@
   "tz": "Asia/Shanghai",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-08T15:00:00Z"
+  "ultimo_metar": "2026-12-08T16:00:00Z"
  },
  "ZUUU": {
   "lat": 30.576,
@@ -525,6 +525,6 @@
   "tz": "Asia/Shanghai",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-08T15:30:00Z"
+  "ultimo_metar": "2026-12-08T16:00:00Z"
  }
 }
