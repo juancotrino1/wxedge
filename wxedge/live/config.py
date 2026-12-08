@@ -50,11 +50,12 @@ class Params:
     max_dif_mediana_rmse: float = 1.5 # mediana modelo vs mercado > 1,5 errores típicos -> vigilar
     tau_min_c: float = 0.4            # dispersión adicional mínima (°C)
     # Ejecución simulada
+    capital_inicial: float = 1000.0   # capital simulado para la curva de capital
     stake_usd: float = 10.0
     fee_rate: float = 0.01            # Weather desde el 20-nov-2026
     n_eff_margen: float = 200.0       # margen de seguridad: q_bajo = q - 1,28·sqrt(q(1-q)/n)
-    max_abiertas: int = 40
-    max_por_evento: int = 2
+    max_abiertas: int = 150           # tope de seguridad; el límite real es el capital libre
+    max_por_evento: int = 99          # toda señal candidata se registra (si hay capital libre)
     # Presupuesto del ciclo
     limite_segundos: float = 480.0
 

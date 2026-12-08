@@ -39,6 +39,16 @@ def r4(x):
     return None if x is None or not np.isfinite(x) else round(float(x), 4)
 
 
+def _precio_max(q: float, q_bajo: float, fee_rate: float, ev_min: float = 0.03) -> float | None:
+    """Precio más alto al que la entrada sigue pasando los filtros (EV neto ≥ 3 c y EV con margen > 0)."""
+    m = min(q - ev_min, q_bajo)
+    if m <= 0:
+        return None
+    p = m - fee_rate * m * (1 - m)
+    paso = 0.001 if p < 0.05 or p > 0.95 else 0.01
+    return round(math.floor(p / paso + 1e-9) * paso, 3)
+
+
 class Ciclo:
     def __init__(self, ahora: datetime | None = None, http: Http | None = None):
         self.ahora = ahora or datetime.now(timezone.utc)
@@ -61,6 +71,9 @@ class Ciclo:
         self.modeladas: list[str] = []
         self.necesitan_metar: list[str] = []
         self.seg_stats: dict = {}
+        self.registro_senal: dict = {}
+        self.senales_vistas: dict = {}
+        self.punto_capital: dict | None = None
 
     # ---------------------------------------------------------------- utilidades
     def queda(self) -> float:
@@ -476,6 +489,9 @@ class Ciclo:
                         "profundidad_usd": round(prof, 1), "horas_al_cierre": round(horas, 2), "nivel": nivel,
                         "razones": razones, "puntaje": round(score, 1), "acciones": r4(ev_.fill.shares),
                         "completo": ev_.fill.complete, "ambiguedad": round(amb, 2), "plazo": pred.plazo,
+                        "p_mercado": r4(ev_.mid),
+                        "ganancia_esperada_usd": round(ev_.ev_net * ev_.fill.shares, 2) if np.isfinite(ev_.ev_net) else None,
+                        "precio_max": _precio_max(qq, q_bajo, self.p.fee_rate),
                     }
                     filas.append(fila)
                     if nivel in ("candidata", "candidata_validada"):
@@ -483,24 +499,54 @@ class Ciclo:
             d["evaluaciones"] = filas
             self.senales += [f for f in filas if f["nivel"] != "no_accionable"]
         abiertas = self._abrir(candidatas)
+        vistas = leer_json(DATA / "estado" / "senales.json", {}) or {}
+        for _, f, *_ in candidatas:
+            k = f"{f['mercado']}:{f['lado']}"
+            v = vistas.get(k) or {"primera": iso(self.ahora), "precio_inicial": f["precio"]}
+            v["ultima"] = iso(self.ahora)
+            vistas[k] = v
+            f["primera_vez"] = v["primera"]
+        limite = iso(self.ahora - timedelta(days=5))
+        self.senales_vistas = {k: v for k, v in vistas.items() if v.get("ultima", "") >= limite}
+        escribir_json(DATA / "estado" / "senales.json", self.senales_vistas)
         self.senales.sort(key=lambda f: ({"candidata_validada": 0, "candidata": 1, "vigilar": 2}.get(f["nivel"], 3), -f["puntaje"]))
         return {"senales": len(self.senales), "candidatas": len(candidatas), "papel_abiertas_nuevas": abiertas}
 
+    def caja(self) -> float:
+        """Capital simulado libre: inicial + resultados liquidados − costo de lo abierto."""
+        liq = sum(t.get("pnl") or 0.0 for t in self.papel if t["estado"] in ("cerrada", "provisional"))
+        abierto = sum(t["costo_total"] for t in self.papel if t["estado"] == "abierta")
+        return self.p.capital_inicial + liq - abierto
+
     def _abrir(self, candidatas) -> int:
         abiertas = [t for t in self.papel if t["estado"] == "abierta"]
-        claves = {(t["mercado"], t["lado"]) for t in abiertas}
+        registradas = {(t["mercado"], t["lado"]): t for t in self.papel if t["estado"] == "abierta"}
+        claves = set(registradas)
         por_evento: dict[str, int] = {}
         for t in abiertas:
             por_evento[t["evento"]] = por_evento.get(t["evento"], 0) + 1
+        caja = self.caja()
+        self.registro_senal: dict[tuple, dict] = {}
         nuevas = 0
         for score, f, e, ev_, asks in sorted(candidatas, key=lambda x: -x[0]):
-            if len(abiertas) + nuevas >= self.p.max_abiertas:
-                break
-            if (f["mercado"], f["lado"]) in claves or por_evento.get(e.id, 0) >= self.p.max_por_evento:
+            clave = (f["mercado"], f["lado"])
+            if clave in claves:
+                t0 = registradas.get(clave)
+                self.registro_senal[clave] = {"estado": "registrada", "id": t0["id"] if t0 else None,
+                                              "precio": t0["precio_medio"] if t0 else None,
+                                              "abierta": t0["abierta"] if t0 else None}
+                continue
+            if len(abiertas) + nuevas >= self.p.max_abiertas or por_evento.get(e.id, 0) >= self.p.max_por_evento:
+                self.registro_senal[clave] = {"estado": "limite"}
                 continue
             if not ev_.fill.complete or ev_.fill.shares <= 0:
+                self.registro_senal[clave] = {"estado": "sin_liquidez"}
                 continue
             costo = ev_.fill.shares * (ev_.fill.avg_price + ev_.fee_per_share)
+            if costo > caja:
+                self.registro_senal[clave] = {"estado": "sin_capital"}
+                continue
+            caja -= costo
             t = {
                 "id": f"{self.ahora.strftime('%Y%m%d%H%M')}-{f['mercado']}-{f['lado']}",
                 "abierta": iso(self.ahora), "evento": e.id, "mercado": f["mercado"], "label": f["label"],
@@ -517,10 +563,43 @@ class Ciclo:
                 "estado": "abierta",
             }
             self.papel.append(t)
+            self.registro_senal[clave] = {"estado": "registrada", "id": t["id"], "precio": t["precio_medio"],
+                                          "abierta": t["abierta"], "nueva": True}
             claves.add((f["mercado"], f["lado"]))
             por_evento[e.id] = por_evento.get(e.id, 0) + 1
             nuevas += 1
         return nuevas
+
+    # ---------------------------------------------------------------- 8b. capital
+    def capital(self):
+        """Marca a mercado las operaciones abiertas y agrega un punto a la serie de capital."""
+        token_de = {}
+        for r in self.eventos_reg.values():
+            for mk in r.get("mercados", []):
+                token_de[mk["id"]] = mk.get("yes")
+        valor = 0.0
+        for t in self.papel:
+            if t["estado"] != "abierta":
+                continue
+            lb = self.libros.get(token_de.get(t["mercado"]) or "")
+            marca = None
+            if lb is not None:
+                if t["lado"] == "YES":
+                    marca = lb.best_bid
+                elif lb.best_ask is not None:
+                    marca = round(1.0 - lb.best_ask, 4)
+            if marca is not None:
+                t["marca"], t["marca_ts"] = marca, iso(self.ahora)
+            valor += t["acciones"] * (t.get("marca") if t.get("marca") is not None else t["precio_medio"])
+        abiertas = [t for t in self.papel if t["estado"] == "abierta"]
+        liq = [t for t in self.papel if t["estado"] in ("cerrada", "provisional")]
+        caja = self.caja()
+        punto = {"ts": iso(self.ahora), "caja": round(caja, 2), "costo_abierto": round(sum(t["costo_total"] for t in abiertas), 2),
+                 "valor_abierto": round(valor, 2), "pnl_realizado": round(sum(t["pnl"] for t in liq), 2),
+                 "capital": round(caja + valor, 2), "n_abiertas": len(abiertas), "n_liquidadas": len(liq)}
+        agregar_jsonl(DATA / "estado" / "capital.jsonl", [punto])
+        self.punto_capital = punto
+        return {"capital": punto["capital"], "caja": punto["caja"], "abiertas": punto["n_abiertas"]}
 
     # ---------------------------------------------------------------- 9. resolución
     def resolver(self):
@@ -635,6 +714,7 @@ class Ciclo:
             self.etapa("libros", self.cargar_libros)
             self.etapa("senales", self.senales_y_papel)
         self.etapa("resolucion", self.resolver)
+        self.etapa("capital", self.capital)
         self.etapa("puntajes", self.puntuar)
         self.salud["fuentes"] = self.http.resumen()
         self.salud["polymarket_accesible"] = self.polymarket_ok

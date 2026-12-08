@@ -210,6 +210,19 @@ def test_ciclo_completo():
         assert t["acerto"] == ((t["label"] == ganador) == (t["lado"] == "YES"))
     data2 = json.loads((TMP / "site" / "data.json").read_text())
     assert any(p["id"] == "1002" and p["oficial"] == ganador for p in data2["predicciones"])
+    # tablero: entradas de "Ahora" registradas y serie de capital coherente
+    assert "entradas" in data2["ahora"] and "vigilar" in data2["ahora"]
+    for x in data2["ahora"]["entradas"]:
+        assert x["registro"] in ("registrada", "sin_capital", "limite", "sin_liquidez")
+        if x["precio_max"] is not None:
+            assert 0 < x["precio_max"] < 1
+    cap = data2["capital"]
+    assert cap["inicial"] == 1000 and len(cap["serie"]) >= 2
+    a = cap["actual"]
+    liq = [t for t in c2.papel if t["estado"] in ("cerrada", "provisional")]
+    abiertas = [t for t in c2.papel if t["estado"] == "abierta"]
+    assert abs(a["caja"] - (1000 + sum(t["pnl"] for t in liq) - sum(t["costo_total"] for t in abiertas))) < 0.02
+    assert abs(a["capital"] - (a["caja"] + a["valor_abierto"])) < 0.02
 
 
 def test_parse_evento_real():

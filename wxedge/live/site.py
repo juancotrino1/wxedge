@@ -7,7 +7,7 @@ import numpy as np
 
 from ..contracts import c_to_f
 from .config import MODEL_VERSION, PARAMS, SITE
-from .store import escribir_json, leer_json
+from .store import escribir_json, leer_json, leer_jsonl
 from .config import DATA
 
 
@@ -115,6 +115,56 @@ def _predicciones(c) -> list[dict]:
     return out[:400]
 
 
+def _ahora(c) -> dict:
+    """Entradas candidatas del ciclo con todo lo necesario para decidir, y su estado en el registro."""
+    evs = {eid: d["evento"] for eid, d in c.predicciones.items()}
+    fin = {eid: d["fin"] for eid, d in c.predicciones.items()}
+    out, vig = [], []
+    for f in c.senales:
+        e = evs.get(f["evento"])
+        if e is None:
+            continue
+        reg = c.registro_senal.get((f["mercado"], f["lado"]), {})
+        fila = {
+            "clave": f"{f['mercado']}:{f['lado']}", "evento": e.id, "ciudad": e.ciudad, "icao": e.icao, "tipo": e.tipo,
+            "fecha": e.fecha.isoformat(), "unidad": e.unidad, "label": f["label"], "lado": f["lado"],
+            "precio": f["precio"], "mejor_ask": f["mejor_ask"], "precio_max": f.get("precio_max"),
+            "q": f["q"], "p_mercado": f.get("p_mercado"), "ev_neto": f["ev_neto"],
+            "ganancia_esperada_usd": f.get("ganancia_esperada_usd"), "profundidad_usd": f["profundidad_usd"],
+            "horas_al_cierre": f["horas_al_cierre"], "cierre": fin[e.id].astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "nivel": f["nivel"], "razones": f["razones"], "puntaje": f["puntaje"], "primera_vez": f.get("primera_vez"),
+            "registro": reg.get("estado"), "registro_id": reg.get("id"), "registro_precio": reg.get("precio"),
+            "registro_ts": reg.get("abierta"),
+        }
+        (out if f["nivel"].startswith("candidata") else vig).append(fila)
+    out.sort(key=lambda x: -x["puntaje"])
+    vig.sort(key=lambda x: -x["puntaje"])
+    return {"entradas": out, "vigilar": vig[:40], "caja": round(c.caja(), 2)}
+
+
+def _capital(c) -> dict:
+    serie = leer_jsonl(DATA / "estado" / "capital.jsonl")
+    if len(serie) > 1500:  # puntos antiguos: uno por hora
+        viejos, recientes = serie[:-700], serie[-700:]
+        horas, compacta = set(), []
+        for p in viejos:
+            h = p["ts"][:13]
+            if h not in horas:
+                horas.add(h)
+                compacta.append(p)
+        serie = compacta + recientes
+    cap = [p["capital"] for p in serie]
+    dd, pico = 0.0, PARAMS.capital_inicial
+    for v in cap:
+        pico = max(pico, v)
+        dd = min(dd, v - pico)
+    actual = c.punto_capital or (serie[-1] if serie else None)
+    return {"inicial": PARAMS.capital_inicial, "stake": PARAMS.stake_usd, "actual": actual,
+            "caida_max_usd": round(dd, 2), "caida_max_pct": round(dd / PARAMS.capital_inicial, 4),
+            "serie": [{"ts": p["ts"], "capital": p["capital"], "realizado": round(PARAMS.capital_inicial + p["pnl_realizado"], 2),
+                       "abiertas": p["n_abiertas"]} for p in serie]}
+
+
 def construir(c) -> dict:
     from .scoring import estadisticas_segmento
     eventos = [_evento(c, eid, d) for eid, d in c.predicciones.items()]
@@ -143,11 +193,13 @@ def construir(c) -> dict:
                        "polymarket": c.salud.get("polymarket_accesible")}],
         "eventos": eventos,
         "senales": c.senales[:200],
-        "papel": {"operaciones": ops[:600], "resumen": _resumen_papel(c.papel), "curva": _curva(c.papel)},
+        "papel": {"operaciones": ops[:1500], "resumen": _resumen_papel(c.papel), "curva": _curva(c.papel)},
+        "ahora": _ahora(c),
+        "capital": _capital(c),
         "predicciones": _predicciones(c),
         "segmentos": segs,
         "estaciones": estaciones,
-        "parametros": {"stake_usd": PARAMS.stake_usd, "fee_rate": PARAMS.fee_rate,
+        "parametros": {"stake_usd": PARAMS.stake_usd, "fee_rate": PARAMS.fee_rate, "capital_inicial": PARAMS.capital_inicial,
                        "n_eff_margen": PARAMS.n_eff_margen, "max_estaciones": PARAMS.max_estaciones,
                        "modelos": list(PARAMS.ens_modelos), "min_ev_neto": 0.03, "max_spread": 0.10,
                        "min_profundidad_usd": 50, "min_horas": 1},

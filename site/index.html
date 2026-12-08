@@ -69,6 +69,38 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--p2)}
 .health span.f{background:var(--bad)}.health span.w{background:var(--risk)}
 details summary{cursor:pointer;color:var(--ink2)}
 code{font-family:var(--mono);font-size:12px;color:var(--ink2)}
+.hero{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 20px;margin:4px 0 14px}
+.hero h1{font-size:21px;margin:0 0 4px;font-weight:600}.hero p{margin:3px 0;max-width:900px}
+.hero-btns{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.aviso{color:#f3d79a;font-size:13px}
+.btn{background:var(--p2);border:1px solid var(--line);border-radius:6px;padding:8px 12px;cursor:pointer;color:var(--ink);min-height:36px}
+.btn:hover{border-color:var(--ink3)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-bottom:12px}
+.card{background:var(--p1);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:5px}
+.card-new{border-color:#1d7480;box-shadow:inset 0 0 0 1px #1d7480}
+.card-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.accion{font:500 13px var(--mono);color:var(--ink2)}.accion b{color:var(--ink);font-size:17px;margin-left:2px}
+.pill.nueva{color:#041417;background:var(--model);border-color:var(--model)}
+.card-mkt{font-weight:600}.card-br{font:600 24px var(--mono);line-height:1.15}
+.card-sub{color:var(--ink2);font-size:13px}
+.card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;margin:6px 0 2px}
+.card-grid span{display:block;color:var(--ink3);font-size:11px}.card-grid b{font:500 15px var(--mono)}
+.card-grid i{display:block;font-style:normal;color:var(--ink3);font-size:10px}
+.card-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--grid);padding-top:7px;font-size:12px}
+.tipline{text-decoration:underline dotted;cursor:help}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.segb{background:var(--p1);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--ink2);min-height:34px}
+.segb.on{color:var(--ink);border-color:var(--ink2);background:var(--p2)}.segb span{font-family:var(--mono);color:var(--ink3);margin-left:6px}
+.tabs .sep{flex:none;width:1px;background:var(--line);margin:9px 6px}
+.tabs .cnt{font:600 11px var(--mono);background:var(--model);color:#041417;border-radius:999px;padding:1px 6px;margin-left:6px}
+.tabs a.sec{color:var(--ink3)}
+details>summary{list-style:none}details>summary::-webkit-details-marker{display:none}
+details[open]>summary{border-bottom:1px solid var(--line)}
+.lista-m{display:none}.lm{padding:9px 12px;border-bottom:1px solid var(--grid)}.lm:last-child{border-bottom:0}
+.lm-1{display:flex;justify-content:space-between;gap:8px;font-weight:500}.lm-2{color:var(--ink2);font-size:13px;margin:2px 0}
+.lm-3{display:flex;justify-content:space-between;gap:8px;font:12px var(--mono);color:var(--ink2)}
+@media(max-width:700px){.hero-btns{align-items:flex-start}.card-br{font-size:21px}.lista-m{display:block}.tabla-d{display:none}}
+
 .bb{display:grid;gap:3px}.bb-r{display:grid;grid-template-columns:104px minmax(0,1fr) 52px;gap:8px;align-items:center;font-size:12px}
 .bb-l{text-align:right;color:var(--ink2)}.bb-t{display:grid;gap:2px}.bb-t i{display:block;height:7px;border-radius:2px}
 .bb-v{text-align:right;font-size:11px;line-height:1.15}
@@ -83,26 +115,34 @@ code{font-family:var(--mono);font-size:12px;color:var(--ink2)}
 </header>
 <div id="banners"></div>
 <nav class="tabs" id="tabs">
-  <a href="#resumen">Resumen</a><a href="#mercados">Mercados</a><a href="#senales">Señales</a>
-  <a href="#papel">Operación en papel</a><a href="#predicciones">Predicciones</a><a href="#estado">Estado</a>
+  <a href="#ahora">Ahora<span class="cnt" id="cnt-ahora" hidden></span></a><a href="#registro">Registro</a><a href="#capital">Capital</a>
+  <span class="sep"></span><a class="sec" href="#mercados">Mercados</a><a class="sec" href="#modelo">Modelo</a><a class="sec" href="#estado">Estado</a>
 </nav>
 <main>
-<section id="v-resumen"></section>
+<section id="v-ahora"></section>
+<section id="v-registro" hidden></section>
+<section id="v-capital" hidden></section>
 <section id="v-mercados" hidden></section>
-<section id="v-senales" hidden></section>
-<section id="v-papel" hidden></section>
-<section id="v-predicciones" hidden></section>
+<section id="v-modelo" hidden></section>
 <section id="v-estado" hidden></section>
 </main>
 <div id="tip"></div>
 <script>
 "use strict";
 let D = null, abierto = new Set(), filtros = {fecha: "", ciudad: "", tipo: ""};
+const tip = document.getElementById("tip");
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = (x, d = 2) => (x === null || x === undefined || Number.isNaN(x)) ? "—" : Number(x).toFixed(d);
 const pct = (x, d = 1) => (x === null || x === undefined) ? "—" : (100 * x).toFixed(d) + " %";
-const usd = x => (x === null || x === undefined) ? "—" : (x < 0 ? "−" : "") + "$" + Math.abs(x).toFixed(2);
+const NF = new Intl.NumberFormat("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const usd = x => (x === null || x === undefined || Number.isNaN(x)) ? "—" : (x < 0 ? "−" : "") + "$" + NF.format(Math.abs(x));
+function ticks(y0, y1, n = 4) {
+  const raw = (y1 - y0) / n, e = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / e;
+  const step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e, out = [];
+  for (let v = Math.ceil(y0 / step) * step; v <= y1 + 1e-9; v += step) out.push(+v.toFixed(10));
+  return out;
+}
 const sgn = (x, d = 3) => (x === null || x === undefined) ? "—" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(d);
 const cls = x => x > 0 ? "pos" : x < 0 ? "neg" : "";
 const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -140,29 +180,10 @@ function pintar() {
   if (min > 45) b += `<div class="banner err">El último ciclo fue ${hace(D.generado)}. GitHub puede retrasar las ejecuciones programadas; si pasa de 2 horas, revisa la pestaña Estado.</div>`;
   if (pm === false) b += `<div class="banner err">Polymarket no respondió en el último ciclo: sin precios nuevos ni señales.</div>`;
   $("#banners").innerHTML = b;
-  vResumen(); vMercados(); vSenales(); vPapel(); vPredicciones(); vEstado();
+  for (const f of [vAhora, vRegistro, vCapital, vMercados, vModelo, vEstado]) { try { f(); } catch (e) { console.error(f.name, e); } }
 }
 
-// ------------------------------------------------------------------ gráficos
-function lineChart(el, series, opts = {}) {
-  const W = el.clientWidth || 600, H = opts.h || 220, m = {l: 56, r: 14, t: 12, b: 26};
-  const pts = series.flatMap(s => s.pts);
-  if (!pts.length) { el.innerHTML = `<div class="empty">${opts.vacio || "Sin datos todavía"}</div>`; return; }
-  const xs = pts.map(p => p.x), ys = pts.map(p => p.y).concat([0]);
-  let x0 = Math.min(...xs, 0), x1 = Math.max(...xs); if (x0 === x1) { x1 = x0 + 1; }
-  let y0 = Math.min(...ys), y1 = Math.max(...ys); if (y0 === y1) { y0 -= 1; y1 += 1; }
-  const pad = (y1 - y0) * 0.08; y0 -= pad; y1 += pad;
-  m.b = 34;
-  const X = x => m.l + (x - x0) / (x1 - x0) * (W - m.l - m.r), Y = y => m.t + (1 - (y - y0) / (y1 - y0)) * (H - m.t - m.b);
-  const ticks = 4, g = [];
-  for (let i = 0; i <= ticks; i++) { const v = y0 + (y1 - y0) * i / ticks; g.push(`<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end" fill="var(--ink3)" font-size="11" font-family="var(--mono)">${opts.fy ? opts.fy(v) : v.toFixed(1)}</text>`); }
-  const xt = [...new Set([x0, Math.round((x0 + x1) / 2), x1])].map(v => `<text x="${X(v)}" y="${H - 6}" text-anchor="middle" fill="var(--ink3)" font-size="11" font-family="var(--mono)">${v}</text>`).join("") +
-    `<text x="${W - m.r}" y="${H - 18}" text-anchor="end" fill="var(--ink3)" font-size="11">operaciones liquidadas →</text>`;
-  const lines = series.map(s => `<polyline fill="none" stroke="${s.color}" stroke-width="2" ${s.dash ? 'stroke-dasharray="5 4"' : ""} points="${s.pts.map(p => X(p.x) + "," + Y(p.y)).join(" ")}"/>` +
-    s.pts.map(p => `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="7" fill="transparent" data-tip="${esc(s.name + " · operación " + p.x + "\n" + fh(p.ts) + "\n" + (opts.fy ? opts.fy(p.y) : p.y))}"/>`).join("")).join("");
-  el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="${esc(opts.label || "")}"><line x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--base)" stroke-opacity=".5"/>${g.join("")}${xt}${lines}</svg>`;
-}
-
+// ------------------------------------------------------------------ vistas
 function bracketBars(ev) {
   const rows = ev.brackets, mx = Math.max(0.05, ...rows.map(r => Math.max(r.q || 0, r.mercado || 0)));
   return `<div class="legend" style="margin-bottom:6px"><span><i style="background:var(--model)"></i>Modelo (probabilidad)</span><span><i style="background:var(--mkt)"></i>Mercado (precio mostrado)</span></div>
@@ -170,37 +191,6 @@ function bracketBars(ev) {
     <span class="bb-l n">${esc(r.label)}</span>
     <span class="bb-t"><i style="width:${Math.max(0.4, (r.q || 0) / mx * 100)}%;background:var(--model)"></i><i style="width:${r.mercado == null ? 0 : Math.max(0.4, r.mercado / mx * 100)}%;background:var(--mkt)"></i></span>
     <span class="bb-v n">${pct(r.q, 0)}<br><span class="muted">${r.mercado == null ? "—" : fmt(r.mercado, 2)}</span></span></div>`).join("")}</div>`;
-}
-
-// ------------------------------------------------------------------ vistas
-function vResumen() {
-  const pr = D.papel.resumen, liq = pr.todas_liquidadas || {}, sv = D.segmentos.pred_vispera || {}, sm = D.segmentos.pred_mediodia || {};
-  const cand = D.senales.filter(s => s.nivel.startsWith("candidata")).length;
-  const hist = (D.historial || []).slice(-96);
-  $("#v-resumen").innerHTML = `
-  <div class="kpis">
-    <div class="kpi"><span>Eventos con modelo</span><b>${D.eventos.length}</b><i>${(n => n + (n === 1 ? " estación" : " estaciones"))(Object.values(D.estaciones).filter(e => e.modelada).length)}</i></div>
-    <div class="kpi"><span>Señales candidatas</span><b>${cand}</b><i>${D.senales.length - cand} para vigilar</i></div>
-    <div class="kpi"><span>Papel: abiertas</span><b>${pr.abiertas}</b><i>${usd(pr.expuesto_usd)} expuestos · EV ${usd(pr.ev_abiertas)}</i></div>
-    <div class="kpi"><span>Papel: liquidadas</span><b>${liq.n || 0}</b><i>${liq.n ? `${liq.aciertos} aciertos (${pct(liq.tasa_acierto, 0)})` : "aún ninguna"}</i></div>
-    <div class="kpi"><span>P&amp;L en papel</span><b class="${cls(liq.pnl)}">${liq.n ? usd(liq.pnl) : "—"}</b><i>${liq.n ? `EV esperado ${usd(liq.ev_esperado)} · ROI ${pct(liq.roi)}` : "sin resultados"}</i></div>
-    <div class="kpi"><span>Favorito acertado (víspera)</span><b>${sv.n_total ? pct(sv.aciertos_modelo, 0) : "—"}</b><i>${sv.n ? `mercado ${pct(sv.aciertos_mercado, 0)} · n=${sv.n}` : "esperando resultados oficiales"}</i></div>
-  </div>
-  <div class="grid2">
-    <div class="panel"><div class="ph"><h2>P&amp;L acumulado en papel</h2><div class="legend"><span><i style="background:var(--model)"></i>Realizado</span><span><i style="background:var(--base)"></i>EV esperado al abrir</span></div></div>
-      <div class="pb"><div id="ch-pnl"></div><p class="note">Si el realizado queda sistemáticamente por debajo del esperado, el modelo sobreestima su ventaja (maldición del ganador).</p></div></div>
-    <div class="panel"><div class="ph"><h2>Modelo frente al mercado (resultados oficiales)</h2></div><div class="pb tw">
-      <table><thead><tr><th>Registro</th><th class="n">n</th><th class="n">Acierto modelo</th><th class="n">Acierto mercado</th><th class="n">Log modelo</th><th class="n">Log mercado</th><th class="n">Dif. (IC 95 %)</th><th>Validado</th></tr></thead><tbody>
-      ${[["Víspera", sv], ["Mismo día", sm]].map(([n, s]) => `<tr><td>${n}</td><td class="n">${s.n || 0}</td><td class="n">${pct(s.aciertos_modelo, 0)}</td><td class="n">${pct(s.aciertos_mercado, 0)}</td><td class="n">${fmt(s.log_modelo, 3)}</td><td class="n">${fmt(s.log_mercado, 3)}</td><td class="n">${s.dif_log == null ? "—" : sgn(s.dif_log) + (s.ic_inf != null ? ` (${sgn(s.ic_inf)} a ${sgn(s.ic_sup)})` : "")}</td><td>${s.validado ? '<span class="r-ok">Sí</span>' : "No"}</td></tr>`).join("")}
-      </tbody></table>
-      <p class="note">Log score: menor es mejor. Se considera validado con al menos 60 eventos, IC 95 % por debajo de cero y error de calibración ≤ 0,05. Hasta entonces ninguna señal pasa de “candidata”.</p></div></div>
-  </div>
-  <div class="panel"><div class="ph"><h2>Ciclos recientes</h2><span class="note">cada barra es un ciclo de ~15 min · verde = todas las etapas bien</span></div>
-    <div class="pb"><div class="health">${hist.map(h => `<span class="${h.ok ? "" : "f"}" data-tip="${esc(fh(h.inicio) + "\n" + (h.ok ? "sin errores" : "con errores") + "\nPolymarket: " + (h.polymarket === false ? "sin acceso" : "ok") + "\n" + (h.duracion_s || "—") + " s")}"></span>`).join("")}</div></div></div>`;
-  lineChart($("#ch-pnl"), [
-    {name: "EV esperado", color: "var(--base)", dash: true, pts: D.papel.curva.map((p, i) => ({x: i + 1, y: p.ev, ts: p.ts}))},
-    {name: "P&L realizado", color: "var(--model)", pts: D.papel.curva.map((p, i) => ({x: i + 1, y: p.pnl, ts: p.ts}))}],
-    {fy: v => usd(v), label: "P&L acumulado", vacio: "Aún no hay operaciones liquidadas. Las primeras se cierran cuando termina el día de su evento."});
 }
 
 function vMercados() {
@@ -231,49 +221,6 @@ function vMercados() {
   document.querySelectorAll(".ev-head").forEach(h => h.onclick = () => { const id = h.dataset.ev; abierto.has(id) ? abierto.delete(id) : abierto.add(id); vMercados(); });
 }
 
-function vSenales() {
-  const evs = Object.fromEntries(D.eventos.map(e => [e.id, e]));
-  const rows = D.senales;
-  $("#v-senales").innerHTML = `
-  <div class="panel"><div class="ph"><h2>Mercados a los que apunta el modelo ahora</h2><span class="note">${rows.length} señales · se recalculan cada ciclo</span></div>
-  <div class="pb"><p class="note" style="margin-top:0">Una diferencia positiva no es una oportunidad por sí sola. <b>Candidata</b>: EV neto ≥ $0,03 por acción y también positivo con el margen de seguridad, spread ≤ 0,10, profundidad ≥ $50 y más de 1 h para el cierre. <b>Vigilar</b>: diferencia grande pero sin pasar todos los filtros, o tan extrema frente al mercado (más de 30 puntos) que probablemente es un error del modelo. Ninguna está validada todavía: se registran en papel para medir si aciertan.</p></div>
-  <div class="tw"><table><thead><tr><th>Nivel</th><th>Ciudad</th><th>Día</th><th>Tipo</th><th>Intervalo</th><th>Lado</th><th class="n">Prob. modelo</th><th class="n">Margen</th><th class="n">Precio llenado</th><th class="n">EV neto</th><th class="n">EV con margen</th><th class="n">Spread</th><th class="n">Prof. $</th><th class="n">Horas</th><th>Motivos</th></tr></thead><tbody>
-  ${rows.length ? rows.map(s => { const e = evs[s.evento] || {}; return `<tr><td>${nivel(s.nivel)}</td><td>${esc(e.ciudad)}</td><td>${e.fecha ? fechaTxt(e.fecha) : "—"}</td><td>${tipoTxt(e.tipo)}</td><td class="n">${esc(s.label)}</td><td class="mono">${s.lado === "YES" ? "Sí" : "No"}</td><td class="n">${pct(s.q, 1)}</td><td class="n">${pct(s.q_bajo, 1)}</td><td class="n">${fmt(s.precio, 3)}</td><td class="n ${cls(s.ev_neto)}">${sgn(s.ev_neto)}</td><td class="n ${cls(s.ev_neto_bajo)}">${sgn(s.ev_neto_bajo)}</td><td class="n">${fmt(s.spread, 3)}</td><td class="n">${fmt(s.profundidad_usd, 0)}</td><td class="n">${fmt(s.horas_al_cierre, 1)}</td><td class="wrap note">${esc((s.razones || []).join(" · "))}</td></tr>`; }).join("") : `<tr><td colspan="15" class="empty">Sin señales en este ciclo.</td></tr>`}
-  </tbody></table></div></div>`;
-}
-
-function vPapel() {
-  const ops = D.papel.operaciones, r = D.papel.resumen, c = r.cerradas || {}, p = r.provisionales || {};
-  const est = t => t.estado === "abierta" ? '<span class="pill">Abierta</span>' : t.acerto ? `<span class="r-ok">✓ Acertó</span>${t.estado === "provisional" ? ' <span class="r-prov">(prov.)</span>' : ""}` : `<span class="r-bad">✗ Falló</span>${t.estado === "provisional" ? ' <span class="r-prov">(prov.)</span>' : ""}`;
-  $("#v-papel").innerHTML = `
-  <div class="kpis">
-    <div class="kpi"><span>Abiertas</span><b>${r.abiertas}</b><i>${usd(r.expuesto_usd)} · EV ${usd(r.ev_abiertas)}</i></div>
-    <div class="kpi"><span>Cerradas (resultado oficial)</span><b>${c.n || 0}</b><i>${c.n ? `${c.aciertos} aciertos · ${pct(c.tasa_acierto, 0)}` : "—"}</i></div>
-    <div class="kpi"><span>P&amp;L oficial</span><b class="${cls(c.pnl)}">${c.n ? usd(c.pnl) : "—"}</b><i>${c.n ? `ROI ${pct(c.roi)} · EV esperado ${usd(c.ev_esperado)}` : ""}</i></div>
-    <div class="kpi"><span>Provisionales (solo METAR)</span><b>${p.n || 0}</b><i>${p.n ? `P&L ${usd(p.pnl)} · ${p.aciertos} aciertos` : "—"}</i></div>
-  </div>
-  <div class="panel"><div class="ph"><h2>Registro de operaciones simuladas</h2><span class="note">$${D.parametros.stake_usd} por operación, llenadas contra el libro real del momento, con comisión</span></div>
-  <div class="tw"><table><thead><tr><th>Estado</th><th>Abierta</th><th>Ciudad</th><th>Día</th><th>Tipo</th><th>Intervalo</th><th>Lado</th><th class="n">Precio</th><th class="n">Acciones</th><th class="n">Costo</th><th class="n">Prob. modelo</th><th class="n">EV neto</th><th>Ganó</th><th class="n">P&amp;L</th></tr></thead><tbody>
-  ${ops.length ? ops.map(t => `<tr><td>${est(t)}</td><td class="n">${fh(t.abierta)}</td><td>${esc(t.ciudad)}</td><td>${fechaTxt(t.fecha)}</td><td>${tipoTxt(t.tipo)}</td><td class="n">${esc(t.label)}</td><td class="mono">${t.lado === "YES" ? "Sí" : "No"}</td><td class="n">${fmt(t.precio_medio, 3)}</td><td class="n">${fmt(t.acciones, 1)}</td><td class="n">${usd(t.costo_total)}</td><td class="n">${pct(t.q, 1)}</td><td class="n ${cls(t.ev_neto)}">${sgn(t.ev_neto)}</td><td class="n">${esc(t.resultado_label || "—")}${t.fuente_resultado === "metar" ? ' <span class="note">METAR</span>' : ""}</td><td class="n ${cls(t.pnl)}">${t.pnl == null ? "—" : usd(t.pnl)}</td></tr>`).join("") : `<tr><td colspan="14" class="empty">Todavía no se abrió ninguna operación en papel. Se abren solas cuando aparece una señal candidata.</td></tr>`}
-  </tbody></table></div></div>`;
-}
-
-function vPredicciones() {
-  const P = D.predicciones;
-  const marca = (pt, k) => !pt || pt[k] === undefined ? "" : pt[k] ? '<span class="r-ok">✓</span>' : '<span class="r-bad">✗</span>';
-  const celda = (s, pt) => s ? `${esc(s.label)} <span class="muted">${pct(s.q, 0)}</span> ${marca(pt, "acierto_modelo")}<br><span class="note">mercado: ${esc(s.mercado_label || "—")} ${s.mercado_p == null ? "" : fmt(s.mercado_p, 2)} ${marca(pt, "acierto_mercado")}</span>` : '<span class="note">—</span>';
-  $("#v-predicciones").innerHTML = `
-  <div class="panel"><div class="ph"><h2>Predicción registrada y resultado</h2><span class="note">✓/✗ = si el intervalo favorito fue el ganador</span></div>
-  <div class="pb"><p class="note" style="margin-top:0">Para cada evento se guarda la última predicción antes de empezar el día local (<b>víspera</b>) y antes del mediodía local (<b>mismo día</b>), junto con el precio del mercado en ese instante. El resultado provisional sale de los METAR; el oficial, de Polymarket.</p></div>
-  <div class="tw"><table><thead><tr><th>Día</th><th>Ciudad</th><th>Tipo</th><th>Víspera: favorito del modelo</th><th>Mismo día: favorito del modelo</th><th>METAR</th><th>Oficial</th></tr></thead><tbody>
-  ${P.length ? P.map(x => { const u = "°" + x.unidad, pv = (x.puntaje || {}).pred_vispera, pm = (x.puntaje || {}).pred_mediodia; return `<tr>
-    <td>${fechaTxt(x.fecha)}</td><td>${esc(x.ciudad)} <span class="note">${esc(x.icao)}</span></td><td>${tipoTxt(x.tipo)}</td>
-    <td class="n">${celda(x.vispera, pv)}</td><td class="n">${celda(x.mediodia, pm)}</td>
-    <td class="n">${x.metar && x.metar.valor != null ? `${x.metar.valor}${u} → ${esc(x.metar.label || "—")}<br><span class="note">${x.metar.final ? "final" : "provisional"} · ${x.metar.n} informes${x.metar.completo ? "" : " · incompleto"}</span>` : '<span class="note">pendiente</span>'}</td>
-    <td class="n">${x.oficial ? esc(x.oficial) : '<span class="note">pendiente</span>'}</td></tr>`; }).join("") : `<tr><td colspan="7" class="empty">Aún no hay predicciones registradas.</td></tr>`}
-  </tbody></table></div></div>`;
-}
-
 function vEstado() {
   const s = D.salud || {}, et = s.etapas || {}, f = s.fuentes || {};
   const det = v => Object.entries(v).filter(([k]) => !["ok", "s", "error"].includes(k)).map(([k, x]) => `${k}: ${x}`).join(" · ");
@@ -296,15 +243,221 @@ function vEstado() {
   </div></div>`;
 }
 
+// ------------------------------------------------------------------ memoria local (solo este navegador)
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* almacenamiento no disponible */ } }
+};
+let verTodas = false, filtroReg = "todas";
+const STAKE = () => (D.parametros || {}).stake_usd || 10;
+
+function marcarVistas(entradas) {
+  const mapa = LS.get("wx_vistas", null), primerUso = mapa === null, m = mapa || {}, ahora = Date.now(), nuevas = [];
+  for (const x of entradas) if (!(x.clave in m)) { m[x.clave] = ahora; if (!primerUso) nuevas.push(x); }
+  for (const k of Object.keys(m)) if (ahora - m[k] > 7 * 864e5) delete m[k];
+  LS.set("wx_vistas", m);
+  return {nuevas, recientes: new Set(entradas.filter(x => !primerUso && ahora - m[x.clave] < 3600e3).map(x => x.clave))};
+}
+
+function avisar(nuevas) {
+  try {
+    if (!nuevas.length || !LS.get("wx_avisos", false) || !("Notification" in window) || Notification.permission !== "granted") return;
+    nuevas.slice(0, 3).forEach(x => new Notification(`WXEDGE · comprar ${lado(x)} · ${x.ciudad}`, {
+      body: `${tipoTxt(x.tipo)} del ${fechaTxt(x.fecha)} · ${x.label}\nPrecio ${fmt(x.mejor_ask, 2)} (máximo ${fmt(x.precio_max, 2)}) · modelo ${pct(x.q, 0)}`, tag: x.clave}));
+    if (nuevas.length > 3) new Notification(`WXEDGE · ${nuevas.length - 3} entradas nuevas más`, {tag: "wx-mas"});
+  } catch (e) { /* el navegador no permite avisos aquí */ }
+}
+
+const lado = x => x.lado === "YES" ? "SÍ" : "NO";
+const apuesta = x => `Apuesta a que ${x.tipo === "max" ? "la máxima" : "la mínima"} ${x.lado === "YES" ? "" : "<b>no</b> "}quede en ${esc(x.label)}`;
+const quedan = iso => { const h = (new Date(iso) - Date.now()) / 3600e3; if (h <= 0) return "terminó"; const d = Math.floor(h / 24); return d ? `${d} d ${Math.floor(h % 24)} h` : `${Math.floor(h)} h ${Math.round((h % 1) * 60)} min`; };
+const REG = {sin_capital: "No registrada: sin capital simulado libre", limite: "No registrada: límite de operaciones", sin_liquidez: "No registrada: no hay $10 de liquidez"};
+
+function tarjeta(x, nueva) {
+  const reg = x.registro === "registrada" ? `<span class="r-ok">✓ Registrada a ${fmt(x.registro_precio, 3)} · ${fh(x.registro_ts)}</span>` : `<span class="note">${esc(REG[x.registro] || "")}</span>`;
+  return `<article class="card ${nueva ? "card-new" : ""}">
+    <div class="card-top"><span class="accion">Comprar <b>${lado(x)}</b></span>${nueva ? '<span class="pill nueva">Nueva</span>' : ""}</div>
+    <div class="card-mkt">${esc(x.ciudad)} · ${tipoTxt(x.tipo)} · ${fechaTxt(x.fecha)}</div>
+    <div class="card-br">${esc(x.label)}</div>
+    <div class="card-sub">${apuesta(x)}</div>
+    <div class="card-grid">
+      <div><span>Precio ahora</span><b>${fmt(x.mejor_ask, 2)}</b></div>
+      <div><span>Paga máximo</span><b>${fmt(x.precio_max, 2)}</b></div>
+      <div><span>Cierra en</span><b>${quedan(x.cierre)}</b></div>
+      <div><span>Modelo</span><b>${pct(x.q, 0)}</b></div>
+      <div><span>Mercado</span><b>${pct(x.p_mercado, 0)}</b></div>
+      <div><span>Ganancia esperada</span><b>${x.ganancia_esperada_usd == null ? "—" : "+" + usd(x.ganancia_esperada_usd)}</b><i>por cada $${STAKE()}</i></div>
+    </div>
+    <div class="card-foot">${reg}<span class="note tipline" data-tip="${esc(["Por qué aparece:"].concat(x.razones || []).concat([`Liquidez a ese precio: $${fmt(x.profundidad_usd, 0)}`]).join("\n"))}">¿por qué?</span></div>
+  </article>`;
+}
+
+function vAhora() {
+  const A = D.ahora || {entradas: [], vigilar: []}, ent = A.entradas || [], vig = A.vigilar || [];
+  const {nuevas, recientes} = marcarVistas(ent);
+  avisar(nuevas);
+  document.title = (recientes.size ? `(${recientes.size}) ` : "") + "WXEDGE · En vivo";
+  const cnt = $("#cnt-ahora"); if (cnt) { cnt.textContent = ent.length; cnt.hidden = !ent.length; }
+  const liq = (D.papel.resumen || {}).todas_liquidadas || {};
+  const val = liq.n ? `lleva <b>${liq.aciertos} aciertos de ${liq.n}</b> entradas cerradas (${pct(liq.tasa_acierto, 0)}) y <b class="${cls(liq.pnl)}">${usd(liq.pnl)}</b> en papel` : "todavía no tiene entradas cerradas para medir si acierta";
+  const soporta = "Notification" in window, activos = soporta && Notification.permission === "granted" && LS.get("wx_avisos", false);
+  const lista = verTodas ? ent : ent.slice(0, 12);
+  $("#v-ahora").innerHTML = `
+  <div class="hero"><div>
+    <h1>¿Dónde entrar ahora?</h1>
+    <p class="muted">${ent.length ? `<b>${ent.length}</b> ${ent.length === 1 ? "entrada pasa" : "entradas pasan"} todos los filtros` : "Ninguna entrada pasa todos los filtros en este momento"} · datos ${hace(D.generado)} · se revisa cada 15 min</p>
+    <p class="aviso">Modelo sin validar: ${val}. No es una recomendación de inversión.</p></div>
+    <div class="hero-btns">${soporta ? `<button class="btn" id="btn-avisos">${activos ? "🔔 Avisos activados · desactivar" : "🔔 Avisarme de entradas nuevas"}</button><span class="note">${activos ? "Llegan mientras esta página siga abierta." : ""}</span>` : ""}</div>
+  </div>
+  <div class="cards">${lista.map(x => tarjeta(x, recientes.has(x.clave))).join("") || `<div class="empty panel">Cuando el modelo vea una entrada que pase todos los filtros aparecerá aquí, y se registrará sola en «Registro».</div>`}</div>
+  ${ent.length > 12 ? `<p><button class="btn" id="btn-todas">${verTodas ? "Ver solo las 12 mejores" : `Ver las ${ent.length} entradas`}</button></p>` : ""}
+  <details class="panel"><summary class="ph"><h2>Para vigilar (${vig.length})</h2><span class="note">diferencias grandes con el mercado que no pasan todos los filtros</span></summary>
+  <div class="tw"><table><thead><tr><th>Ciudad</th><th>Día</th><th>Intervalo</th><th>Lado</th><th class="n">Modelo</th><th class="n">Mercado</th><th class="n">Precio</th><th>Por qué no entra</th></tr></thead><tbody>
+  ${vig.map(x => `<tr><td>${esc(x.ciudad)} <span class="note">${tipoTxt(x.tipo)}</span></td><td>${fechaTxt(x.fecha)}</td><td class="n">${esc(x.label)}</td><td class="mono">${lado(x)}</td><td class="n">${pct(x.q, 0)}</td><td class="n">${pct(x.p_mercado, 0)}</td><td class="n">${fmt(x.mejor_ask, 2)}</td><td class="wrap note">${esc((x.razones || []).slice(0, 2).join(" · "))}</td></tr>`).join("") || `<tr><td colspan="8" class="empty">Nada que vigilar ahora.</td></tr>`}
+  </tbody></table></div></details>`;
+  const b = $("#btn-avisos");
+  if (b) b.onclick = async () => {
+    if (activos) { LS.set("wx_avisos", false); return vAhora(); }
+    try { const p = await Notification.requestPermission(); LS.set("wx_avisos", p === "granted"); if (p === "granted") new Notification("WXEDGE · avisos activados", {body: "Te avisaré cuando aparezca una entrada nueva mientras esta página esté abierta."}); } catch (e) { /* sin permiso */ }
+    vAhora();
+  };
+  const t = $("#btn-todas"); if (t) t.onclick = () => { verTodas = !verTodas; vAhora(); };
+}
+
+function vRegistro() {
+  const ops = D.papel.operaciones || [];
+  const F = {todas: () => true, abiertas: t => t.estado === "abierta", acerto: t => t.estado !== "abierta" && t.acerto === true, fallo: t => t.estado !== "abierta" && t.acerto === false};
+  const lista = ops.filter(F[filtroReg]);
+  const res = t => t.estado === "abierta" ? '<span class="pill">Abierta</span>' : (t.acerto ? '<span class="r-ok">✓ Acertó</span>' : '<span class="r-bad">✗ Falló</span>') + (t.estado === "provisional" ? ' <span class="note">provisional</span>' : "");
+  const gan = t => {
+    if (t.estado !== "abierta") return `<span class="${cls(t.pnl)}">${t.pnl > 0 ? "+" : ""}${usd(t.pnl)}</span>`;
+    if (t.marca == null) return '<span class="note">—</span>';
+    const v = t.acciones * t.marca - t.costo_total;
+    return `<span class="note" data-tip="Si se vendiera ahora al mejor precio de compra">${v > 0 ? "+" : ""}${usd(v)} hoy</span>`;
+  };
+  $("#v-registro").innerHTML = `
+  <div class="hero"><div><h1>Registro de entradas</h1>
+  <p class="muted">Cada entrada que aparece en «Ahora» se registra una sola vez, al precio de ese momento, con $${STAKE()} simulados. Cuando termina el día del evento se marca si acertó: primero con los METAR (provisional) y luego con el resultado oficial de Polymarket.</p></div></div>
+  <div class="seg">${[["todas", "Todas"], ["abiertas", "Abiertas"], ["acerto", "✓ Acertaron"], ["fallo", "✗ Fallaron"]].map(([k, l]) => `<button class="segb ${filtroReg === k ? "on" : ""}" data-f="${k}">${l}<span>${ops.filter(F[k]).length}</span></button>`).join("")}</div>
+  <div class="panel lista-m">${lista.length ? lista.map(t => `<div class="lm"><div class="lm-1">${res(t)}<span class="mono">${t.lado === "YES" ? "SÍ" : "NO"} ${esc(t.label)}</span></div>
+    <div class="lm-2">${esc(t.ciudad)} · ${tipoTxt(t.tipo)} · ${fechaTxt(t.fecha)}${t.resultado_label ? ` · ganó ${esc(t.resultado_label)}` : ""}</div>
+    <div class="lm-3"><span>precio ${fmt(t.precio_medio, 3)} · ${usd(t.costo_total)} · modelo ${pct(t.q, 0)}</span><span>${gan(t)}</span></div></div>`).join("") : '<div class="empty">Nada en esta vista todavía.</div>'}</div>
+  <div class="panel tabla-d"><div class="tw"><table><thead><tr><th>Resultado</th><th>Registrada</th><th>Mercado</th><th>Lado</th><th class="n">Precio</th><th class="n">Costo</th><th class="n">Modelo</th><th>Ganó</th><th class="n">Ganancia</th></tr></thead><tbody>
+  ${lista.length ? lista.map(t => `<tr><td>${res(t)}</td><td class="n">${fh(t.abierta)}</td><td>${esc(t.ciudad)} · ${tipoTxt(t.tipo)} · ${fechaTxt(t.fecha)} · <span class="mono">${esc(t.label)}</span></td><td class="mono">${t.lado === "YES" ? "SÍ" : "NO"}</td><td class="n">${fmt(t.precio_medio, 3)}</td><td class="n">${usd(t.costo_total)}</td><td class="n">${pct(t.q, 0)}</td><td class="n">${esc(t.resultado_label || "—")}</td><td class="n">${gan(t)}</td></tr>`).join("") : `<tr><td colspan="9" class="empty">Nada en esta vista todavía.</td></tr>`}
+  </tbody></table></div></div>`;
+  document.querySelectorAll(".segb").forEach(b => b.onclick = () => { filtroReg = b.dataset.f; vRegistro(); });
+}
+
+function timeChart(el, series, opts = {}) {
+  const W = el.clientWidth || 600, H = opts.h || 260, m = {l: 64, r: 16, t: 12, b: 28};
+  const pts = series.flatMap(s => s.pts);
+  if (pts.length < 2) { el.innerHTML = `<div class="empty">${opts.vacio || "Sin datos todavía"}</div>`; return; }
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y).concat(opts.ref != null ? [opts.ref] : []);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs) === x0 ? x0 + 3600e3 : Math.max(...xs);
+  let y0 = Math.min(...ys), y1 = Math.max(...ys); if (y1 - y0 < 1) { y0 -= 1; y1 += 1; }
+  const pad = (y1 - y0) * 0.1; y0 -= pad; y1 += pad;
+  const X = x => m.l + (x - x0) / (x1 - x0) * (W - m.l - m.r), Y = y => m.t + (1 - (y - y0) / (y1 - y0)) * (H - m.t - m.b);
+  let g = "";
+  for (const v of ticks(y0, y1)) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end" fill="var(--ink3)" font-size="11" font-family="var(--mono)">${opts.fy ? opts.fy(v) : v}</text>`;
+  const ancho = W - m.l - m.r, nx = Math.max(1, Math.min(6, Math.floor(ancho / 120))), corto = (x1 - x0) > 2 * 864e5 || ancho < 420;
+  for (let i = 0; i <= nx; i++) { const v = x0 + (x1 - x0) * i / nx, d = new Date(v);
+    const t = corto ? d.toLocaleDateString("es-CO", {day: "numeric", month: "short"}) : d.toLocaleString("es-CO", {day: "numeric", month: "short", hour: "2-digit"});
+    g += `<text x="${X(v)}" y="${H - 8}" text-anchor="${i === 0 ? "start" : i === nx ? "end" : "middle"}" fill="var(--ink3)" font-size="11">${t}</text>`; }
+  if (opts.ref != null) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(opts.ref)}" y2="${Y(opts.ref)}" stroke="var(--ink3)" stroke-dasharray="2 4"/><text x="${W - m.r}" y="${Y(opts.ref) - 5}" text-anchor="end" fill="var(--ink3)" font-size="11">${esc(opts.refLabel || "")}</text>`;
+  const lines = series.map(s => `<polyline fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" ${s.dash ? 'stroke-dasharray="6 4"' : ""} points="${s.pts.map(p => X(p.x).toFixed(1) + "," + Y(p.y).toFixed(1)).join(" ")}"/>`).join("");
+  el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="${esc(opts.label || "")}">${g}${lines}<line class="xh" y1="${m.t}" y2="${H - m.b}" stroke="var(--ink3)" visibility="hidden"/>${series.map((s, i) => `<circle class="xd" data-i="${i}" r="4" fill="${s.color}" stroke="var(--p1)" stroke-width="2" visibility="hidden"/>`).join("")}<rect class="hit" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"/></svg>`;
+  const svg = el.querySelector("svg"), xh = svg.querySelector(".xh"), dots = svg.querySelectorAll(".xd"), hit = svg.querySelector(".hit");
+  hit.addEventListener("mousemove", ev => {
+    const r = svg.getBoundingClientRect(), xv = x0 + (ev.clientX - r.left - m.l) / (W - m.l - m.r) * (x1 - x0);
+    const lines = [];
+    series.forEach((s, i) => {
+      let best = s.pts[0]; for (const p of s.pts) if (Math.abs(p.x - xv) < Math.abs(best.x - xv)) best = p;
+      dots[i].setAttribute("cx", X(best.x)); dots[i].setAttribute("cy", Y(best.y)); dots[i].setAttribute("visibility", "visible");
+      xh.setAttribute("x1", X(best.x)); xh.setAttribute("x2", X(best.x)); xh.setAttribute("visibility", "visible");
+      if (!lines.length) lines.push(fh(new Date(best.x).toISOString()));
+      lines.push(`${s.name}: ${opts.fy ? opts.fy(best.y) : best.y}`);
+    });
+    tip.textContent = lines.join("\n"); tip.style.display = "block";
+    tip.style.left = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = Math.min(ev.clientY + 14, innerHeight - tip.offsetHeight - 8) + "px";
+  });
+  hit.addEventListener("mouseleave", () => { xh.setAttribute("visibility", "hidden"); dots.forEach(d => d.setAttribute("visibility", "hidden")); tip.style.display = "none"; });
+}
+
+function barsChart(el, rows, opts = {}) {
+  const W = el.clientWidth || 600, H = opts.h || 200, m = {l: 64, r: 16, t: 12, b: 28};
+  if (!rows.length) { el.innerHTML = `<div class="empty">${opts.vacio || "Sin datos todavía"}</div>`; return; }
+  const ys = rows.map(r => r.y).concat([0]); let y0 = Math.min(...ys), y1 = Math.max(...ys); if (y1 - y0 < 1) { y0 -= 0.5; y1 += 0.5; }
+  const pad = (y1 - y0) * 0.1; y0 -= pad; y1 += pad;
+  const Y = y => m.t + (1 - (y - y0) / (y1 - y0)) * (H - m.t - m.b), bw = (W - m.l - m.r) / rows.length;
+  let g = "";
+  for (const v of ticks(y0, y1)) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end" fill="var(--ink3)" font-size="11" font-family="var(--mono)">${opts.fy ? opts.fy(v) : v}</text>`;
+  const bars = rows.map((r, i) => { const w = Math.max(2, Math.min(56, bw * 0.7)), x = m.l + i * bw + (bw - w) / 2, ya = Y(Math.max(0, r.y)), yb = Y(Math.min(0, r.y));
+    return `<rect x="${x}" y="${ya}" width="${w}" height="${Math.max(1, yb - ya)}" rx="2" fill="${r.y >= 0 ? "var(--good)" : "var(--bad)"}"/>` +
+      (rows.length <= 16 || i % Math.ceil(rows.length / 10) === 0 ? `<text x="${x + w / 2}" y="${H - 8}" text-anchor="middle" fill="var(--ink3)" font-size="11">${esc(r.label)}</text>` : "") +
+      `<rect x="${m.l + i * bw}" y="${m.t}" width="${bw}" height="${H - m.t - m.b}" fill="transparent" data-tip="${esc(r.tip)}"/>`; }).join("");
+  el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="${esc(opts.label || "")}">${g}<line x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ink3)"/>${bars}</svg>`;
+}
+
+function vCapital() {
+  const C = D.capital || {}, a = C.actual || {}, ini = C.inicial || 1000;
+  const r = (D.papel.resumen || {}).todas_liquidadas || {};
+  const cap = a.capital ?? ini, d = cap - ini;
+  $("#v-capital").innerHTML = `
+  <div class="hero"><div><h1>Evolución del capital simulado</h1>
+  <p class="muted">Empieza con ${usd(ini)} y pone $${C.stake || STAKE()} en cada entrada registrada, mientras haya caja libre. Es dinero simulado: sirve para ver si el modelo gana o pierde antes de arriesgar nada.</p></div></div>
+  <div class="kpis">
+    <div class="kpi"><span>Capital ahora</span><b class="${cls(d)}">${usd(cap)}</b><i>${d >= 0 ? "+" : ""}${usd(d)} (${pct(d / ini, 1)}) desde el inicio</i></div>
+    <div class="kpi"><span>Ganancia liquidada</span><b class="${cls(a.pnl_realizado)}">${a.pnl_realizado == null ? "—" : (a.pnl_realizado > 0 ? "+" : "") + usd(a.pnl_realizado)}</b><i>${r.n ? `${r.n} cerradas · ${pct(r.tasa_acierto, 0)} acertadas` : "aún no se cierra ninguna"}</i></div>
+    <div class="kpi"><span>En juego</span><b>${usd(a.costo_abierto)}</b><i>${a.n_abiertas || 0} abiertas · hoy valen ${usd(a.valor_abierto)}</i></div>
+    <div class="kpi"><span>Caja libre</span><b>${usd(a.caja)}</b><i>para nuevas entradas</i></div>
+    <div class="kpi"><span>Peor caída</span><b class="${cls(C.caida_max_usd)}">${usd(C.caida_max_usd)}</b><i>${pct(C.caida_max_pct, 1)} desde el punto más alto</i></div>
+  </div>
+  <div class="panel"><div class="ph"><h2>Capital en el tiempo</h2><div class="legend"><span><i style="background:var(--model)"></i>Capital, con lo abierto a precio de hoy</span><span><i style="background:var(--base)"></i>Capital liquidado</span></div></div><div class="pb"><div id="ch-cap"></div></div></div>
+  <div class="panel"><div class="ph"><h2>Ganancia por día del evento</h2><span class="note">entradas cerradas, agrupadas por el día que se midió la temperatura</span></div><div class="pb"><div id="ch-dia"></div></div></div>`;
+  const S = C.serie || [];
+  timeChart($("#ch-cap"), [
+    {name: "Capital liquidado", color: "var(--base)", dash: true, pts: S.map(p => ({x: +new Date(p.ts), y: p.realizado}))},
+    {name: "Capital", color: "var(--model)", pts: S.map(p => ({x: +new Date(p.ts), y: p.capital}))}],
+    {ref: ini, refLabel: "capital inicial", fy: v => usd(v), label: "Capital simulado en el tiempo", vacio: "La curva aparece después de dos ciclos."});
+  const porDia = {};
+  for (const t of D.papel.operaciones || []) if (t.estado !== "abierta" && t.pnl != null) { const k = t.fecha; porDia[k] = porDia[k] || {y: 0, n: 0, a: 0}; porDia[k].y += t.pnl; porDia[k].n++; porDia[k].a += t.acerto ? 1 : 0; }
+  const dias = Object.keys(porDia).sort();
+  barsChart($("#ch-dia"), dias.map(k => ({label: fechaTxt(k), y: porDia[k].y, tip: `${fechaTxt(k)}\nGanancia: ${usd(porDia[k].y)}\n${porDia[k].a} de ${porDia[k].n} acertadas`})),
+    {fy: v => usd(v), label: "Ganancia por día del evento", vacio: "Aparece cuando se cierren las primeras entradas."});
+}
+
+function vModelo() {
+  const sv = D.segmentos.pred_vispera || {}, sm = D.segmentos.pred_mediodia || {};
+  const P = D.predicciones || [];
+  const marca = (pt, k) => !pt || pt[k] === undefined ? "" : pt[k] ? '<span class="r-ok">✓</span>' : '<span class="r-bad">✗</span>';
+  const celda = (s, pt) => s ? `${esc(s.label)} <span class="muted">${pct(s.q, 0)}</span> ${marca(pt, "acierto_modelo")}<br><span class="note">mercado: ${esc(s.mercado_label || "—")} ${s.mercado_p == null ? "" : fmt(s.mercado_p, 2)} ${marca(pt, "acierto_mercado")}</span>` : '<span class="note">—</span>';
+  $("#v-modelo").innerHTML = `
+  <div class="hero"><div><h1>¿El modelo le gana al mercado?</h1>
+  <p class="muted">Para cada ciudad y día se guarda la predicción de la víspera (antes de las 00:00 locales) y la del mismo día (antes de las 12:00), junto con el precio del mercado en ese momento, y se comparan con el resultado.</p></div></div>
+  <div class="panel"><div class="ph"><h2>Con resultados oficiales</h2></div><div class="tw"><table><thead><tr><th>Predicción</th><th class="n">Eventos</th><th class="n">Acierta el favorito: modelo</th><th class="n">mercado</th><th class="n">Log score modelo</th><th class="n">mercado</th><th class="n">Diferencia (IC 95 %)</th><th>¿Ventaja demostrada?</th></tr></thead><tbody>
+  ${[["Víspera", sv], ["Mismo día", sm]].map(([n, s]) => `<tr><td>${n}</td><td class="n">${s.n || 0}</td><td class="n">${pct(s.aciertos_modelo, 0)}</td><td class="n">${pct(s.aciertos_mercado, 0)}</td><td class="n">${fmt(s.log_modelo, 3)}</td><td class="n">${fmt(s.log_mercado, 3)}</td><td class="n">${s.dif_log == null ? "—" : sgn(s.dif_log) + (s.ic_inf != null ? ` (${sgn(s.ic_inf)} a ${sgn(s.ic_sup)})` : "")}</td><td>${s.validado ? '<span class="r-ok">Sí</span>' : "Todavía no"}</td></tr>`).join("")}
+  </tbody></table><p class="note pb">Log score: menor es mejor. La ventaja se da por demostrada con al menos 60 eventos, intervalo de confianza del 95 % por debajo de cero y error de calibración ≤ 0,05. Hasta entonces ninguna entrada pasa de «candidata».</p></div></div>
+  <div class="panel"><div class="ph"><h2>Predicción registrada y resultado</h2><span class="note">✓/✗ = si el intervalo favorito ganó</span></div>
+  <div class="tw"><table><thead><tr><th>Día</th><th>Ciudad</th><th>Tipo</th><th>Víspera: favorito</th><th>Mismo día: favorito</th><th>METAR</th><th>Oficial</th></tr></thead><tbody>
+  ${P.length ? P.map(x => { const u = "°" + x.unidad, pv = (x.puntaje || {}).pred_vispera, pm = (x.puntaje || {}).pred_mediodia; return `<tr>
+    <td>${fechaTxt(x.fecha)}</td><td>${esc(x.ciudad)} <span class="note">${esc(x.icao)}</span></td><td>${tipoTxt(x.tipo)}</td>
+    <td class="n">${celda(x.vispera, pv)}</td><td class="n">${celda(x.mediodia, pm)}</td>
+    <td class="n">${x.metar && x.metar.valor != null ? `${x.metar.valor}${u} → ${esc(x.metar.label || "—")}<br><span class="note">${x.metar.final ? "final" : "provisional"} · ${x.metar.n} informes${x.metar.completo ? "" : " · incompleto"}</span>` : '<span class="note">pendiente</span>'}</td>
+    <td class="n">${x.oficial ? esc(x.oficial) : '<span class="note">pendiente</span>'}</td></tr>`; }).join("") : `<tr><td colspan="7" class="empty">Aún no hay predicciones registradas.</td></tr>`}
+  </tbody></table></div></div>`;
+}
+
 // ------------------------------------------------------------------ navegación y tooltips
+const ANTIGUAS = {resumen: "ahora", senales: "ahora", papel: "registro", predicciones: "modelo"};
 function ruta() {
-  const v = (location.hash || "#resumen").slice(1);
+  let v = (location.hash || "#ahora").slice(1);
+  v = ANTIGUAS[v] || v;
+  if (!document.getElementById("v-" + v)) v = "ahora";
   document.querySelectorAll("main>section").forEach(s => s.hidden = s.id !== "v-" + v);
   document.querySelectorAll("#tabs a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + v ? "page" : "false"));
-  if (v === "resumen" && D) vResumen();
+  if (v === "capital" && D) vCapital();
 }
 window.addEventListener("hashchange", ruta);
-const tip = $("#tip");
 document.addEventListener("mousemove", e => {
   const t = e.target.closest && e.target.closest("[data-tip]");
   if (!t) { tip.style.display = "none"; return; }
@@ -312,7 +465,7 @@ document.addEventListener("mousemove", e => {
   const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 8);
   tip.style.left = x + "px"; tip.style.top = y + "px";
 });
-let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => D && vResumen(), 150); });
+let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => D && !$("#v-capital").hidden && vCapital(), 150); });
 ruta(); cargar(); setInterval(cargar, 120000);
 </script>
 </body>

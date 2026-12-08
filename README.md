@@ -17,8 +17,16 @@ Sistema que corre solo cada ~15 minutos en GitHub Actions y publica un tablero e
 
 ## Tablero
 
-`https://<tu-usuario>.github.io/wxedge/` — pestañas Resumen, Mercados, Señales, Operación en papel,
-Predicciones y Estado. Se actualiza solo cada 2 minutos con el último ciclo publicado.
+`https://<tu-usuario>.github.io/wxedge/` — se actualiza solo cada 2 minutos con el último ciclo publicado.
+
+- **Ahora**: dónde entraría el modelo en este momento (comprar Sí/No, precio actual, precio máximo, probabilidad
+  del modelo y del mercado, ganancia esperada y tiempo al cierre). Con «Avisarme de entradas nuevas» el
+  navegador avisa mientras la página esté abierta.
+- **Registro**: cada entrada que aparece en «Ahora» se registra una vez, al precio de ese momento, y se marca
+  ✓ o ✗ cuando se resuelve.
+- **Capital**: capital simulado que empieza en $1.000 y pone $10 por entrada mientras haya caja libre; curva en
+  el tiempo (con lo abierto a precio de hoy), caída máxima y ganancia por día.
+- **Mercados**, **Modelo** (predicción registrada contra resultado y contra el mercado) y **Estado**.
 
 ## Modelo preliminar `v0-ens-bc`
 
@@ -44,8 +52,8 @@ Salvaguardas del modelo preliminar: no se opera en papel en estaciones sin al me
 calibración, ni cuando la mediana del modelo se aleja del mercado más de 1,5 errores típicos.
 
 Margen de seguridad: `q_bajo = q − 1,28·√(q(1−q)/200)`. Cada operación simulada recorre el libro real
-del momento con $10 y paga la comisión de Weather (`0,01 · p · (1 − p)` por acción). Máximo 40 abiertas
-y 2 por evento.
+del momento con $10 y paga la comisión de Weather (`0,01 · p · (1 − p)` por acción). Toda entrada candidata se registra mientras
+haya caja libre en el capital simulado ($1.000 iniciales).
 
 ## Datos guardados en el repositorio
 
