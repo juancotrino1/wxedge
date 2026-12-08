@@ -22,7 +22,7 @@ from datetime import date, datetime, timedelta, timezone
 import numpy as np
 
 from ..metar import MetarObs, parse_metar
-from .config import AWC, IEM_ASOS, OM_ENSEMBLE, OM_FORECAST, OM_PREVIOUS
+from .config import AWC, IEM_ASOS, IEM_MOS, OM_ENSEMBLE, OM_FORECAST, OM_PREVIOUS
 from .http import Http
 
 # ------------------------------------------------------------------------------ METAR (AWC)
@@ -179,3 +179,83 @@ def metar_iem(http: Http, icao: str, desde: date, hasta: date, ref: datetime) ->
         if o is not None:
             obs.append(o)
     return obs
+
+
+# ------------------------------------------------------------------------------ v1: deterministas y NBS
+
+
+def deterministas(http: Http, lat: float, lon: float, modelos: tuple) -> dict:
+    """Pronósticos deterministas horarios (UTC) de varios modelos. {'t': [epoch], 'modelos': {m: [...]}}."""
+    res = http.get(OM_FORECAST, params={
+        "latitude": f"{lat:.4f}", "longitude": f"{lon:.4f}", "hourly": "temperature_2m",
+        "models": ",".join(modelos), "timezone": "GMT", "past_days": 1, "forecast_days": 4})
+    return parse_deterministas(res, modelos)
+
+
+def parse_deterministas(res: dict, modelos: tuple) -> dict:
+    h = res.get("hourly") or {}
+    tiempos = [int(datetime.fromisoformat(t).replace(tzinfo=timezone.utc).timestamp()) for t in h.get("time", [])]
+    out = {}
+    for k, v in h.items():
+        if k == "time" or not k.startswith("temperature_2m"):
+            continue
+        m = k[len("temperature_2m_"):] if k != "temperature_2m" else (modelos[0] if len(modelos) == 1 else "")
+        vals = [None if x is None else round(float(x), 2) for x in v]
+        if m and sum(x is not None for x in vals) >= 24:
+            out[m] = vals
+    return {"t": tiempos, "modelos": out}
+
+
+def extremo_det(det: dict, modelo: str, inicio_utc: datetime, fin_utc: datetime, tipo: str,
+                desde_utc: datetime | None = None, min_horas: int = 20) -> float | None:
+    t = np.asarray(det["t"], dtype=np.int64)
+    serie = det["modelos"].get(modelo)
+    if serie is None or len(serie) != t.size:
+        return None
+    a = int((desde_utc or inicio_utc).timestamp())
+    sel = (t >= a) & (t < int(fin_utc.timestamp()))
+    x = np.asarray([np.nan if v is None else v for v in serie], dtype=float)[sel]
+    if np.isfinite(x).sum() < (min_horas if desde_utc is None else 1):
+        return None
+    return float(np.nanmax(x) if tipo == "max" else np.nanmin(x))
+
+
+def valor_det(det: dict, modelo: str, ts: datetime) -> float | None:
+    t = np.asarray(det["t"], dtype=np.int64)
+    serie = det["modelos"].get(modelo)
+    if serie is None or not t.size:
+        return None
+    i = int(np.argmin(np.abs(t - ts.timestamp())))
+    if abs(t[i] - ts.timestamp()) > 5400 or serie[i] is None:
+        return None
+    return float(serie[i])
+
+
+def nbs_iem(http: Http, icao: str, desde: datetime, hasta: datetime) -> list[dict]:
+    """NBM de estación (NBS) desde el archivo MOS de IEM: máxima/mínima (txn) y su desviación (xnd), en °F."""
+    http.pace("iem", 6.0)
+    txt = http.get(IEM_MOS, params=[("station", icao), ("model", "NBS"),
+                                    ("sts", desde.strftime("%Y-%m-%dT%H:%MZ")), ("ets", hasta.strftime("%Y-%m-%dT%H:%MZ")),
+                                    ("format", "csv")], expect="text", timeout=60)
+    out = []
+    for row in csv.DictReader(io.StringIO(txt)):
+        txn = row.get("txn")
+        if not txn:
+            continue
+        try:
+            out.append({"runtime": datetime.strptime(row["runtime"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc),
+                        "ftime": datetime.strptime(row["ftime"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc),
+                        "txn": float(txn), "xnd": float(row["xnd"]) if row.get("xnd") else None})
+        except (KeyError, ValueError):
+            continue
+    return out
+
+
+def nbs_para(filas: list[dict], dia: date, tipo: str, emitido_antes: datetime | None = None) -> tuple[float, float | None] | None:
+    """Pronóstico NBS (°C) de la máxima (ftime día+1 00Z) o la mínima (ftime día 12Z), el más reciente disponible."""
+    ft = datetime(dia.year, dia.month, dia.day, tzinfo=timezone.utc) + (timedelta(days=1) if tipo == "max" else timedelta(hours=12))
+    cand = [f for f in filas if f["ftime"] == ft and (emitido_antes is None or f["runtime"] <= emitido_antes)]
+    if not cand:
+        return None
+    f = max(cand, key=lambda x: x["runtime"])
+    return (f["txn"] - 32) * 5 / 9, (None if f["xnd"] is None else f["xnd"] * 5 / 9)

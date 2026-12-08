@@ -14,7 +14,8 @@ ROOT = Path(os.environ.get("WXEDGE_ROOT", Path(__file__).resolve().parents[2]))
 DATA = ROOT / "data"
 SITE = ROOT / "site"
 
-MODEL_VERSION = "v0-ens-bc"
+MODEL_VERSION = "v1-mezcla"
+MODEL_VERSION_RESPALDO = "v0-ens-bc"   # si una estación no tiene datos para v1
 
 GAMMA = "https://gamma-api.polymarket.com"
 CLOB = "https://clob.polymarket.com"
@@ -23,6 +24,7 @@ OM_ENSEMBLE = "https://ensemble-api.open-meteo.com/v1/ensemble"
 OM_PREVIOUS = "https://previous-runs-api.open-meteo.com/v1/forecast"
 OM_FORECAST = "https://api.open-meteo.com/v1/forecast"
 IEM_ASOS = "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py"
+IEM_MOS = "https://mesonet.agron.iastate.edu/cgi-bin/request/mos.py"
 
 # Etiqueta 'daily-temperature' de Gamma (incluye máximas y mínimas diarias).
 TAG_DAILY_TEMPERATURE = 103040
@@ -43,7 +45,16 @@ class Params:
     calib_dias: int = 45
     calib_refresco_h: float = 24.0
     calib_por_ciclo: int = 6          # estaciones calibradas por ciclo (IEM limita la frecuencia)
-    # Modelo
+    # Modelo v1: mezcla de modelos deterministas calibrados por estación
+    det_modelos: tuple = ("ncep_nbm_conus", "ecmwf_ifs025", "ecmwf_aifs025_single", "gfs_seamless", "icon_seamless",
+                          "meteofrance_seamless", "ukmo_seamless", "jma_seamless", "gem_seamless")
+    det_refresco_h: float = 2.0
+    nbs_refresco_h: float = 3.0
+    peso_potencia: float = 4.0        # pesos ∝ 1/error^4: los modelos que mejor le atinan a la estación mandan
+    min_dias_modelo: int = 15
+    inflacion_oos: float = 1.25       # el error fuera de muestra es ~25 % mayor que el de la ventana (prueba en KLGA)
+    sd_min_c: float = 0.45
+    # Modelo v0 (respaldo)
     rmse_prior_c: float = 1.1         # error típico a 1 día si no hay calibración (°C)
     rmse_prior_peso: float = 5.0      # días equivalentes del valor a priori
     min_dias_calibracion: int = 20    # sin esto la estación no opera en papel

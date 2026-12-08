@@ -110,12 +110,34 @@ class FakeHttp:
             base = self.ahora.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=dias)
             tiempos = [base + timedelta(hours=i) for i in range(24 * (dias + 1))]
             hourly = {"time": [t.strftime("%Y-%m-%dT%H:%M") for t in tiempos]}
-            for m in ("ecmwf_ifs025", "gfs_seamless", "icon_seamless"):
+            rng = np.random.default_rng(3)
+            for j, m in enumerate(p["models"].split(",")):
                 for d in (1, 2):
-                    hourly[f"temperature_2m_previous_day{d}_{m}"] = [round(temp_klga(t) - 0.7, 1) for t in tiempos]
+                    hourly[f"temperature_2m_previous_day{d}_{m}"] = [round(temp_klga(t) - 0.7 + 0.15 * ((j % 3) - 1) + rng.normal(0, 0.3 + 0.05 * j), 1) for t in tiempos]
             return {"hourly": hourly}
-        if url.startswith("https://api.open-meteo.com"):
+        if "mos.py" in url:
+            q = dict(params)
+            desde = datetime.strptime(q["sts"], "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc)
+            hasta = datetime.strptime(q["ets"], "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc)
+            filas = ["runtime,ftime,model,txn,xnd,station"]
+            rt = desde.replace(hour=0, minute=0)
+            while rt <= hasta:
+                for dd in range(0, 3):
+                    dia = (rt + timedelta(days=dd)).date()
+                    ft_max = datetime(dia.year, dia.month, dia.day, tzinfo=timezone.utc) + timedelta(days=1)
+                    mx = max(temp_klga(datetime(dia.year, dia.month, dia.day, h, tzinfo=timezone.utc)) for h in range(24))
+                    filas.append(f"{rt:%Y-%m-%d %H:%M:%S},{ft_max:%Y-%m-%d %H:%M:%S},NBS,{round(mx * 9 / 5 + 32)},1.0,KLGA")
+                rt += timedelta(hours=12)
+            return "\n".join(filas)
+        if url.startswith("https://api.open-meteo.com") and p.get("timezone") == "auto":
             return {"timezone": "America/New_York", "utc_offset_seconds": -18000}
+        if url.startswith("https://api.open-meteo.com"):
+            base = self.ahora.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=1)
+            tiempos = [base + timedelta(hours=i) for i in range(24 * 5)]
+            hourly = {"time": [t.strftime("%Y-%m-%dT%H:%M") for t in tiempos]}
+            for j, m in enumerate(p["models"].split(",")):
+                hourly[f"temperature_2m_{m}"] = [round(temp_klga(t) - 0.7 + 0.15 * ((j % 3) - 1), 1) for t in tiempos]
+            return {"hourly": hourly}
         if "mesonet" in url:
             q = dict(params)
             desde = datetime(int(q["year1"]), int(q["month1"]), int(q["day1"]), tzinfo=timezone.utc)
@@ -171,7 +193,12 @@ def test_ciclo_completo():
     assert 47 < p_man.p50 < 55, p_man.p50
     assert p_man.plazo == 1
     assert c.calib["KLGA"]["max"]["n"] >= 30
-    assert abs(c.calib["KLGA"]["max"]["sesgo"] - 0.7) < 0.3
+    assert abs(c.calib["KLGA"]["max"]["sesgo"] - 0.7) < 0.5
+    # v1: calibración por modelo (incluye NBS en EE. UU.) y predicción con la mezcla
+    v1 = c.calib["KLGA"]["v1"]["max"]
+    assert "NBS" in v1["modelos"] and len(v1["modelos"]) >= 5 and v1["blend"]["rmse1"] > 0
+    assert c.predicciones["1002"]["version"] == "v1-mezcla"
+    assert c.predicciones["1002"]["snap"]["version"] == "v1-mezcla"
     # señales y tablero
     data = json.loads((TMP / "site" / "data.json").read_text())
     assert len(data["eventos"]) == 2 and data["eventos"][0]["brackets"]

@@ -154,6 +154,9 @@ const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const fh = iso => iso ? new Date(iso).toLocaleString("es-CO", {day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit"}) : "—";
 const hace = iso => { if (!iso) return "—"; const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 1 ? "hace <1 min" : m < 60 ? `hace ${m} min` : `hace ${Math.floor(m / 60)} h ${m % 60} min`; };
 const tipoTxt = t => t === "max" ? "Máxima" : "Mínima";
+const MODELOS = {ecmwf_aifs025_single: "ECMWF AIFS", ecmwf_ifs025: "ECMWF IFS", icon_seamless: "ICON", gfs_seamless: "GFS", ncep_nbm_conus: "NBM",
+  NBS: "NBM de estación", meteofrance_seamless: "Météo-France", ukmo_seamless: "UK Met Office", jma_seamless: "JMA", gem_seamless: "GEM"};
+const nombreModelo = s => { const [m, p] = String(s).split(":"); return (MODELOS[m] || m) + (p ? " " + p.replace("%", " %") : ""); };
 const NIVEL = {candidata_validada: "Candidata validada", candidata: "Candidata", vigilar: "Vigilar", no_accionable: "—"};
 const nivel = (n, lado) => n && n !== "no_accionable" ? `<span class="pill l-${n}">${lado ? (lado === "YES" ? "Sí · " : "No · ") : ""}${NIVEL[n]}</span>` : "";
 const fechaTxt = f => new Date(f + "T12:00:00Z").toLocaleDateString("es-CO", {weekday: "short", day: "2-digit", month: "short"});
@@ -220,7 +223,7 @@ function vMercados() {
       <div class="grid2"><div>${bracketBars(e)}</div><div class="tw"><table><thead><tr><th>Intervalo</th><th class="n">Modelo</th><th class="n">Bid</th><th class="n">Ask</th><th class="n">EV YES</th><th class="n">EV NO</th><th>Nivel</th></tr></thead><tbody>
       ${e.brackets.map(r => `<tr><td class="n">${esc(r.label)}</td><td class="n">${pct(r.q, 1)}</td><td class="n">${fmt(r.bid, 3)}</td><td class="n">${fmt(r.ask, 3)}</td><td class="n ${cls(r.ev_yes)}">${sgn(r.ev_yes)}</td><td class="n ${cls(r.ev_no)}">${sgn(r.ev_no)}</td><td>${nivel(r.nivel_yes, "YES")} ${nivel(r.nivel_no, "NO")}</td></tr>`).join("")}
       </tbody></table>
-      <p class="note">Modelos: ${esc((e.modelos || []).join(", "))} (${e.miembros} miembros) · ${e.calibrada ? `sesgo corregido ${sgn(e.sesgo_c, 2)} °C` : "estación aún sin calibrar"} · error típico ${fmt(e.rmse_c, 2)} °C${e.error_actual_c != null ? ` · error actual ${sgn(e.error_actual_c, 1)} °C` : ""}${e.dif_mediana_c != null ? ` · mediana del modelo ${sgn(e.dif_mediana_c, 1)} °C frente al mercado` : ""}. EV neto por acción tras spread, deslizamiento y comisión, para $${D.parametros.stake_usd}.</p></div></div></div>` : ""}</div>`;
+      <p class="note">${e.version === "v1-mezcla" ? `Modelo v1, mezcla calibrada en esta estación: ${esc((e.modelos || []).map(nombreModelo).join(", "))}` : `Modelo v0 (respaldo, conjuntos): ${esc((e.modelos || []).join(", "))} (${e.miembros} miembros)`} · ${e.calibrada ? `sesgo corregido ${sgn(e.sesgo_c, 2)} °C` : "estación aún sin calibrar"} · error típico ${fmt(e.rmse_c, 2)} °C${e.error_actual_c != null ? ` · error actual ${sgn(e.error_actual_c, 1)} °C` : ""}${e.dif_mediana_c != null ? ` · mediana del modelo ${sgn(e.dif_mediana_c, 1)} °C frente al mercado` : ""}. EV neto por acción tras spread, deslizamiento y comisión, para $${D.parametros.stake_usd}.</p></div></div></div>` : ""}</div>`;
   }).join("") : `<div class="empty">No hay eventos con modelo en este momento.</div>`}</div>`;
   ["fecha", "ciudad", "tipo"].forEach(k => $("#f-" + k).onchange = ev => { filtros[k] = ev.target.value; vMercados(); });
   document.querySelectorAll(".ev-head").forEach(h => h.onclick = () => { const id = h.dataset.ev; abierto.has(id) ? abierto.delete(id) : abierto.add(id); vMercados(); });

@@ -28,7 +28,19 @@ Sistema que corre solo cada ~15 minutos en GitHub Actions y publica un tablero e
   el tiempo (con lo abierto a precio de hoy), caída máxima y ganancia por día.
 - **Mercados**, **Modelo** (predicción registrada contra resultado y contra el mercado) y **Estado**.
 
-## Modelo preliminar `v0-ens-bc`
+## Modelo `v1-mezcla` (desde el 8-dic-2026)
+
+- Pronósticos deterministas de Open-Meteo: ECMWF IFS y AIFS, GFS, ICON, Météo-France, UK Met Office, JMA, GEM y,
+  en EE. UU., NBM; además el NBM de estación de NOAA (NBS, vía el archivo MOS de IEM) con su desviación.
+- Calibración diaria por estación y por modelo: sesgo y error a 1 y 2 días frente a los METAR de ~45 días
+  (Open-Meteo Previous Runs), con más peso a los días recientes.
+- Mezcla con pesos ∝ 1/error⁴: los modelos que mejor le atinan a esa estación mandan. La dispersión es el
+  error de la mezcla en la ventana × 1,25 (corrección fuera de muestra medida en LaGuardia), nunca menor que
+  la dispersión del conjunto de ese día.
+- En LaGuardia, a 1 día, la mezcla tuvo un error típico de 0,57 °C en máximas (0,7 °C con la corrección) frente a
+  0,65–1,3 °C de cada modelo por separado. Si una estación no tiene datos suficientes se usa v0.
+
+## Modelo de respaldo `v0-ens-bc`
 
 - Miembros de ECMWF IFS ENS (51), GEFS (31) e ICON EPS (40): máxima o mínima horaria de cada miembro
   dentro del día local de la estación.

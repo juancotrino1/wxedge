@@ -40,6 +40,7 @@ def _evento(c, eid, d) -> dict:
         "obs": pred.observado, "media": _u(pred.media_c, e.unidad),
         "p10": snap["p10"], "p50": snap["p50"], "p90": snap["p90"],
         "sesgo_c": snap["sesgo"], "rmse_c": snap["rmse"], "modelos": pred.modelos, "miembros": pred.n_miembros,
+        "version": d.get("version"),
         "error_actual_c": snap.get("error_actual"),
         "dif_mediana_c": None if d.get("dif_mediana_c") is None else round(d["dif_mediana_c"], 2),
         "calibrada": bool((c.calib.get(e.icao, {}).get(e.tipo) or {}).get("n")),

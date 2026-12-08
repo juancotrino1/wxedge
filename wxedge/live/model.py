@@ -251,3 +251,171 @@ def mediana_intervalos(brackets: list[Bracket], probs) -> float | None:
     prev = c[i - 1] if i > 0 else 0.0
     frac = (0.5 - prev) / max(p[i], 1e-9)
     return float(lo - 0.5 + frac * (hi - lo + 1))
+
+
+# ------------------------------------------------------------------------------ v1: mezcla calibrada
+
+
+def calibrar_v1(prev: dict, obs_diarios: dict[date, dict], tz: str, nbs_filas: list[dict] | None = None,
+                potencia: float | None = None) -> dict:
+    """Sesgo y error típico de cada modelo determinista (y del NBS) en la estación, y error de la mezcla.
+
+    prev: weather.previous_runs con los modelos de PARAMS.det_modelos; obs_diarios: {día: {'max','min'} en °C}.
+    Los días recientes pesan más (vida media de 14 días).
+    """
+    from .weather import nbs_para
+
+    potencia = PARAMS.peso_potencia if potencia is None else potencia
+    zona = ZoneInfo(tz)
+    t = np.asarray(prev.get("t", []), dtype=np.int64)
+    dias = sorted(obs_diarios)
+    if not dias:
+        return {}
+    ultimo = dias[-1]
+    out = {}
+    for tipo in ("max", "min"):
+        F = {"d1": {}, "d2": {}}
+        O = {}
+        for dia in dias:
+            o = obs_diarios[dia].get(tipo)
+            if o is None:
+                continue
+            O[dia] = o
+            a = int(datetime(dia.year, dia.month, dia.day, tzinfo=zona).timestamp())
+            sel = (t >= a) & (t < a + 86400)
+            if sel.sum() >= 20:
+                for k in ("d1", "d2"):
+                    for m, serie in prev.get(k, {}).items():
+                        x = np.asarray(serie, dtype=float)
+                        if x.size != t.size:
+                            continue
+                        xs = x[sel]
+                        if np.isfinite(xs).sum() >= 20:
+                            F[k].setdefault(m, {})[dia] = float(np.nanmax(xs) if tipo == "max" else np.nanmin(xs))
+            if nbs_filas:
+                inicio = datetime(dia.year, dia.month, dia.day, tzinfo=zona).astimezone(timezone.utc)
+                for k, antes in (("d1", inicio), ("d2", inicio - timedelta(days=1))):
+                    v = nbs_para(nbs_filas, dia, tipo, emitido_antes=antes)
+                    if v is not None:
+                        F[k].setdefault("NBS", {})[dia] = v[0]
+        if not O:
+            continue
+        modelos = {}
+        for m, serie in F["d1"].items():
+            ds = [d for d in serie if d in O]
+            if len(ds) < 5:
+                continue
+            e = np.asarray([O[d] - serie[d] for d in ds])
+            w = 0.5 ** (np.asarray([(ultimo - d).days for d in ds]) / 14.0)
+            b = float(np.sum(w * e) / np.sum(w))
+            r1 = float(np.sqrt(np.sum(w * (e - b) ** 2) / np.sum(w)))
+            r2 = None
+            s2 = F["d2"].get(m, {})
+            ds2 = [d for d in s2 if d in O]
+            if len(ds2) >= 5:
+                e2 = np.asarray([O[d] - s2[d] for d in ds2])
+                w2 = 0.5 ** (np.asarray([(ultimo - d).days for d in ds2]) / 14.0)
+                r2 = float(np.sqrt(np.sum(w2 * (e2 - b) ** 2) / np.sum(w2)))
+            modelos[m] = {"sesgo": round(b, 3), "rmse1": round(r1, 3), "rmse2": None if r2 is None else round(r2, 3), "n": len(ds)}
+        if len(modelos) < 2:
+            continue
+
+        def mezcla(k: str, dia: date) -> float | None:
+            xs, ws = [], []
+            for m, st in modelos.items():
+                v = F[k].get(m, {}).get(dia)
+                if v is None or st["n"] < PARAMS.min_dias_modelo:
+                    continue
+                r = st["rmse1"] if k == "d1" or st["rmse2"] is None else st["rmse2"]
+                xs.append(v + st["sesgo"])
+                ws.append(1.0 / max(r, 0.3) ** potencia)
+            return float(np.dot(xs, ws) / np.sum(ws)) if xs else None
+
+        bl = {}
+        for k in ("d1", "d2"):
+            res, edad = [], []
+            for d in O:
+                v = mezcla(k, d)
+                if v is not None:
+                    res.append(O[d] - v)
+                    edad.append((ultimo - d).days)
+            if len(res) >= 8:
+                w = 0.5 ** (np.asarray(edad) / 14.0)
+                bl[f"rmse{k[1]}"] = round(float(np.sqrt(np.sum(w * np.square(res)) / np.sum(w))), 3)
+                bl[f"n{k[1]}"] = len(res)
+        if "rmse1" in bl:
+            out[tipo] = {"modelos": modelos, "blend": bl}
+    return out
+
+
+def pesos_v1(cal_tipo: dict, disponibles, plazo: int, potencia: float | None = None) -> dict[str, tuple[float, float]]:
+    potencia = PARAMS.peso_potencia if potencia is None else potencia
+    out = {}
+    for m in disponibles:
+        st = (cal_tipo.get("modelos") or {}).get(m)
+        if not st or (st.get("n") or 0) < PARAMS.min_dias_modelo:
+            continue
+        r = st["rmse1"] if plazo <= 1 or st.get("rmse2") is None else st["rmse2"]
+        out[m] = (float(st["sesgo"]), 1.0 / max(float(r), 0.3) ** potencia)
+    return out
+
+
+def predecir_v1(tipo: str, brackets: list[Bracket], tz: str, dia: date, ahora: datetime, ext_det: dict[str, float],
+                cal: dict | None, escala: str, ens_sd: float | None = None, observado_decimas: int | None = None,
+                ext_resto: dict[str, float] | None = None, val_actual: dict[str, float] | None = None,
+                t_obs_c: float | None = None) -> Prediccion | None:
+    """Mezcla ponderada por el error de cada modelo en la estación; None si faltan datos (se usa v0)."""
+    c = ((cal or {}).get("v1") or {}).get(tipo)
+    if not c or not (c.get("blend") or {}).get("rmse1"):
+        return None
+    zona = ZoneInfo(tz)
+    plazo = (dia - ahora.astimezone(zona).date()).days
+    W = pesos_v1(c, [m for m, v in ext_det.items() if v is not None and np.isfinite(v)], plazo)
+    if len(W) < 2:
+        return None
+    sw = sum(w for _, w in W.values())
+    mu = sum(w * (ext_det[m] + b) for m, (b, w) in W.items()) / sw
+    bl = c["blend"]
+    base = bl["rmse1"] if plazo <= 1 else (bl.get("rmse2") or bl["rmse1"] * 1.2)
+    if plazo <= 0:
+        base *= 0.85
+    elif plazo >= 3:
+        base *= 1.15 ** (plazo - 2)
+    sd = max(base * PARAMS.inflacion_oos, ens_sd or 0.0, PARAMS.sd_min_c)
+    signo = 1.0 if tipo == "max" else -1.0
+    dist_x = NormalDist(signo * mu, sd)
+    obs_c = None if observado_decimas is None else observado_decimas / 10.0
+    if plazo == 0 and obs_c is not None:
+        Wr = {m: W[m] for m in W if ext_resto and ext_resto.get(m) is not None}
+        if Wr:
+            swr = sum(w for _, w in Wr.values())
+            bruto = sum(w * ext_resto[m] for m, (b, w) in Wr.items()) / swr
+            ajuste = sum(w * b for m, (b, w) in Wr.items()) / swr
+            Wa = {m: W[m] for m in W if val_actual and val_actual.get(m) is not None}
+            if Wa and t_obs_c is not None:
+                swa = sum(w for _, w in Wa.values())
+                err = t_obs_c - sum(w * val_actual[m] for m, (b, w) in Wa.items()) / swa
+                ajuste = 0.5 * ajuste + 0.5 * float(np.clip(err, -6, 6))
+            resto = NormalDist(signo * (bruto + ajuste), max(0.8 * sd, 0.35))
+        else:
+            resto = _Punto(signo * obs_c - 50.0)
+        dist_x = TruncatedMaxDist(resto, signo * obs_c)
+    dist_t = dist_x if tipo == "max" else NegDist(dist_x)
+    probs = bracket_probs(dist_t, brackets, scale=escala)
+    unidad = brackets[0].unit
+
+    def u(x):
+        return float(c_to_f(x)) if unidad == "F" else float(x)
+
+    obs_u = None
+    if observado_decimas is not None and plazo == 0:
+        from ..contracts import qualifying_value
+        obs_u = int(qualifying_value(int(observado_decimas), unidad))
+    orden = sorted(W.items(), key=lambda kv: -kv[1][1])
+    return Prediccion(
+        probs=probs, media_c=float(dist_t.mean()), sd_c=float(dist_t.sd()),
+        p10=u(dist_t.ppf(0.1)), p50=u(dist_t.ppf(0.5)), p90=u(dist_t.ppf(0.9)), plazo=plazo,
+        observado=obs_u, observado_decimas=observado_decimas if plazo == 0 else None,
+        modelos=[f"{m}:{round(100 * w / sw)}%" for m, (b, w) in orden[:5]], n_miembros=len(W),
+        sesgo_c=float(sum(w * b for m, (b, w) in W.items()) / sw), rmse_c=float(sd), escala=escala,
+    )

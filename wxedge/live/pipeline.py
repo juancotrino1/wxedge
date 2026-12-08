@@ -18,7 +18,7 @@ from .. import ev as evm
 from ..contracts import bracket_index, normalize_market_probs, parse_bracket
 from ..metar import MetarObs
 from . import model, obs, polymarket, weather
-from .config import DATA, MODEL_VERSION, PARAMS
+from .config import DATA, MODEL_VERSION, MODEL_VERSION_RESPALDO, PARAMS
 from .http import Http, HttpError
 from .store import MetarStore, agregar_jsonl, escribir_json, leer_json
 
@@ -68,6 +68,8 @@ class Ciclo:
         self.senales: list[dict] = []
         self.obs: dict = {}
         self.ens: dict = {}
+        self.det: dict = {}
+        self.nbs: dict = {}
         self.modeladas: list[str] = []
         self.necesitan_metar: list[str] = []
         self.seg_stats: dict = {}
@@ -242,13 +244,62 @@ class Ciclo:
             self.ens[k] = data
         return {"pedidos": pedidos, "errores": errores, "disponibles": len(self.ens)}
 
+    def _es_eeuu(self, k: str) -> bool:
+        return k.startswith("K") and (self.estaciones.get(k, {}).get("pais") in ("US", "", None))
+
+    def actualizar_deterministas(self):
+        self.det: dict[str, dict] = {}
+        self.nbs: dict[str, list] = {}
+        pedidos = nbs_pedidos = errores = 0
+        for k in self.modeladas:
+            st = self.estaciones[k]
+            path = DATA / "pronosticos" / f"{k}_det.json"
+            cache = leer_json(path)
+            edad = (self.ahora - parse_iso(cache["pedido"])).total_seconds() / 3600 if cache and cache.get("pedido") else None
+            if cache and edad is not None and edad < self.p.det_refresco_h:
+                self.det[k] = cache
+            elif self.queda() > 220:
+                try:
+                    data = weather.deterministas(self.http, st["lat"], st["lon"], self.p.det_modelos)
+                    data["pedido"] = iso(self.ahora)
+                    escribir_json(path, data)
+                    self.det[k] = data
+                    pedidos += 1
+                except HttpError as e:
+                    errores += 1
+                    self.aviso(f"deterministas {k}: {e}")
+                    if cache:
+                        self.det[k] = cache
+            elif cache:
+                self.det[k] = cache
+            if not self._es_eeuu(k):
+                continue
+            pn = DATA / "pronosticos" / f"{k}_nbs.json"
+            cn = leer_json(pn)
+            edad = (self.ahora - parse_iso(cn["pedido"])).total_seconds() / 3600 if cn and cn.get("pedido") else None
+            filas = cn.get("filas") if cn else None
+            if (not cn or edad is None or edad >= self.p.nbs_refresco_h) and self.queda() > 200:
+                try:
+                    nuevas = weather.nbs_iem(self.http, k, self.ahora - timedelta(hours=20), self.ahora)
+                    filas = [{"runtime": iso(f["runtime"]), "ftime": iso(f["ftime"]), "txn": f["txn"], "xnd": f["xnd"]} for f in nuevas]
+                    escribir_json(pn, {"pedido": iso(self.ahora), "filas": filas})
+                    nbs_pedidos += 1
+                except HttpError as e:
+                    self.aviso(f"NBS {k}: {e}")
+            if filas:
+                self.nbs[k] = [{"runtime": parse_iso(f["runtime"]), "ftime": parse_iso(f["ftime"]), "txn": f["txn"], "xnd": f["xnd"]} for f in filas]
+        return {"pedidos": pedidos, "nbs": nbs_pedidos, "errores": errores, "estaciones": len(self.det)}
+
     # ---------------------------------------------------------------- 5. calibración
     def calibrar(self):
         hechas = 0
         pendientes = []
         for k in self.modeladas:
             c = self.calib.get(k)
-            if c and c.get("fecha") and (self.ahora - parse_iso(c["fecha"])).total_seconds() / 3600 < self.p.calib_refresco_h:
+            if c and "v1" in c and c.get("fecha") and (self.ahora - parse_iso(c["fecha"])).total_seconds() / 3600 < self.p.calib_refresco_h:
+                continue
+            if c and "v1" not in c:
+                pendientes.insert(0, k)  # calibraciones anteriores a v1: primero
                 continue
             pendientes.append(k)
         for k in pendientes[: self.p.calib_por_ciclo]:
@@ -257,12 +308,19 @@ class Ciclo:
             st = self.estaciones[k]
             hasta = self.ahora.date()
             desde = hasta - timedelta(days=self.p.calib_dias + 1)
+            modelos = tuple(dict.fromkeys(self.p.det_modelos + self.p.calib_modelos))
             try:
-                prev = weather.previous_runs(self.http, st["lat"], st["lon"], self.p.calib_modelos, self.p.calib_dias)
+                prev = weather.previous_runs(self.http, st["lat"], st["lon"], modelos, self.p.calib_dias)
                 hist = weather.metar_iem(self.http, k, desde, hasta, self.ahora)
             except HttpError as e:
                 self.aviso(f"calibración {k}: {e}")
                 continue
+            nbs_hist = None
+            if self._es_eeuu(k):
+                try:
+                    nbs_hist = weather.nbs_iem(self.http, k, datetime(desde.year, desde.month, desde.day, tzinfo=timezone.utc) - timedelta(days=2), self.ahora)
+                except HttpError as e:
+                    self.aviso(f"NBS histórico {k}: {e}")
             diarios = {}
             d = desde
             while d < hasta:
@@ -274,8 +332,14 @@ class Ciclo:
                 if vals:
                     diarios[d] = vals
                 d += timedelta(days=1)
-            res = model.calibrar(prev, diarios, st["tz"])
-            self.calib[k] = {"fecha": iso(self.ahora), "dias_obs": len(diarios), **res}
+            prev_v0 = {"t": prev["t"], **{d: {m: v for m, v in prev.get(d, {}).items() if m in self.p.calib_modelos} for d in ("d1", "d2")}}
+            res = model.calibrar(prev_v0, diarios, st["tz"])
+            try:
+                v1 = model.calibrar_v1(prev, diarios, st["tz"], nbs_hist)
+            except Exception as e:  # noqa: BLE001 — si v1 falla, la estación sigue con v0
+                self.aviso(f"calibración v1 {k}: {type(e).__name__}: {e}")
+                v1 = {}
+            self.calib[k] = {"fecha": iso(self.ahora), "dias_obs": len(diarios), **res, "v1": v1}
             hechas += 1
         return {"calibradas": hechas, "pendientes": max(0, len(pendientes) - hechas)}
 
@@ -358,10 +422,10 @@ class Ciclo:
         return ult.value_tenths / 10.0 - float(np.mean(medias))
 
     def predecir(self):
-        hechas, sin_datos = 0, 0
+        hechas, sin_datos, v1n = 0, 0, 0
         for e in self.eventos_vivos:
             k = e.icao
-            if k not in self.modeladas or k not in self.ens:
+            if k not in self.modeladas or (k not in self.ens and k not in self.det):
                 continue
             st = self.estaciones[k]
             zona = ZoneInfo(st["tz"])
@@ -369,20 +433,46 @@ class Ciclo:
             fin = inicio + timedelta(days=1)
             if self.ahora >= fin:
                 continue  # el día ya terminó: queda la resolución
-            ens = self.ens[k]
-            ext_dia = weather.extremos_diarios(ens, inicio.astimezone(timezone.utc), fin.astimezone(timezone.utc), e.tipo)
-            if not ext_dia:
-                sin_datos += 1
-                continue
+            ens = self.ens.get(k)
+            ext_dia = weather.extremos_diarios(ens, inicio.astimezone(timezone.utc), fin.astimezone(timezone.utc), e.tipo) if ens else {}
             obs_dec, ext_resto, err = None, None, None
             if self.ahora >= inicio:
                 ex = obs.extremo_del_dia(self.obs.get(k, []), st["tz"], e.fecha, e.unidad, e.tipo, hasta=self.ahora)
                 obs_dec = ex["decimas"]
-                ext_resto = weather.extremos_diarios(ens, inicio.astimezone(timezone.utc), fin.astimezone(timezone.utc),
-                                                     e.tipo, desde_utc=self.ahora)
-                err = self._error_actual(k, ens)
-            pred = model.predecir(e.tipo, e.brackets, st["tz"], e.fecha, self.ahora, ext_dia, ext_resto,
-                                  obs_dec, self.calib.get(k), st.get("escala", "tenths"), err)
+                if ens:
+                    ext_resto = weather.extremos_diarios(ens, inicio.astimezone(timezone.utc), fin.astimezone(timezone.utc),
+                                                         e.tipo, desde_utc=self.ahora)
+                    err = self._error_actual(k, ens)
+            pred, version = None, MODEL_VERSION_RESPALDO
+            det = self.det.get(k)
+            if det and (self.calib.get(k) or {}).get("v1", {}).get(e.tipo):
+                ini_u, fin_u = inicio.astimezone(timezone.utc), fin.astimezone(timezone.utc)
+                ext_det = {m: weather.extremo_det(det, m, ini_u, fin_u, e.tipo) for m in det["modelos"]}
+                nb = weather.nbs_para(self.nbs.get(k, []), e.fecha, e.tipo)
+                if nb is not None:
+                    ext_det["NBS"] = nb[0]
+                vals = [v for vs in ext_dia.values() for v in vs]
+                ens_sd = float(np.std(vals)) if len(vals) > 5 else None
+                ext_r = val_a = t_obs = None
+                if self.ahora >= inicio:
+                    ext_r = {m: weather.extremo_det(det, m, ini_u, fin_u, e.tipo, desde_utc=self.ahora) for m in det["modelos"]}
+                    rut = [o for o in self.obs.get(k, []) if o.report_type != "SPECI" and o.value_tenths is not None]
+                    if rut:
+                        ult = max(rut, key=lambda o: o.obs_time_utc)
+                        if (self.ahora - ult.obs_time_utc).total_seconds() < 3 * 3600:
+                            t_obs = ult.value_tenths / 10.0
+                            val_a = {m: weather.valor_det(det, m, ult.obs_time_utc) for m in det["modelos"]}
+                try:
+                    pred = model.predecir_v1(e.tipo, e.brackets, st["tz"], e.fecha, self.ahora, ext_det, self.calib.get(k),
+                                             st.get("escala", "tenths"), ens_sd, obs_dec, ext_r, val_a, t_obs)
+                    version = MODEL_VERSION
+                except Exception as ex:  # noqa: BLE001
+                    self.aviso(f"v1 {k} {e.fecha}: {type(ex).__name__}: {ex}")
+                    pred = None
+            if pred is None and ext_dia:
+                version = MODEL_VERSION_RESPALDO
+                pred = model.predecir(e.tipo, e.brackets, st["tz"], e.fecha, self.ahora, ext_dia, ext_resto,
+                                      obs_dec, self.calib.get(k), st.get("escala", "tenths"), err)
             if pred is None:
                 sin_datos += 1
                 continue
@@ -392,11 +482,12 @@ class Ciclo:
                 "obs": pred.observado, "media": r4(pred.media_c), "sd": r4(pred.sd_c),
                 "p10": r4(pred.p10), "p50": r4(pred.p50), "p90": r4(pred.p90),
                 "sesgo": r4(pred.sesgo_c), "rmse": r4(pred.rmse_c), "modelos": pred.modelos,
-                "miembros": pred.n_miembros, "error_actual": r4(err),
+                "miembros": pred.n_miembros, "error_actual": r4(err), "version": version,
             }
-            self.predicciones[e.id] = {"evento": e, "pred": pred, "snap": snap, "fin": fin, "inicio": inicio}
+            self.predicciones[e.id] = {"evento": e, "pred": pred, "snap": snap, "fin": fin, "inicio": inicio, "version": version}
             hechas += 1
-        return {"predicciones": hechas, "sin_pronostico": sin_datos}
+            v1n += version == MODEL_VERSION
+        return {"predicciones": hechas, "con_v1": v1n, "sin_pronostico": sin_datos}
 
     def _mercado(self, e: polymarket.Evento) -> dict:
         """Precio mostrado (libro actual; si no hay libro, el último precio de Gamma)."""
@@ -558,7 +649,7 @@ class Ciclo:
                 "ev_neto_bajo": f["ev_neto_bajo"], "ev_total_usd": round(f["ev_neto"] * ev_.fill.shares, 3),
                 "kelly": f["kelly"], "nivel": f["nivel"], "razones": f["razones"], "mejor_bid": f["mejor_bid"],
                 "mejor_ask": f["mejor_ask"], "spread": f["spread"], "profundidad_usd": f["profundidad_usd"],
-                "horas_al_cierre": f["horas_al_cierre"], "plazo": f["plazo"], "modelo": MODEL_VERSION,
+                "horas_al_cierre": f["horas_al_cierre"], "plazo": f["plazo"], "modelo": self.predicciones[e.id].get("version", MODEL_VERSION),
                 "libro_usado": [[round(p, 4), round(s, 2)] for p, s in asks[: ev_.fill.levels_used]],
                 "estado": "abierta",
             }
@@ -707,6 +798,7 @@ class Ciclo:
             self.etapa("estaciones", self.preparar_estaciones)
             self.etapa("metar", self.actualizar_metar)
             self.etapa("pronosticos", self.actualizar_pronosticos)
+            self.etapa("deterministas", self.actualizar_deterministas)
             self.etapa("calibracion", self.calibrar)
             self.etapa("predicciones", self.predecir)
             self.etapa("libros", self.cargar_libros)
