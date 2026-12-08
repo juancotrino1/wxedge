@@ -5159,5 +5159,146 @@
     }
    }
   }
+ },
+ "UUWW": {
+  "fecha": "2026-12-08T20:00:34Z",
+  "cal_version": 2,
+  "dias_obs": 45,
+  "max": {
+   "n": 45,
+   "n_eff": 32.5,
+   "sesgo": 0.538,
+   "sesgo_plano": 0.571,
+   "rmse1": 0.674,
+   "rmse2": 1.015,
+   "mae1_crudo": 0.844
+  },
+  "min": {
+   "n": 45,
+   "n_eff": 32.5,
+   "sesgo": 1.003,
+   "sesgo_plano": 0.653,
+   "rmse1": 1.154,
+   "rmse2": 1.462,
+   "mae1_crudo": 0.863
+  },
+  "v1": {
+   "max": {
+    "modelos": {
+     "ecmwf_ifs025": {
+      "sesgo": 0.498,
+      "rmse1": 0.762,
+      "rmse2": 0.826,
+      "n": 45
+     },
+     "ecmwf_aifs025_single": {
+      "sesgo": 0.808,
+      "rmse1": 0.688,
+      "rmse2": 0.983,
+      "n": 45
+     },
+     "gfs_seamless": {
+      "sesgo": 0.349,
+      "rmse1": 1.091,
+      "rmse2": 1.716,
+      "n": 45
+     },
+     "icon_seamless": {
+      "sesgo": 0.776,
+      "rmse1": 0.657,
+      "rmse2": 0.996,
+      "n": 45
+     },
+     "meteofrance_seamless": {
+      "sesgo": 1.616,
+      "rmse1": 0.893,
+      "rmse2": 1.097,
+      "n": 45
+     },
+     "ukmo_seamless": {
+      "sesgo": 0.514,
+      "rmse1": 0.992,
+      "rmse2": 1.142,
+      "n": 45
+     },
+     "jma_seamless": {
+      "sesgo": 1.278,
+      "rmse1": 1.082,
+      "rmse2": 1.112,
+      "n": 45
+     },
+     "gem_seamless": {
+      "sesgo": 0.88,
+      "rmse1": 1.031,
+      "rmse2": 1.309,
+      "n": 45
+     }
+    },
+    "blend": {
+     "rmse1": 0.575,
+     "n1": 45,
+     "rmse2": 0.735,
+     "n2": 45
+    }
+   },
+   "min": {
+    "modelos": {
+     "ecmwf_ifs025": {
+      "sesgo": 0.856,
+      "rmse1": 0.909,
+      "rmse2": 1.246,
+      "n": 45
+     },
+     "ecmwf_aifs025_single": {
+      "sesgo": 0.518,
+      "rmse1": 0.692,
+      "rmse2": 0.862,
+      "n": 45
+     },
+     "gfs_seamless": {
+      "sesgo": 1.434,
+      "rmse1": 2.472,
+      "rmse2": 2.4,
+      "n": 45
+     },
+     "icon_seamless": {
+      "sesgo": 0.918,
+      "rmse1": 1.026,
+      "rmse2": 1.295,
+      "n": 45
+     },
+     "meteofrance_seamless": {
+      "sesgo": 1.949,
+      "rmse1": 1.439,
+      "rmse2": 1.431,
+      "n": 45
+     },
+     "ukmo_seamless": {
+      "sesgo": 0.556,
+      "rmse1": 1.447,
+      "rmse2": 1.427,
+      "n": 45
+     },
+     "jma_seamless": {
+      "sesgo": 1.059,
+      "rmse1": 1.477,
+      "rmse2": 1.458,
+      "n": 45
+     },
+     "gem_seamless": {
+      "sesgo": 2.038,
+      "rmse1": 1.4,
+      "rmse2": 1.751,
+      "n": 45
+     }
+    },
+    "blend": {
+     "rmse1": 0.691,
+     "n1": 45,
+     "rmse2": 0.948,
+     "n2": 45
+    }
+   }
+  }
  }
 }

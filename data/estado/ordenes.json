@@ -2819,7 +2819,7 @@
  {
   "id": "202612081930-7651281-NO",
   "creada": "2026-12-08T19:30:36Z",
-  "estado": "pendiente",
+  "estado": "llenada",
   "evento": "1521092",
   "mercado": "7651281",
   "label": "15°C",
@@ -2839,6 +2839,7 @@
   "mejor_ask": 0.64,
   "plazo": 1,
   "modelo": "v1-mezcla",
-  "vence": "2026-12-09T22:00:00Z"
+  "vence": "2026-12-09T22:00:00Z",
+  "llenada": "2026-12-08T20:00:34Z"
  }
 ]
