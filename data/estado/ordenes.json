@@ -182,7 +182,7 @@
  {
   "id": "202612081611-7673734-NO",
   "creada": "2026-12-08T16:11:33Z",
-  "estado": "pendiente",
+  "estado": "llenada",
   "evento": "1526846",
   "mercado": "7673734",
   "label": "19°C",
@@ -202,7 +202,8 @@
   "mejor_ask": 0.57,
   "plazo": 1,
   "modelo": "v1-mezcla",
-  "vence": "2026-12-10T11:00:00Z"
+  "vence": "2026-12-10T11:00:00Z",
+  "llenada": "2026-12-08T18:00:33Z"
  },
  {
   "id": "202612081611-7673837-NO",
@@ -282,7 +283,7 @@
  {
   "id": "202612081611-7651368-NO",
   "creada": "2026-12-08T16:11:33Z",
-  "estado": "pendiente",
+  "estado": "llenada",
   "evento": "1521100",
   "mercado": "7651368",
   "label": "10°C",
@@ -302,12 +303,13 @@
   "mejor_ask": 0.45,
   "plazo": 0,
   "modelo": "v1-mezcla",
-  "vence": "2026-12-09T16:00:00Z"
+  "vence": "2026-12-09T16:00:00Z",
+  "llenada": "2026-12-08T18:00:33Z"
  },
  {
   "id": "202612081611-7651340-NO",
   "creada": "2026-12-08T16:11:33Z",
-  "estado": "pendiente",
+  "estado": "llenada",
   "evento": "1521097",
   "mercado": "7651340",
   "label": "10°C",
@@ -327,7 +329,8 @@
   "mejor_ask": 0.75,
   "plazo": 1,
   "modelo": "v0-ens-bc",
-  "vence": "2026-12-09T23:00:00Z"
+  "vence": "2026-12-09T23:00:00Z",
+  "llenada": "2026-12-08T18:00:33Z"
  },
  {
   "id": "202612081611-7673868-NO",
@@ -461,7 +464,7 @@
  {
   "id": "202612081611-7651341-NO",
   "creada": "2026-12-08T16:11:33Z",
-  "estado": "pendiente",
+  "estado": "llenada",
   "evento": "1521097",
   "mercado": "7651341",
   "label": "11°C or higher",
@@ -481,7 +484,8 @@
   "mejor_ask": 0.87,
   "plazo": 1,
   "modelo": "v0-ens-bc",
-  "vence": "2026-12-09T23:00:00Z"
+  "vence": "2026-12-09T23:00:00Z",
+  "llenada": "2026-12-08T18:00:33Z"
  },
  {
   "id": "202612081611-7674041-NO",
@@ -943,7 +947,7 @@
  {
   "id": "202612081611-7673988-NO",
   "creada": "2026-12-08T16:11:33Z",
-  "estado": "pendiente",
+  "estado": "llenada",
   "evento": "1526902",
   "mercado": "7673988",
   "label": "-1°C",
@@ -963,7 +967,8 @@
   "mejor_ask": 0.48,
   "plazo": 2,
   "modelo": "v0-ens-bc",
-  "vence": "2026-12-10T22:00:00Z"
+  "vence": "2026-12-10T22:00:00Z",
+  "llenada": "2026-12-08T18:00:33Z"
  },
  {
   "id": "202612081611-7674717-NO",
@@ -1883,7 +1888,7 @@
  {
   "id": "202612081630-7628103-NO",
   "creada": "2026-12-08T16:30:35Z",
-  "estado": "pendiente",
+  "estado": "cancelada",
   "evento": "1515867",
   "mercado": "7628103",
   "label": "56-57°F",
@@ -1903,7 +1908,9 @@
   "mejor_ask": 0.78,
   "plazo": 0,
   "modelo": "v1-mezcla",
-  "vence": "2026-12-09T06:00:00Z"
+  "vence": "2026-12-09T06:00:00Z",
+  "cerrada": "2026-12-08T18:00:33Z",
+  "motivo": "el mercado dejó de evaluarse"
  },
  {
   "id": "202612081630-7652452-NO",
@@ -1934,7 +1941,7 @@
  {
   "id": "202612081630-7674063-NO",
   "creada": "2026-12-08T16:30:35Z",
-  "estado": "pendiente",
+  "estado": "llenada",
   "evento": "1526911",
   "mercado": "7674063",
   "label": "9°C",
@@ -1954,12 +1961,13 @@
   "mejor_ask": 0.69,
   "plazo": 2,
   "modelo": "v1-mezcla",
-  "vence": "2026-12-10T23:00:00Z"
+  "vence": "2026-12-10T23:00:00Z",
+  "llenada": "2026-12-08T18:00:33Z"
  },
  {
   "id": "202612081630-7652652-NO",
   "creada": "2026-12-08T16:30:35Z",
-  "estado": "pendiente",
+  "estado": "cancelada",
   "evento": "1521555",
   "mercado": "7652652",
   "label": "52-53°F",
@@ -1979,7 +1987,9 @@
   "mejor_ask": 0.75,
   "plazo": 1,
   "modelo": "v1-mezcla",
-  "vence": "2026-12-10T05:00:00Z"
+  "vence": "2026-12-10T05:00:00Z",
+  "cerrada": "2026-12-08T18:00:33Z",
+  "motivo": "la señal se debilitó (modelo 0.75 frente a la oferta de 0.740)"
  },
  {
   "id": "202612081645-7651259-NO",
@@ -2465,7 +2475,7 @@
  {
   "id": "202612081700-7653617-NO",
   "creada": "2026-12-08T17:00:32Z",
-  "estado": "pendiente",
+  "estado": "cancelada",
   "evento": "1522031",
   "mercado": "7653617",
   "label": "28°C",
@@ -2485,7 +2495,9 @@
   "mejor_ask": 0.82,
   "plazo": 1,
   "modelo": "v1-mezcla",
-  "vence": "2026-12-10T03:00:00Z"
+  "vence": "2026-12-10T03:00:00Z",
+  "cerrada": "2026-12-08T18:00:33Z",
+  "motivo": "la señal se debilitó (modelo 0.84 frente a la oferta de 0.810)"
  },
  {
   "id": "202612081700-7674750-NO",
@@ -2540,7 +2552,7 @@
  {
   "id": "202612081715-7673429-NO",
   "creada": "2026-12-08T17:15:28Z",
-  "estado": "pendiente",
+  "estado": "llenada",
   "evento": "1526746",
   "mercado": "7673429",
   "label": "4°C",
@@ -2560,7 +2572,8 @@
   "mejor_ask": 0.42,
   "plazo": 2,
   "modelo": "v1-mezcla",
-  "vence": "2026-12-10T23:00:00Z"
+  "vence": "2026-12-10T23:00:00Z",
+  "llenada": "2026-12-08T18:00:33Z"
  },
  {
   "id": "202612081715-7651539-NO",
@@ -2686,5 +2699,80 @@
   "plazo": 2,
   "modelo": "v1-mezcla",
   "vence": "2026-12-10T21:00:00Z"
+ },
+ {
+  "id": "202612081800-7628063-NO",
+  "creada": "2026-12-08T18:00:33Z",
+  "estado": "pendiente",
+  "evento": "1515863",
+  "mercado": "7628063",
+  "label": "64-65°F",
+  "lado": "NO",
+  "ciudad": "Atlanta",
+  "icao": "KATL",
+  "fecha": "2026-12-08",
+  "tipo": "max",
+  "unidad": "F",
+  "titulo": "Highest temperature in Atlanta on December 8?",
+  "precio": 0.818,
+  "acciones": 12.22,
+  "q": 0.9556,
+  "q_bajo": 0.937,
+  "precio_max": 0.92,
+  "mejor_bid": 0.817,
+  "mejor_ask": 0.878,
+  "plazo": 0,
+  "modelo": "v1-mezcla",
+  "vence": "2026-12-09T05:00:00Z"
+ },
+ {
+  "id": "202612081800-7674040-NO",
+  "creada": "2026-12-08T18:00:33Z",
+  "estado": "pendiente",
+  "evento": "1526910",
+  "mercado": "7674040",
+  "label": "17°C",
+  "lado": "NO",
+  "ciudad": "Guangzhou",
+  "icao": "ZGGG",
+  "fecha": "2026-12-10",
+  "tipo": "max",
+  "unidad": "C",
+  "titulo": "Highest temperature in Guangzhou on December 10?",
+  "precio": 0.88,
+  "acciones": 11.36,
+  "q": 0.9417,
+  "q_bajo": 0.9204,
+  "precio_max": 0.91,
+  "mejor_bid": 0.87,
+  "mejor_ask": 0.91,
+  "plazo": 1,
+  "modelo": "v1-mezcla",
+  "vence": "2026-12-10T16:00:00Z"
+ },
+ {
+  "id": "202612081800-7674762-NO",
+  "creada": "2026-12-08T18:00:33Z",
+  "estado": "pendiente",
+  "evento": "1527217",
+  "mercado": "7674762",
+  "label": "70-71°F",
+  "lado": "NO",
+  "ciudad": "Houston",
+  "icao": "KHOU",
+  "fecha": "2026-12-10",
+  "tipo": "max",
+  "unidad": "F",
+  "titulo": "Highest temperature in Houston on December 10?",
+  "precio": 0.83,
+  "acciones": 12.05,
+  "q": 0.8933,
+  "q_bajo": 0.8653,
+  "precio_max": 0.86,
+  "mejor_bid": 0.82,
+  "mejor_ask": 0.86,
+  "plazo": 2,
+  "modelo": "v1-mezcla",
+  "vence": "2026-12-11T06:00:00Z"
  }
 ]
