@@ -338,7 +338,7 @@
   "tz": "Asia/Tokyo",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-08T20:00:00Z"
+  "ultimo_metar": "2026-12-08T20:30:00Z"
  },
  "RKPK": {
   "lat": 35.179,
@@ -426,7 +426,7 @@
   "tz": "Asia/Kuala_Lumpur",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-08T20:00:00Z"
+  "ultimo_metar": "2026-12-08T20:30:00Z"
  },
  "WSSS": {
   "lat": 1.368,

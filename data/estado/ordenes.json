@@ -2849,7 +2849,7 @@
  {
   "id": "202612082036-7651312-NO",
   "creada": "2026-12-08T20:36:05Z",
-  "estado": "pendiente",
+  "estado": "cancelada",
   "evento": "1521095",
   "mercado": "7651312",
   "label": "9°C",
@@ -2869,6 +2869,33 @@
   "mejor_ask": 0.906,
   "plazo": 0,
   "modelo": "v1-mezcla",
-  "vence": "2026-12-09T16:00:00Z"
+  "vence": "2026-12-09T16:00:00Z",
+  "cerrada": "2026-12-08T20:45:27Z",
+  "motivo": "el modelo se alejó demasiado del mercado"
+ },
+ {
+  "id": "202612082045-7651250-NO",
+  "creada": "2026-12-08T20:45:27Z",
+  "estado": "pendiente",
+  "evento": "1521089",
+  "mercado": "7651250",
+  "label": "20°C",
+  "lado": "NO",
+  "ciudad": "Wellington",
+  "icao": "NZWN",
+  "fecha": "2026-12-09",
+  "tipo": "max",
+  "unidad": "C",
+  "titulo": "Highest temperature in Wellington on December 9?",
+  "precio": 0.43,
+  "acciones": 23.26,
+  "q": 0.5836,
+  "q_bajo": 0.539,
+  "precio_max": 0.53,
+  "mejor_bid": 0.42,
+  "mejor_ask": 0.47,
+  "plazo": 0,
+  "modelo": "v1-mezcla",
+  "vence": "2026-12-09T11:00:00Z"
  }
 ]
