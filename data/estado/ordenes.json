@@ -645,7 +645,7 @@
  {
   "id": "202612081611-7674716-NO",
   "creada": "2026-12-08T16:11:33Z",
-  "estado": "pendiente",
+  "estado": "llenada",
   "evento": "1527213",
   "mercado": "7674716",
   "label": "56-57°F",
@@ -665,7 +665,8 @@
   "mejor_ask": 0.48,
   "plazo": 2,
   "modelo": "v1-mezcla",
-  "vence": "2026-12-11T05:00:00Z"
+  "vence": "2026-12-11T05:00:00Z",
+  "llenada": "2026-12-08T22:00:32Z"
  },
  {
   "id": "202612081611-7673975-NO",
@@ -2339,7 +2340,7 @@
  {
   "id": "202612081700-7651280-NO",
   "creada": "2026-12-08T17:00:32Z",
-  "estado": "pendiente",
+  "estado": "cancelada",
   "evento": "1521092",
   "mercado": "7651280",
   "label": "14°C",
@@ -2359,7 +2360,9 @@
   "mejor_ask": 0.61,
   "plazo": 1,
   "modelo": "v1-mezcla",
-  "vence": "2026-12-09T22:00:00Z"
+  "vence": "2026-12-09T22:00:00Z",
+  "cerrada": "2026-12-08T22:00:32Z",
+  "motivo": "la señal se debilitó (modelo 0.64 frente a la oferta de 0.600)"
  },
  {
   "id": "202612081700-7675655-NO",
@@ -2899,5 +2902,30 @@
   "plazo": 0,
   "modelo": "v1-mezcla",
   "vence": "2026-12-09T11:00:00Z"
+ },
+ {
+  "id": "202612082200-7674725-YES",
+  "creada": "2026-12-08T22:00:32Z",
+  "estado": "pendiente",
+  "evento": "1527214",
+  "mercado": "7674725",
+  "label": "84-85°F",
+  "lado": "YES",
+  "ciudad": "Miami",
+  "icao": "KMIA",
+  "fecha": "2026-12-10",
+  "tipo": "max",
+  "unidad": "F",
+  "titulo": "Highest temperature in Miami on December 10?",
+  "precio": 0.24,
+  "acciones": 41.67,
+  "q": 0.3669,
+  "q_bajo": 0.3232,
+  "precio_max": 0.32,
+  "mejor_bid": 0.23,
+  "mejor_ask": 0.28,
+  "plazo": 2,
+  "modelo": "v1-mezcla",
+  "vence": "2026-12-11T05:00:00Z"
  }
 ]
