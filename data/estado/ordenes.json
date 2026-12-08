@@ -816,7 +816,7 @@
  {
   "id": "202612081611-7673836-NO",
   "creada": "2026-12-08T16:11:33Z",
-  "estado": "pendiente",
+  "estado": "llenada",
   "evento": "1526857",
   "mercado": "7673836",
   "label": "13°C",
@@ -836,7 +836,8 @@
   "mejor_ask": 0.65,
   "plazo": 2,
   "modelo": "v1-mezcla",
-  "vence": "2026-12-10T23:00:00Z"
+  "vence": "2026-12-10T23:00:00Z",
+  "llenada": "2026-12-08T17:45:23Z"
  },
  {
   "id": "202612081611-7673894-NO",
@@ -1167,7 +1168,7 @@
  {
   "id": "202612081611-7673854-NO",
   "creada": "2026-12-08T16:11:33Z",
-  "estado": "pendiente",
+  "estado": "llenada",
   "evento": "1526859",
   "mercado": "7673854",
   "label": "11°C",
@@ -1187,7 +1188,8 @@
   "mejor_ask": 0.73,
   "plazo": 1,
   "modelo": "v1-mezcla",
-  "vence": "2026-12-10T16:00:00Z"
+  "vence": "2026-12-10T16:00:00Z",
+  "llenada": "2026-12-08T17:45:23Z"
  },
  {
   "id": "202612081611-7651339-NO",
