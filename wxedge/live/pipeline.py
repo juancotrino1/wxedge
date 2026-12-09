@@ -17,6 +17,7 @@ import numpy as np
 from .. import ev as evm
 from ..contracts import bracket_index, normalize_market_probs, parse_bracket
 from ..metar import MetarObs
+from . import estrategia as estm
 from . import model, obs, polymarket, weather
 from .config import DATA, MODEL_VERSION, MODEL_VERSION_RESPALDO, PARAMS
 from .http import Http, HttpError
@@ -81,6 +82,35 @@ class Ciclo:
         self.punto_capital: dict | None = None
         self.resumen_ordenes: dict = {}
         self.registro_orden: dict = {}
+        self.est = estm.ESTRATEGIA
+        self.aprobacion = estm.aprobacion(leer_json(DATA / "backtest" / "resumen.json", None), self.est)
+        self._migrar_estrategia()
+
+    def _migrar_estrategia(self):
+        """Si cambiaron las reglas, el registro en papel anterior se archiva y el nuevo empieza de cero."""
+        f = DATA / "estado" / "estrategia.json"
+        actual = leer_json(f, {}) or {}
+        if actual.get("version") == self.est.version:
+            return
+        if self.papel or self.papel_pasivo or self.ordenes:
+            dest = DATA / "archivo" / f"{self.ahora:%Y-%m-%d}-{actual.get('version') or 'reglas-anteriores'}"
+            dest.mkdir(parents=True, exist_ok=True)
+            for nombre in ("papel.json", "papel_pasivo.json", "ordenes.json", "capital.jsonl", "senales.json", "inicio.json"):
+                src = DATA / "estado" / nombre
+                if src.exists():
+                    src.replace(dest / nombre)
+
+            def res(lista):
+                liq = [t for t in lista if t["estado"] in ("cerrada", "provisional")]
+                return {"entradas": len(lista), "resueltas": len(liq), "acertadas": sum(bool(t.get("acerto")) for t in liq),
+                        "pnl_resueltas": round(sum(t.get("pnl") or 0 for t in liq), 2)}
+            escribir_json(dest / "resumen.json", {"archivado": iso(self.ahora), "version": actual.get("version"),
+                                                 "compra_inmediata": res(self.papel), "orden_limite": res(self.papel_pasivo)})
+            escribir_json(DATA / "estado" / "archivo.json", {"ruta": str(dest.relative_to(DATA)), "archivado": iso(self.ahora),
+                                                             "compra_inmediata": res(self.papel), "orden_limite": res(self.papel_pasivo)})
+        self.papel, self.papel_pasivo, self.ordenes = [], [], []
+        escribir_json(DATA / "estado" / "inicio.json", {"desde": iso(self.ahora), "motivo": f"reglas {self.est.version}"})
+        escribir_json(f, {"version": self.est.version, "desde": iso(self.ahora), "anterior": actual.get("version")})
 
     # ---------------------------------------------------------------- utilidades
     def queda(self) -> float:
@@ -124,7 +154,7 @@ class Ciclo:
         meta = leer_json(DATA / "estado" / "descubrimiento.json", {}) or {}
         ult = parse_iso(meta.get("ultimo"))
         if ult and (self.ahora - ult).total_seconds() < 55 * 60 and self.eventos_reg:
-            self.eventos_vivos = [e for e in self._eventos_del_registro() if e.icao]
+            self.eventos_vivos = [e for e in self._eventos_del_registro() if e.icao and e.tipo in self.est.tipos]
             return {"origen": "registro", "con_estacion": len(self.eventos_vivos)}
         try:
             evs, av = polymarket.listar_eventos(self.http, self.ahora, dias_atras=2,
@@ -132,11 +162,12 @@ class Ciclo:
             self.polymarket_ok = True
         except HttpError as e:
             self.polymarket_ok = False
-            self.eventos_vivos = [e for e in self._eventos_del_registro() if e.icao]
+            self.eventos_vivos = [e for e in self._eventos_del_registro() if e.icao and e.tipo in self.est.tipos]
             raise RuntimeError(f"Polymarket no respondió: {e}") from e
         escribir_json(DATA / "estado" / "descubrimiento.json", {"ultimo": iso(self.ahora), "eventos": len(evs)})
         for a in av:
             self.aviso(a)
+        evs = [e for e in evs if e.tipo in self.est.tipos]  # las mínimas casi no se negocian: no se siguen
         for e in evs:
             if e.icao is None:
                 self.aviso(f"sin estación identificada: {e.titulo}")
@@ -155,7 +186,8 @@ class Ciclo:
             r.setdefault("primera_vez", iso(self.ahora))
             self.eventos_reg[e.id] = r
         hoy = self.ahora.date()
-        self.eventos_vivos = [e for e in evs if e.icao and hoy - timedelta(days=1) <= e.fecha <= hoy + timedelta(days=self.p.dias_adelante)]
+        self.eventos_vivos = [e for e in evs if e.icao and e.tipo in self.est.tipos
+                              and hoy - timedelta(days=1) <= e.fecha <= hoy + timedelta(days=self.p.dias_adelante)]
         return {"origen": "polymarket", "eventos": len(evs), "con_estacion": len(self.eventos_vivos)}
 
     # ---------------------------------------------------------------- 2. estaciones
@@ -516,97 +548,69 @@ class Ciclo:
         return {s: estadisticas_segmento(self.eventos_reg, s) for s in ("pred_vispera", "pred_mediodia")}
 
     def senales_y_papel(self):
-        segs = self.segmentos()
-        self.seg_stats = segs
+        """Entradas según las reglas de producción (estrategia.py), iguales a las de la simulación.
+
+        Solo se registran en papel si las reglas pasaron la simulación fuera de muestra (self.aprobacion).
+        """
+        est = self.est
+        self.seg_stats = self.segmentos()
         fee = evm.FeeModel(self.p.fee_rate)
         candidatas = []
         for eid, d in self.predicciones.items():
             e, pred, fin = d["evento"], d["pred"], d["fin"]
-            horas = (fin - self.ahora).total_seconds() / 3600
             st = self.estaciones[e.icao]
-            amb = 0.10
-            frac = st.get("fraccion_grupo_t")
-            if frac is not None and 0.2 < frac < 0.8:
-                amb += 0.15
-            if e.avisos:
-                amb = 0.5
-            # un dato sospechoso que cambiaría el resultado oficial: no se opera ese evento
+            local = self.ahora.astimezone(ZoneInfo(st["tz"]))
+            if not estm.en_ventana(e.tipo, pred.plazo, local.hour + local.minute / 60, est):
+                continue
+            precios = d["snap"].get("mercado") or []
+            if not estm.coherente(precios, est):
+                continue
+            horas = (fin - self.ahora).total_seconds() / 3600
             picos_cambian = d.get("valor_con_picos") is not None and d.get("valor_con_picos") != d.get("valor_sin_picos")
-            if picos_cambian:
-                amb = 0.5
-            if pred.plazo == 0 and st.get("ultimo_metar") and (self.ahora - parse_iso(st["ultimo_metar"])).total_seconds() > 3 * 3600:
-                amb += 0.15
-            # salvaguardas del modelo preliminar
-            cal_k = self.calib.get(e.icao, {}).get(e.tipo) or {}
-            calibrada = (cal_k.get("n") or 0) >= self.p.min_dias_calibracion
-            mk = d["snap"].get("mercado") or []
-            dif_c = None
-            if mk and all(x is not None for x in mk):
-                m_mod = model.mediana_intervalos(e.brackets, pred.probs)
-                m_mer = model.mediana_intervalos(e.brackets, mk)
-                if m_mod is not None and m_mer is not None:
-                    dif_c = (m_mod - m_mer) * (5 / 9 if e.unidad == "F" else 1.0)
-            d["dif_mediana_c"] = dif_c
-            lejos = dif_c is not None and abs(dif_c) > self.p.max_dif_mediana_rmse * max(pred.rmse_c, 0.5)
-            seg_key = "pred_vispera" if pred.plazo >= 1 else "pred_mediodia"
-            seg = segs.get(seg_key, {})
-            seg_obj = evm.SegmentStats(n_events=seg.get("n", 0),
-                                       logloss_diff_vs_market=seg.get("dif_log", float("nan")) if seg.get("dif_log") is not None else float("nan"),
-                                       ci_hi=seg.get("ic_sup") if seg.get("ic_sup") is not None else float("nan"),
-                                       ece=seg.get("ece") if seg.get("ece") is not None else float("nan"))
+            c1 = (((self.calib.get(e.icao) or {}).get("v1") or {}).get(e.tipo) or {}).get("blend") or {}
+            calibrada = (c1.get("n1") or 0) >= self.p.min_dias_calibracion
+            qb = estm.mezclar(pred.probs, precios, est.peso_modelo)
+            d["q_mezcla"] = [r4(x) for x in qb]
             filas = []
             for i, m in enumerate(e.mercados):
                 lb = self.libros.get(m.token_yes or "")
-                q = float(pred.probs[i])
-                for lado in ("YES", "NO"):
-                    if lb is None or m.closed:
-                        continue
+                if lb is None or m.closed:
+                    continue
+                for lado in est.lados:
+                    qq = float(qb[i]) if lado == "YES" else 1.0 - float(qb[i])
                     if lado == "YES":
-                        qq, asks, best_bid = q, lb.asks[:20], lb.best_bid
+                        asks, best_bid = lb.asks[:20], lb.best_bid
                     else:
-                        qq = 1.0 - q
                         asks = evm.no_asks_from_yes_bids(lb.bids[:20])
                         best_bid = None if lb.best_ask is None else round(1.0 - lb.best_ask, 6)
-                    q_bajo = max(0.0, qq - Z * math.sqrt(max(qq * (1 - qq), 1e-9) / self.p.n_eff_margen))
-                    ev_ = evm.evaluate(qq, asks, best_bid, self.p.stake_usd, fee, q_low=q_bajo, side=lado)
-                    prof = evm.depth_within(asks, 0.02)
-                    nivel, razones = evm.classify(ev_, prof, horas, amb, seg_obj)
-                    guardia = None
-                    # Un mercado líquido rara vez se equivoca por tanto: una discrepancia extrema
-                    # suele ser un error del modelo. Se vigila, pero no se opera.
-                    mid = ev_.mid
-                    if nivel.startswith("candidata") and mid is not None and 0 < mid < 1:
-                        lg = lambda x: math.log(min(max(x, 1e-4), 1 - 1e-4) / (1 - min(max(x, 1e-4), 1 - 1e-4)))
-                        if abs(qq - mid) > 0.30 or abs(lg(qq) - lg(mid)) > 2.5:
-                            nivel, guardia = "vigilar", "discrepancia"
-                            razones = [f"discrepancia extrema con el mercado ({qq:.2f} vs {mid:.2f}): posible error del modelo"] + razones
-                    if nivel.startswith("candidata") and lejos:
-                        nivel, guardia = "vigilar", "mediana"
-                        razones = [f"la mediana del modelo se aleja {dif_c:+.1f} °C de la del mercado: posible error del modelo"] + razones
-                    if nivel.startswith("candidata") and picos_cambian:
-                        nivel, guardia = "vigilar", "metar"
-                        razones = ["hay un METAR sospechoso que cambiaría el resultado oficial: resolución incierta"] + razones
-                    if nivel.startswith("candidata") and not calibrada:
-                        nivel, guardia = "vigilar", "sin_calibrar"
-                        razones = ["estación aún sin calibrar: no se opera en papel"] + razones
-                    score, _ = evm.opportunity_score(ev_, prof, horas, amb, seg_obj, pred.sd_c)
+                    qb_ = estm.q_bajo(qq, est)
+                    ev_ = evm.evaluate(qq, asks, best_bid, self.p.stake_usd, fee, q_low=qb_, side=lado)
+                    if not np.isfinite(ev_.ev_net):
+                        continue
+                    mid_lado = float(precios[i]) if lado == "YES" else 1.0 - float(precios[i])
+                    entra, _ = estm.decide(qq, mid_lado, ev_.fill.avg_price, ev_.fee_per_share, ev_.spread, est)
+                    if not entra or picos_cambian or not calibrada or not ev_.fill.complete:
+                        continue
+                    q_mod = float(pred.probs[i]) if lado == "YES" else 1.0 - float(pred.probs[i])
                     fila = {
-                        "evento": eid, "mercado": m.id, "label": m.label, "lado": lado, "q": r4(qq), "q_bajo": r4(q_bajo),
-                        "precio": r4(ev_.fill.avg_price), "mejor_ask": r4(ev_.best_ask), "mejor_bid": r4(ev_.best_bid),
-                        "spread": r4(ev_.spread), "comision": r4(ev_.fee_per_share), "ev_neto": r4(ev_.ev_net),
-                        "ev_neto_bajo": r4(ev_.ev_net_low), "dif_prob": r4(ev_.diff_prob), "kelly": r4(ev_.kelly),
-                        "profundidad_usd": round(prof, 1), "horas_al_cierre": round(horas, 2), "nivel": nivel,
-                        "razones": razones, "puntaje": round(score, 1), "acciones": r4(ev_.fill.shares),
-                        "completo": ev_.fill.complete, "ambiguedad": round(amb, 2), "plazo": pred.plazo,
-                        "p_mercado": r4(ev_.mid),
-                        "ganancia_esperada_usd": round(ev_.ev_net * ev_.fill.shares, 2) if np.isfinite(ev_.ev_net) else None,
-                        "precio_max": _precio_max(qq, q_bajo, self.p.fee_rate), "guardia": guardia,
+                        "evento": eid, "mercado": m.id, "label": m.label, "lado": lado, "q": r4(qq), "q_bajo": r4(qb_),
+                        "q_modelo": r4(q_mod), "precio": r4(ev_.fill.avg_price), "mejor_ask": r4(ev_.best_ask),
+                        "mejor_bid": r4(ev_.best_bid), "spread": r4(ev_.spread), "comision": r4(ev_.fee_per_share),
+                        "ev_neto": r4(ev_.ev_net), "ev_neto_bajo": r4(ev_.ev_net_low), "dif_prob": r4(ev_.diff_prob),
+                        "kelly": r4(ev_.kelly), "profundidad_usd": round(evm.depth_within(asks, 0.02), 1),
+                        "horas_al_cierre": round(horas, 2), "nivel": "candidata", "plazo": pred.plazo,
+                        "razones": [f"regla {est.nombre} {est.version}: ganancia esperada {ev_.ev_net:+.3f} por acción"],
+                        "puntaje": round(ev_.ev_net * ev_.fill.shares, 3), "acciones": r4(ev_.fill.shares),
+                        "completo": ev_.fill.complete, "ambiguedad": 0.0, "p_mercado": r4(mid_lado),
+                        "ganancia_esperada_usd": round(ev_.ev_net * ev_.fill.shares, 2),
+                        "precio_max": estm.precio_max_entrada(qq, self.p.fee_rate, est), "guardia": None,
                     }
                     filas.append(fila)
-                    if nivel in ("candidata", "candidata_validada"):
-                        candidatas.append((score, fila, e, ev_, asks))
+                    candidatas.append((fila["puntaje"], fila, e, ev_, asks))
             d["evaluaciones"] = filas
-            self.senales += [f for f in filas if f["nivel"] != "no_accionable"]
+        if not self.aprobacion["aprobada"]:
+            candidatas = []  # sin aprobación no hay entradas: ni en «Ahora» ni en papel
+        self.senales = [c[1] for c in candidatas]
         abiertas = self._abrir(candidatas)
         try:
             self.resumen_ordenes = self._ordenes(candidatas)
@@ -623,9 +627,9 @@ class Ciclo:
         limite = iso(self.ahora - timedelta(days=5))
         self.senales_vistas = {k: v for k, v in vistas.items() if v.get("ultima", "") >= limite}
         escribir_json(DATA / "estado" / "senales.json", self.senales_vistas)
-        self.senales.sort(key=lambda f: ({"candidata_validada": 0, "candidata": 1, "vigilar": 2}.get(f["nivel"], 3), -f["puntaje"]))
-        return {"senales": len(self.senales), "candidatas": len(candidatas), "papel_abiertas_nuevas": abiertas,
-                "ordenes": self.resumen_ordenes}
+        self.senales.sort(key=lambda f: -f["puntaje"])
+        return {"candidatas": len(candidatas), "papel_abiertas_nuevas": abiertas, "ordenes": self.resumen_ordenes,
+                "aprobada": self.aprobacion["aprobada"]}
 
     def caja(self, pasiva: bool = False) -> float:
         """Capital simulado libre: inicial + resultados liquidados − costo de lo abierto (− órdenes pendientes)."""
@@ -702,7 +706,12 @@ class Ciclo:
         vence al terminar el día del evento. Es conservador: no ve lo que pasa entre ciclos.
         """
         token_de = {mk["id"]: mk.get("yes") for r in self.eventos_reg.values() for mk in r.get("mercados", [])}
-        evals = {(f["mercado"], f["lado"]): f for d in self.predicciones.values() for f in d.get("evaluaciones", [])}
+        qmez = {}  # probabilidad de la regla (mezcla modelo-mercado) para cada mercado y lado dentro de la ventana
+        for d in self.predicciones.values():
+            for i, m in enumerate(d["evento"].mercados):
+                if d.get("q_mezcla") and d["q_mezcla"][i] is not None:
+                    qmez[(m.id, "YES")] = d["q_mezcla"][i]
+                    qmez[(m.id, "NO")] = 1.0 - d["q_mezcla"][i]
         fins = {eid: d["fin"] for eid, d in self.predicciones.items()}
         llenadas = canceladas = nuevas = 0
         # 1) órdenes pendientes
@@ -731,15 +740,12 @@ class Ciclo:
                     continue
             if o["evento"] not in self.predicciones:
                 continue  # sin predicción en este ciclo: se mantiene hasta el próximo
-            f = evals.get((o["mercado"], o["lado"]))
+            qq = qmez.get((o["mercado"], o["lado"]))
             motivo = None
-            if f is None or f["q"] is None or f["q_bajo"] is None:
-                motivo = "el mercado dejó de evaluarse"
-            elif f.get("guardia"):
-                motivo = {"discrepancia": "discrepancia extrema con el mercado", "mediana": "el modelo se alejó demasiado del mercado",
-                          "metar": "METAR sospechoso que cambiaría el resultado", "sin_calibrar": "estación sin calibrar"}.get(f["guardia"], f["guardia"])
-            elif f["q"] - o["precio"] < 0.03 or f["q_bajo"] <= o["precio"]:
-                motivo = f"la señal se debilitó (modelo {f['q']:.2f} frente a la oferta de {o['precio']:.3f})"
+            if qq is None:
+                motivo = "el mercado salió de la ventana de la regla"
+            elif qq - o["precio"] < self.est.ev_min or estm.q_bajo(qq, self.est) <= o["precio"]:
+                motivo = f"la señal se debilitó (probabilidad {qq:.2f} frente a la oferta de {o['precio']:.3f})"
             if motivo:
                 o.update({"estado": "cancelada", "cerrada": iso(self.ahora), "motivo": motivo})
                 canceladas += 1
@@ -749,7 +755,8 @@ class Ciclo:
         caja = self.caja(pasiva=True)
         for score, f, e, ev_, asks in sorted(candidatas, key=lambda x: -x[0]):
             clave = (f["mercado"], f["lado"])
-            if clave in ocupadas or f.get("precio_max") is None:
+            pmax_maker = estm.precio_max_entrada(f["q"], 0.0, self.est, maker=True)
+            if clave in ocupadas or pmax_maker is None:
                 continue
             lb = self.libros.get(token_de.get(f["mercado"]) or "")
             if lb is None:
@@ -759,7 +766,7 @@ class Ciclo:
                 continue
             tick = lb.tick if lb.tick else (0.001 if bid < 0.04 or bid > 0.96 else 0.01)
             precio = round(bid + tick, 3) if bid + tick < ask - 1e-9 else bid
-            precio = min(precio, f["precio_max"])
+            precio = min(precio, pmax_maker)
             if precio <= 0 or precio >= ask:
                 continue
             acciones = round(self.p.stake_usd / precio, 2)
@@ -771,7 +778,7 @@ class Ciclo:
                 "estado": "pendiente", "evento": e.id, "mercado": f["mercado"], "label": f["label"], "lado": f["lado"],
                 "ciudad": e.ciudad, "icao": e.icao, "fecha": e.fecha.isoformat(), "tipo": e.tipo, "unidad": e.unidad,
                 "titulo": e.titulo, "precio": precio, "acciones": acciones, "q": f["q"], "q_bajo": f["q_bajo"],
-                "precio_max": f["precio_max"], "mejor_bid": bid, "mejor_ask": ask, "plazo": f["plazo"],
+                "precio_max": pmax_maker, "mejor_bid": bid, "mejor_ask": ask, "plazo": f["plazo"],
                 "modelo": self.predicciones[e.id].get("version", MODEL_VERSION),
                 "vence": iso(self.predicciones[e.id]["fin"]),
             })

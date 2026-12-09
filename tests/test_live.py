@@ -311,12 +311,13 @@ def test_ordenes_limite():
     c = pipeline.Ciclo(ahora=t0, http=FakeHttp(t0, []))
     c.ordenes, c.papel_pasivo = [], []
     c.eventos_reg = {"E1": {"mercados": [{"id": "M1", "yes": "tokY"}, {"id": "M2", "yes": "tokY2"}]}}
-    e = SimpleNamespace(id="E1", ciudad="NYC", icao="KLGA", fecha=t0.date(), tipo="max", unidad="F", titulo="t")
+    e = SimpleNamespace(id="E1", ciudad="NYC", icao="KLGA", fecha=t0.date(), tipo="max", unidad="F", titulo="t",
+                        mercados=[SimpleNamespace(id="M1"), SimpleNamespace(id="M2")])
     fila = lambda m, lado, q, qb, guardia=None: {"mercado": m, "lado": lado, "label": "48-49°F", "q": q, "q_bajo": qb,
                                                 "precio_max": round(qb - 0.01, 2), "plazo": 0, "guardia": guardia}
     f1, f2 = fila("M1", "YES", 0.60, 0.52), fila("M2", "NO", 0.80, 0.74)
     fin = t0 + timedelta(hours=10)
-    c.predicciones = {"E1": {"fin": fin, "version": "v1-mezcla", "evaluaciones": [f1, f2]}}
+    c.predicciones = {"E1": {"fin": fin, "version": "v1-mezcla", "evento": e, "q_mezcla": [0.60, 0.20]}}
     c.libros = {"tokY": Libro("tokY", [(0.40, 100)], [(0.45, 100)], 0.42, 0.01, None),
                 "tokY2": Libro("tokY2", [(0.20, 100)], [(0.30, 100)], 0.25, 0.01, None)}
     r = c._ordenes([(10.0, f1, e, None, None), (9.0, f2, e, None, None)])
@@ -325,10 +326,10 @@ def test_ordenes_limite():
     assert o1["precio"] == 0.41 and o1["lado"] == "YES"
     assert o2["precio"] == 0.71  # NO: bid = 1 - 0.30 = 0.70 → +1 tick; ask NO = 0.80
     assert abs(c.caja(pasiva=True) - (1000 - 0.41 * o1["acciones"] - 0.71 * o2["acciones"])) < 1e-6
-    # ciclo siguiente: el ask del SÍ baja a 0.41 (se llena); el NO ahora tiene una salvaguarda (se cancela)
+    # ciclo siguiente: el ask del SÍ baja a 0.41 (se llena); la probabilidad del NO cae a 0.72 (se cancela)
     c.ahora = t0 + timedelta(minutes=15)
     c.libros["tokY"] = Libro("tokY", [(0.39, 100)], [(0.41, 30)], 0.41, 0.01, None)
-    c.predicciones["E1"]["evaluaciones"] = [f1, fila("M2", "NO", 0.80, 0.74, guardia="discrepancia")]
+    c.predicciones["E1"]["q_mezcla"] = [0.60, 0.28]
     r = c._ordenes([])
     assert r["llenadas"] == 1 and r["canceladas"] == 1 and r["pendientes"] == 0
     t = c.papel_pasivo[0]
@@ -589,3 +590,53 @@ def test_metar_media_hora_de_iem():
         filas.append([t.strftime("%Y-%m-%d %H:%M"), f"KLGA {t:%d%H%M}Z 29010KT 2SM BR 09/08 A2981 RMK AO2 T00900080"])
     obs = weather.obs_de_filas(filas)
     assert sum(o.report_type == "SPECI" for o in obs) == 2 and sum(o.report_type == "METAR" for o in obs) == 48
+
+
+def test_regla_de_produccion():
+    """Con la regla aprobada salen entradas dentro de la ventana; sin aprobación, ninguna."""
+    from dataclasses import replace
+    from types import SimpleNamespace
+    from zoneinfo import ZoneInfo
+    from wxedge.live import estrategia as estm
+    from wxedge.live.polymarket import Libro
+    from wxedge.contracts import parse_bracket
+    t0 = datetime(2026, 12, 10, 16, 0, tzinfo=timezone.utc)  # 11:00 en Nueva York
+    c = pipeline.Ciclo(ahora=t0, http=FakeHttp(t0, []))
+    c.papel, c.papel_pasivo, c.ordenes = [], [], []
+    c.est = replace(estm.ESTRATEGIA, peso_modelo=0.5)
+    c.estaciones = {"KLGA": {"tz": "America/New_York"}}
+    c.calib = {"KLGA": {"v1": {"max": {"blend": {"n1": 30}}}}}
+    labels = ["45°F or below", "46-47°F", "48-49°F", "50-51°F", "52°F or higher"]
+    precios = [0.05, 0.20, 0.45, 0.25, 0.05]
+    mercados = [SimpleNamespace(id=f"M{i}", label=l, token_yes=f"T{i}", closed=False, bracket=parse_bracket(l)) for i, l in enumerate(labels)]
+    e = SimpleNamespace(id="E", icao="KLGA", tipo="max", fecha=t0.date(), mercados=mercados, ciudad="NYC", unidad="F", titulo="t")
+    pred = SimpleNamespace(probs=[0.01, 0.04, 0.15, 0.70, 0.10], plazo=0, sd_c=1.0)
+    ini = datetime(2026, 12, 10, tzinfo=ZoneInfo("America/New_York"))
+    c.predicciones = {"E": {"evento": e, "pred": pred, "fin": ini + timedelta(days=1), "inicio": ini, "version": "v1-mezcla",
+                            "snap": {"mercado": precios}}}
+    c.libros = {f"T{i}": Libro(f"T{i}", [(round(p - 0.01, 2), 500)], [(round(p + 0.01, 2), 500)], p, 0.01, None) for i, p in enumerate(precios)}
+    c.aprobacion = {"aprobada": True, "criterios": []}
+    r = c.senales_y_papel()
+    assert r["candidatas"] >= 1 and r["papel_abiertas_nuevas"] >= 1
+    t = c.papel[0]
+    assert t["label"] == "50-51°F" and t["lado"] == "YES" and t["precio_medio"] == 0.26
+    assert c.predicciones["E"]["q_mezcla"][3] > 0.26 + c.est.ev_min
+    # fuera de la ventana (7:00 local) no hay entradas
+    c.ahora = datetime(2026, 12, 10, 12, 0, tzinfo=timezone.utc)
+    c.papel = []
+    assert c.senales_y_papel()["candidatas"] == 0
+    # sin aprobación: tampoco
+    c.ahora, c.papel = t0, []
+    c.aprobacion = {"aprobada": False, "criterios": []}
+    r = c.senales_y_papel()
+    assert r["candidatas"] == 0 and r["papel_abiertas_nuevas"] == 0 and not c.papel
+
+
+def test_aprobacion_de_la_regla():
+    from wxedge.live import estrategia as estm
+    v = estm.ESTRATEGIA.version
+    mal = {"estrategia": {"reglas": {"version": v}, "prueba": {"entradas": 40, "dias": 12, "roi": 0.1, "ic_roi": [-0.05, 0.3]}}}
+    bien = {"estrategia": {"reglas": {"version": v}, "prueba": {"entradas": 150, "dias": 15, "roi": 0.06, "ic_roi": [0.01, 0.12]}}}
+    otra = {"estrategia": {"reglas": {"version": "vieja"}, "prueba": {"entradas": 150, "dias": 15, "roi": 0.06, "ic_roi": [0.01, 0.12]}}}
+    assert not estm.aprobacion(mal)["aprobada"] and estm.aprobacion(bien)["aprobada"]
+    assert not estm.aprobacion(otra)["aprobada"] and not estm.aprobacion(None)["aprobada"]

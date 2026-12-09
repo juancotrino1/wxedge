@@ -1,6 +1,8 @@
 name: Simulación histórica
 
 on:
+  schedule:
+    - cron: "17 7 * * 1"   # cada lunes: días nuevos y nueva evaluación de la regla (GitHub puede retrasarlo)
   workflow_dispatch:
     inputs:
       dias:
@@ -40,8 +42,8 @@ jobs:
           restore-keys: backtest-
       - name: Simulación con datos pasados (solo lectura de datos públicos, sin operar)
         run: |
-          ARGS="--dias ${{ inputs.dias }} --tipos ${{ inputs.tipos }} --presupuesto-min 240"
-          if [ "${{ inputs.solo_simular }}" = "true" ]; then ARGS="$ARGS --solo-simular"; fi
+          ARGS="--dias ${{ inputs.dias || '75' }} --tipos ${{ inputs.tipos || 'max' }} --presupuesto-min 240"
+          if [ "${{ inputs.solo_simular || 'false' }}" = "true" ]; then ARGS="$ARGS --solo-simular"; fi
           python -m wxedge.live backtest $ARGS
       - name: Guardar descargas para la próxima vez
         if: always()

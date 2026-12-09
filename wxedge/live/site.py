@@ -145,7 +145,7 @@ def _ahora(c) -> dict:
             "clave": f"{f['mercado']}:{f['lado']}", "evento": e.id, "ciudad": e.ciudad, "icao": e.icao, "tipo": e.tipo,
             "fecha": e.fecha.isoformat(), "unidad": e.unidad, "label": f["label"], "lado": f["lado"],
             "precio": f["precio"], "mejor_ask": f["mejor_ask"], "precio_max": f.get("precio_max"),
-            "q": f["q"], "p_mercado": f.get("p_mercado"), "ev_neto": f["ev_neto"],
+            "q": f["q"], "q_modelo": f.get("q_modelo"), "p_mercado": f.get("p_mercado"), "ev_neto": f["ev_neto"],
             "ganancia_esperada_usd": f.get("ganancia_esperada_usd"), "profundidad_usd": f["profundidad_usd"],
             "horas_al_cierre": f["horas_al_cierre"], "cierre": fin[e.id].astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "nivel": f["nivel"], "razones": f["razones"], "puntaje": f["puntaje"], "primera_vez": f.get("primera_vez"),
@@ -189,46 +189,26 @@ def _capital(c) -> dict:
 
 
 def _validacion(c, segs: dict) -> dict:
-    """Semáforo: ¿hay evidencia suficiente para decir que el modelo le gana al mercado?"""
-    desde_s = (leer_json(DATA / "estado" / "inicio.json", {}) or {}).get("desde")
-    desde = datetime.fromisoformat(desde_s.replace("Z", "+00:00")) if desde_s else None
-    dias = (c.ahora - desde).total_seconds() / 86400 if desde else 0.0
+    """Semáforo: ¿las reglas de producción pasaron la simulación fuera de muestra? (y lo que lleva en vivo)."""
+    ap = c.aprobacion
+    crit = [{"texto": x["texto"], "valor": x["valor"], "meta": x.get("meta"), "ic": x.get("ic"),
+             "estado": "ok" if x["ok"] else ("no" if ap.get("evaluada") else "progreso")} for x in ap["criterios"]]
     cerradas = [t for t in c.papel if t["estado"] == "cerrada" and t.get("costo_total")]
-    n_ops = len(cerradas)
-    roi = lo = hi = None
-    if n_ops:
-        pnl = np.asarray([t["pnl"] for t in cerradas]); costo = np.asarray([t["costo_total"] for t in cerradas])
-        roi = float(pnl.sum() / costo.sum())
-        if n_ops >= 10:
-            rng = np.random.default_rng(1)
-            idx = rng.integers(0, n_ops, size=(2000, n_ops))
-            bs = pnl[idx].sum(axis=1) / costo[idx].sum(axis=1)
-            lo, hi = (float(x) for x in np.quantile(bs, [0.025, 0.975]))
-    sv = segs.get("pred_vispera", {}) or {}
-    n_ev, ic_sup, ece = sv.get("n", 0) or 0, sv.get("ic_sup"), sv.get("ece")
-
-    def estado(ok, suficiente):
-        return "ok" if ok else ("no" if suficiente else "progreso")
-
-    crit = [
-        {"texto": "Eventos con resultado oficial para comparar con el mercado", "valor": n_ev, "meta": 60,
-         "estado": estado(n_ev >= 60, True if n_ev >= 60 else False)},
-        {"texto": "El modelo puntúa mejor que el mercado (intervalo de confianza del 95 % por debajo de cero)",
-         "valor": sv.get("dif_log"), "ic": [sv.get("ic_inf"), ic_sup],
-         "estado": estado(ic_sup is not None and ic_sup < 0, n_ev >= 60)},
-        {"texto": "Probabilidades bien calibradas (error de calibración ≤ 0,05)", "valor": ece,
-         "estado": estado(ece is not None and ece <= 0.05 and n_ev >= 30, n_ev >= 60)},
-        {"texto": "Entradas en papel cerradas con resultado oficial", "valor": n_ops, "meta": 200,
-         "estado": estado(n_ops >= 200, n_ops >= 200)},
-        {"texto": "Ganancia en papel positiva (intervalo de confianza del 95 % por encima de cero)", "valor": roi,
-         "ic": [lo, hi], "estado": estado(lo is not None and lo > 0 and n_ops >= 200, n_ops >= 200)},
-        {"texto": "Semanas de datos, para cubrir distintos tipos de tiempo", "valor": round(dias / 7, 2), "meta": 4,
-         "estado": estado(dias >= 28, dias >= 28)},
-    ]
+    if ap["aprobada"]:
+        crit.append({"texto": "Confirmación en vivo: entradas en papel cerradas con resultado oficial", "valor": len(cerradas),
+                     "meta": 100, "estado": "ok" if len(cerradas) >= 100 else "progreso"})
     verdes = sum(x["estado"] == "ok" for x in crit)
-    return {"criterios": crit, "verdes": verdes, "total": len(crit), "desde": desde_s,
-            "veredicto": "Ventaja demostrada en papel: si decides arriesgar, empieza con montos pequeños"
-            if verdes == len(crit) else "No arriesgar dinero todavía"}
+    desde_s = (leer_json(DATA / "estado" / "inicio.json", {}) or {}).get("desde")
+    return {"criterios": crit, "verdes": verdes, "total": len(crit), "desde": desde_s, "aprobada": ap["aprobada"],
+            "motivo": ap["motivo"],
+            "veredicto": ("Reglas aprobadas en la simulación: se registran en papel; confirma en vivo antes de arriesgar nada"
+                          if ap["aprobada"] else "Sin entradas: no arriesgar dinero")}
+
+
+def _estrategia(c) -> dict:
+    bt = leer_json(DATA / "backtest" / "resumen.json", None) or {}
+    return {"reglas": c.est.resumen(), "aprobacion": c.aprobacion, "simulacion": bt.get("estrategia"),
+            "archivo": leer_json(DATA / "estado" / "archivo.json", None)}
 
 
 def construir(c) -> dict:
@@ -268,6 +248,7 @@ def construir(c) -> dict:
         "segmentos": segs,
         "validacion": _validacion(c, segs),
         "backtest": leer_json(DATA / "backtest" / "resumen.json", None),
+        "estrategia": _estrategia(c),
         "estaciones": estaciones,
         "parametros": {"stake_usd": PARAMS.stake_usd, "fee_rate": PARAMS.fee_rate, "capital_inicial": PARAMS.capital_inicial,
                        "n_eff_margen": PARAMS.n_eff_margen, "max_estaciones": PARAMS.max_estaciones,

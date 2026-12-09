@@ -15,6 +15,30 @@ Sistema que corre solo cada ~15 minutos en GitHub Actions y publica un tablero e
 > **no está validado**: una diferencia positiva frente al mercado no es, por sí sola, una oportunidad.
 > Operar en Polymarket puede estar restringido o prohibido donde vives; consulta la normativa local.
 
+## Modo de producción: solo lo que pasa la simulación
+
+Desde el 9-dic-2026 el sistema solo registra entradas de una regla que haya ganado dinero **fuera de muestra**
+en la simulación con datos pasados (`wxedge/live/estrategia.py`, `wxedge/live/backtest.py`):
+
+- **Regla candidata**: máximas del mismo día, entre las 9:00 y las 16:00 hora local; la probabilidad es una mezcla
+  log-lineal del modelo con el precio del mercado (peso del modelo elegido en los primeros días de la simulación);
+  se entra si, pagando el precio de venta y la comisión, se esperan al menos 3 centavos por acción, con margen de
+  seguridad, y el precio del lado comprado está entre 0,10 y 0,90. Solo mercados con precios coherentes.
+- **Aprobación**: en los últimos días de la simulación (que no se usaron para elegir la regla) debe haber al menos
+  100 entradas en 10 días distintos y un rendimiento, después de spread y comisión, por encima de 0 con 95 % de
+  confianza. Sin eso, «Ahora» no muestra entradas y no se registra nada en papel.
+- **Reevaluación semanal**: el flujo «Simulación histórica» corre cada lunes con los días nuevos (y se puede lanzar
+  a mano; con `solo_simular=true` usa lo ya descargado y tarda pocos minutos). Si la regla pasa, las entradas se
+  activan solas en papel en el siguiente ciclo; si deja de pasar, se apagan.
+- **Al cambiar las reglas** (`version` en `estrategia.py`), el registro en papel anterior se archiva en
+  `data/archivo/` y el nuevo empieza de cero.
+- Las mínimas ya no se siguen: en la simulación, el 85-90 % de las veces sus mercados no tenían precios negociables.
+
+Resultado de la simulación de máximas (24-sep a 7-dic-2026, 2.480 eventos, 48 estaciones), con el modelo usando
+solo lo publicado antes de la hora de cada precio: el mercado pronostica mejor que el modelo en todos los cortes
+(víspera, 9:00, 12:00 y 15:00), y la mezcla óptima casi no le da peso al modelo. Ninguna regla probada gana dinero
+después de costos fuera de muestra, así que hoy no hay entradas.
+
 ## Tablero
 
 `https://<tu-usuario>.github.io/wxedge/` — se actualiza solo cada 2 minutos con el último ciclo publicado.

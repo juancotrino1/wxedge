@@ -92,6 +92,7 @@ code{font-family:var(--mono);font-size:12px;color:var(--ink2)}
 .seg.est .segb{border-radius:8px}.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .card-ord{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);margin:4px 0 6px}
 .veredicto{margin:8px 0 0;padding-left:18px}.veredicto li{margin:4px 0}
+.estado-regla{margin-top:12px;border-color:#5a3a16}.estado-regla h2{margin:0 0 6px}.estado-regla p{margin:6px 0}
 .cmp{width:100%;border-collapse:collapse;table-layout:fixed}.cmp th,.cmp td{padding:8px 10px;border-bottom:1px solid var(--grid);text-align:left;vertical-align:top;white-space:normal;position:static}
 .cmp th{font-weight:500;color:var(--ink);font-size:13px}.cmp td:first-child,.cmp th:first-child{color:var(--ink2);font-size:12px;width:24%}
 .cmp td b{display:block;font:500 17px var(--mono)}.cmp td i{display:block;font-style:normal;color:var(--ink3);font-size:12px}
@@ -320,7 +321,7 @@ function tarjeta(x, nueva) {
 }
 
 function vAhora() {
-  const A = D.ahora || {entradas: [], vigilar: []}, ent = A.entradas || [], vig = A.vigilar || [];
+  const A = D.ahora || {entradas: []}, ent = A.entradas || [];
   const {nuevas, recientes} = marcarVistas(ent);
   avisar(nuevas);
   document.title = (recientes.size ? `(${recientes.size}) ` : "") + "WXEDGE · En vivo";
@@ -334,20 +335,12 @@ function vAhora() {
   <div class="hero"><div>
     <h1>¿Dónde entrar ahora?</h1>
     <p class="muted">${ent.length ? `<b>${ent.length}</b> ${ent.length === 1 ? "entrada pasa" : "entradas pasan"} todos los filtros` : "Ninguna entrada pasa todos los filtros en este momento"} · datos ${hace(D.generado)} · se revisa cada 15 min</p>
-    <p class="aviso">Modelo sin validar: ${val}. ${V.verdes === V.total && V.total ? "" : "No arriesgues dinero todavía."} No es una recomendación de inversión.</p>${(() => {
-      const B = D.backtest, ov = B && (B.operaciones || []).find(o => o.corte === "vispera" && o.tipo === "todos"), om = B && (B.operaciones || []).find(o => o.corte === "mediodia" && o.tipo === "todos");
-      if (!ov || !om) return "";
-      const txt = o => `${o.roi < 0 ? "perdido" : "ganado"} ${pct(Math.abs(o.roi), 0)}`;
-      return `<p class="aviso">Simulación con ${B.cobertura.eventos_evaluados} eventos pasados: entradas como estas habrían ${txt(ov)} de lo invertido si se marcaban la víspera, y ${txt(om)} si se marcaban el mismo día. <a href="#validacion">Ver detalle</a>.</p>`;
-    })()}</div>
+    ${reglaHTML()}</div>
     <div class="hero-btns">${soporta ? `<button class="btn" id="btn-avisos">${activos ? "🔔 Avisos activados · desactivar" : "🔔 Avisarme de entradas y resultados"}</button><span class="note">${activos ? "Llegan mientras esta página siga abierta." : ""}</span>` : ""}</div>
   </div>
   <div class="cards">${lista.map(x => tarjeta(x, recientes.has(x.clave))).join("") || `<div class="empty panel">Cuando el modelo vea una entrada que pase todos los filtros aparecerá aquí, y se registrará sola en «Registro».</div>`}</div>
   ${ent.length > 12 ? `<p><button class="btn" id="btn-todas">${verTodas ? "Ver solo las 12 mejores" : `Ver las ${ent.length} entradas`}</button></p>` : ""}
-  <details class="panel"><summary class="ph"><h2>Para vigilar (${vig.length})</h2><span class="note">diferencias grandes con el mercado que no pasan todos los filtros</span></summary>
-  <div class="tw"><table><thead><tr><th>Ciudad</th><th>Día</th><th>Intervalo</th><th>Lado</th><th class="n">Modelo</th><th class="n">Mercado</th><th class="n">Precio</th><th>Por qué no entra</th></tr></thead><tbody>
-  ${vig.map(x => `<tr><td>${esc(x.ciudad)} <span class="note">${tipoTxt(x.tipo)}</span></td><td>${fechaTxt(x.fecha)}</td><td class="n">${esc(x.label)}</td><td class="mono">${lado(x)}</td><td class="n">${pct(x.q, 0)}</td><td class="n">${pct(x.p_mercado, 0)}</td><td class="n">${fmt(x.mejor_ask, 2)}</td><td class="wrap note">${esc((x.razones || []).slice(0, 2).join(" · "))}</td></tr>`).join("") || `<tr><td colspan="8" class="empty">Nada que vigilar ahora.</td></tr>`}
-  </tbody></table></div></details>`;
+`;
   const b = $("#btn-avisos");
   if (b) b.onclick = async () => {
     if (activos) { LS.set("wx_avisos", false); return vAhora(); }
@@ -412,7 +405,7 @@ function vRegistro() {
   const ultimos = ops.filter(t => t.estado !== "abierta" && t.cerrada && new Date(t.cerrada) > hace24).sort((a, b) => b.cerrada.localeCompare(a.cerrada)).slice(0, 8);
   $("#v-registro").innerHTML = `
   <div class="hero"><div><h1>Registro de entradas</h1>
-  <p class="muted">${D.registro_desde ? `Desde el ${fh(D.registro_desde)}. ` : ""}${intro}</p><p class="muted">${como}</p></div></div>
+  <p class="muted">${D.registro_desde ? `Desde el ${fh(D.registro_desde)}. ` : ""}${intro}</p><p class="muted">${como}</p>${archivoHTML()}</div></div>
   <div class="panel"><div class="ph"><h2>Resultados de las últimas 24 horas</h2><span class="note">${ultimos.length ? "el más reciente primero" : ""}</span></div><div class="pb">
   ${ultimos.length ? ultimos.map(t => `<div class="lm"><div class="lm-1">${res(t, true)}<span class="mono">${t.lado === "YES" ? "SÍ" : "NO"} ${esc(t.label)}</span></div>
     <div class="lm-2">${esc(t.ciudad)} · ${tipoTxt(t.tipo)} · ${fechaTxt(t.fecha)} · <span class="${cls(t.pnl)}">${t.pnl > 0 ? "+" : ""}${usd(t.pnl)}</span> · ${hace(t.cerrada)}</div>
@@ -527,23 +520,41 @@ function vCapital() {
     E.map(s => ({name: s.nombre, color: s.color})), {fy: v => usd(v), label: "Ganancia por día del evento y estrategia", vacio: "Aparece cuando se cierren las primeras entradas."});
 }
 
+function reglaHTML() {
+  const E = D.estrategia || {}, R = E.reglas || {}, Ap = E.aprobacion || {}, P = ((E.simulacion || {}).prueba) || {};
+  const regla = R.nombre ? `Solo máximas del mismo día, entre las ${R.hora_desde}:00 y las ${R.hora_hasta}:00 hora local; probabilidad = modelo combinado con el precio del mercado; se entra si, pagando el precio de venta y la comisión, se esperan al menos ${Math.round(R.ev_min * 100)} centavos por acción.` : "";
+  const prueba = P.entradas != null ? `En el periodo de prueba de la simulación (${fechaTxt((E.simulacion || {}).inicio_prueba)} en adelante, días que no se usaron para elegir la regla) habría hecho ${P.entradas} entradas${P.entradas ? `, con un rendimiento de ${pct(P.roi, 1)}${P.ic_roi && P.ic_roi[0] != null ? ` (entre ${pct(P.ic_roi[0], 0)} y ${pct(P.ic_roi[1], 0)} con 95 % de confianza)` : ""}` : ""}.` : "";
+  if (Ap.aprobada) return `<p class="aviso">Regla aprobada en la simulación: las entradas se registran en papel. ${prueba} Sigue siendo papel: confírmalo en vivo antes de arriesgar nada. No es una recomendación de inversión.</p>`;
+  return `<div class="panel estado-regla"><div class="pb"><h2>Por ahora no hay entradas</h2>
+    <p>${esc(Ap.motivo || "La regla aún no pasó la simulación con datos pasados.")} ${prueba}</p>
+    <p class="note">${regla} Cuando la simulación semanal muestre que gana dinero fuera de muestra, las entradas aparecerán aquí solas. Mientras tanto el sistema sigue midiendo modelo y mercado. <a href="#validacion">Ver la evaluación</a>.</p></div></div>`;
+}
+
+function archivoHTML() {
+  const A = (D.estrategia || {}).archivo;
+  if (!A) return "";
+  const ci = A.compra_inmediata || {}, ol = A.orden_limite || {};
+  return `<p class="note">El registro con las reglas anteriores se archivó el ${fh(A.archivado)}: ${ci.entradas || 0} entradas de compra inmediata (${ci.resueltas || 0} resueltas, ${usd(ci.pnl_resueltas || 0)}) y ${ol.entradas || 0} de orden límite. Se guardó en el repositorio (${esc(A.ruta || "data/archivo")}).</p>`;
+}
+
 function semaforo() {
   const V = D.validacion; if (!V) return "";
   const ic = x => x.ic && x.ic[0] != null ? ` (IC ${x.texto.startsWith("Ganancia") ? `${pct(x.ic[0], 1)} a ${pct(x.ic[1], 1)}` : `${sgn(x.ic[0])} a ${sgn(x.ic[1])}`})` : "";
   const val = x => x.meta ? `${typeof x.valor === "number" ? (Number.isInteger(x.valor) ? x.valor : x.valor.toFixed(1)) : 0} de ${x.meta}` :
-    x.valor == null ? "sin datos aún" : (x.texto.startsWith("Ganancia") ? pct(x.valor, 1) : x.texto.startsWith("El modelo") ? sgn(x.valor) : fmt(x.valor, 3)) + ic(x);
+    x.valor == null ? "sin datos aún" : (x.texto.startsWith("Rendimiento") ? pct(x.valor, 1) + (x.ic && x.ic[0] != null ? ` (${pct(x.ic[0], 0)} a ${pct(x.ic[1], 0)})` : "") : fmt(x.valor, 3) + ic(x));
   const ico = {ok: '<span class="r-ok">✓ Cumple</span>', progreso: '<span class="r-prov">◐ Faltan datos</span>', no: '<span class="r-bad">✗ No cumple</span>'};
-  return `<div class="panel semaforo"><div class="ph"><h2>Semáforo: ${V.verdes} de ${V.total} criterios en verde</h2><span class="${V.verdes === V.total ? "r-ok" : "r-bad"}"><b>${esc(V.veredicto)}</b></span></div>
+  return `<div class="panel semaforo"><div class="ph"><h2>¿Hay una regla que funcione? ${V.verdes} de ${V.total} criterios en verde</h2><span class="${V.aprobada ? "r-ok" : "r-bad"}"><b>${esc(V.veredicto)}</b></span></div>
+  <p class="muted pb">${esc(V.motivo || "")}</p>
   <div>${V.criterios.map(x => `<div class="sem-r"><div class="sem-e">${ico[x.estado]}</div><div class="sem-t">${esc(x.texto)}</div>
     <div class="sem-b">${x.meta ? `<span class="barra"><i style="width:${Math.min(100, 100 * (x.valor || 0) / x.meta)}%"></i></span>` : ""}</div><div class="sem-v n">${val(x)}</div></div>`).join("")}</div>
-  <p class="note pb">Mientras algún criterio no esté en verde, las entradas son un experimento en papel. Una racha de aciertos de pocos días no basta: el tiempo cambia de régimen y la ventaja puede desaparecer.</p></div>`;
+  <p class="note pb">La regla se evalúa con la simulación de datos pasados en días que no se usaron para elegirla. Se vuelve a correr cada semana con los días nuevos; si algún día pasa, las entradas se activan solas en papel, y aun así hay que confirmarlas en vivo antes de arriesgar nada.</p></div>`;
 }
 
 function simulacionHTML() {
   const B = D.backtest;
   if (!B) return `<div class="panel"><div class="ph"><h2>Simulación con datos pasados</h2></div><div class="pb"><p class="note">Se está calculando con los eventos ya resueltos de los últimos dos meses; aparecerá aquí cuando termine.</p></div></div>`;
   const C = B.cobertura || {}, V = B.ventana || {};
-  const nomC = {vispera: "Víspera (22:00)", mediodia: "Mismo día (12:00)"}, nomT = {max: "Máximas", min: "Mínimas", todos: "Todas"};
+  const nomC = {vispera: "Víspera (22:00)", manana: "Mismo día (9:00)", mediodia: "Mismo día (12:00)", tarde: "Mismo día (15:00)"}, nomT = {max: "Máximas", min: "Mínimas", todos: "Todas"};
   const ic = (a, b) => a == null ? "" : ` (${sgn(a)} a ${sgn(b)})`;
   const ventaja = s => { const [a, b] = s.ic || []; return b != null && b < 0 ? '<span class="r-ok">Modelo</span>' : a != null && a > 0 ? '<span class="r-bad">Mercado</span>' : '<span class="note">Ninguno claro</span>'; };
   const filasP = (B.puntajes || []).filter(s => s.tipo !== "todos");
@@ -551,9 +562,14 @@ function simulacionHTML() {
   const icRoi = o => o.ic_roi && o.ic_roi[0] != null ? ` (${pct(o.ic_roi[0], 0)} a ${pct(o.ic_roi[1], 0)})` : "";
   const acuerdo = Object.entries(B.acuerdo_metar_oficial || {}).map(([k, a]) => `${k}: ${a.coinciden} de ${a.n}`).join(" · ");
   const sp = (B.spreads || []).filter(x => x[2] >= 20).map(x => x[1]);
-  return `<div class="panel"><div class="ph"><h2>Simulación con datos pasados</h2><span class="note">${fechaTxt(V.desde)} a ${fechaTxt(V.hasta)} · ${C.eventos_evaluados || 0} eventos en ${C.estaciones || 0} estaciones · calculada ${fh(B.generado)}</span></div>
+  const S = B.estrategia, blq = (n, x) => !x ? "" : `<tr><td>${n}</td><td class="n">${x.eventos || 0}</td><td class="n">${x.log_mezcla != null ? `${fmt(x.log_mezcla, 3)} / ${fmt(x.log_mercado, 3)}` : "—"}</td><td class="n">${x.dif_mezcla_mercado != null ? sgn(x.dif_mezcla_mercado) + ic(...(x.ic_dif || [])) : "—"}</td><td class="n">${x.entradas || 0}</td><td class="n ${cls(x.pnl)}">${x.entradas ? (x.pnl > 0 ? "+" : "") + usd(x.pnl) : "—"}</td><td class="n">${x.entradas ? pct(x.roi, 1) + (x.ic_roi && x.ic_roi[0] != null ? ` (${pct(x.ic_roi[0], 0)} a ${pct(x.ic_roi[1], 0)})` : "") : "—"}</td></tr>`;
+  const reglaSim = S ? `<div class="panel"><div class="ph"><h2>La regla de producción en la simulación</h2><span class="note">ajuste: hasta el ${fechaTxt(S.inicio_prueba)} · prueba: desde ese día</span></div>
+  <div class="tw"><table><thead><tr><th>Periodo</th><th class="n">Eventos</th><th class="n">Log score regla / mercado</th><th class="n">Diferencia (IC 95 %)</th><th class="n">Entradas</th><th class="n">Ganancia</th><th class="n">Rendimiento (IC 95 %)</th></tr></thead><tbody>
+  ${blq("Ajuste (para elegir la regla)", S.ajuste)}${blq("Prueba (fuera de muestra)", S.prueba)}${Object.entries(S.prueba_por_corte || {}).map(([k, x]) => blq(`· prueba, ${nomC[k] || k}`, x)).join("")}
+  </tbody></table></div><p class="note pb">${esc((S.reglas || {}).ajuste || "")}</p></div>` : "";
+  return reglaSim + `<div class="panel"><div class="ph"><h2>Simulación con datos pasados: modelo frente al mercado</h2><span class="note">${fechaTxt(V.desde)} a ${fechaTxt(V.hasta)} · ${C.eventos_evaluados || 0} eventos en ${C.estaciones || 0} estaciones · calculada ${fh(B.generado)}</span></div>
   <div class="pb">
-    <p class="muted">Se tomó cada evento ya resuelto y se le preguntó al modelo lo que habría dicho con lo que se sabía en ese momento: pronósticos de esas fechas, METAR hasta el corte y calibración solo con los 45 días anteriores. Su predicción se comparó con el precio que tenía Polymarket en el mismo instante.</p>
+    <p class="muted">Se tomó cada evento ya resuelto y se le preguntó al modelo lo que habría dicho con lo que se sabía en ese momento: pronósticos de esas fechas, METAR publicados antes de la hora del precio y calibración solo con los 45 días anteriores. Su predicción se comparó con el precio que tenía Polymarket en ese mismo instante (historial a 10 minutos).</p>
     <ul class="veredicto">${(B.veredicto || []).map(v => `<li>${esc(v.texto)}</li>`).join("")}</ul>
     ${C.precio_incoherente ? `<p class="note">Quedaron fuera ${C.precio_incoherente} momentos en que el mercado no tenía precios negociables (sus intervalos no sumaban cerca de 1; un intervalo sin órdenes aparece a 0,5 en el historial)${(() => { const pt = C.por_tipo || {}, n = k => ((pt[k] || {}).precio_incoherente || 0), tot = k => Object.values(pt[k] || {}).reduce((a, b) => a + b, 0); const a = n("vispera_min") + n("mediodia_min"), b = tot("vispera_min") + tot("mediodia_min"); return b ? `: pasa sobre todo con las mínimas (${a} de ${b})` : ""; })()}.</p>` : ""}
   </div>
@@ -563,7 +579,7 @@ function simulacionHTML() {
   <div class="tw"><table><thead><tr><th>Entradas simuladas</th><th class="n">Entradas</th><th class="n">Acertadas</th><th class="n">Ganancia</th><th class="n">Rendimiento (IC 95 %)</th><th class="n">Sin spread ni comisión</th><th class="n">Frenadas por salvaguardas</th></tr></thead><tbody>
   ${filasO.map(o => `<tr><td>${nomC[o.corte]} · ${nomT[o.tipo]}</td><td class="n">${o.n}</td><td class="n">${o.aciertos} (${pct(o.aciertos / o.n, 0)})</td><td class="n ${cls(o.pnl)}">${o.pnl > 0 ? "+" : ""}${usd(o.pnl)}</td><td class="n">${pct(o.roi, 1)}${icRoi(o)}</td><td class="n ${cls(o.pnl_medio)}">${o.pnl_medio > 0 ? "+" : ""}${usd(o.pnl_medio)}</td><td class="n">${o.bloqueadas}</td></tr>`).join("") || `<tr><td colspan="7" class="empty">El modelo no habría marcado ninguna entrada.</td></tr>`}
   </tbody></table></div>
-  <div class="pb"><div class="ph" style="padding:0"><h3>Ganancia acumulada de las entradas simuladas</h3><div class="legend"><span><i style="background:var(--model)"></i>Víspera</span><span><i style="background:var(--corte2)"></i>Mismo día</span></div></div><div id="ch-bt"></div>
+  <div class="pb"><div class="ph" style="padding:0"><h3>Ganancia acumulada de las entradas simuladas</h3><div class="legend"><span><i style="background:var(--model)"></i>Víspera</span><span><i style="background:var(--corte2)"></i>Mismo día 12:00</span></div></div><div id="ch-bt"></div>
   <details><summary class="note">Por estación</summary><div class="tw"><table><thead><tr><th>Estación</th><th class="n">Eventos</th><th class="n">Diferencia log score</th><th class="n">Entradas</th><th class="n">Ganancia</th></tr></thead><tbody>
   ${(B.estaciones || []).map(e => `<tr><td>${esc(e.ciudad)} <span class="note">${esc(e.icao)}</span></td><td class="n">${e.n}</td><td class="n">${sgn(e.dif)}</td><td class="n">${e.ops}</td><td class="n ${cls(e.pnl)}">${e.pnl > 0 ? "+" : ""}${usd(e.pnl)}</td></tr>`).join("")}
   </tbody></table></div></details>
@@ -592,7 +608,7 @@ function vValidacion() {
   const B = D.backtest, el = $("#ch-bt");
   if (B && el) {
     const X = d => +new Date(d + "T12:00:00Z");
-    timeChart(el, [["vispera", "Víspera", "var(--model)"], ["mediodia", "Mismo día", "var(--corte2)"]]
+    timeChart(el, [["vispera", "Víspera", "var(--model)"], ["mediodia", "Mismo día 12:00", "var(--corte2)"]]
       .map(([k, n, c]) => ({name: n, color: c, pts: ((B.curva || {})[k] || []).map(([d, y]) => ({x: X(d), y}))})).filter(s => s.pts.length),
       {ref: 0, refLabel: "sin ganancia", fy: v => usd(v), etiquetas: true, label: "Ganancia acumulada de las entradas simuladas", vacio: "Sin entradas simuladas."});
   }

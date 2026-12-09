@@ -448,6 +448,85 @@ def simular_evento(est: Estacion, ev: dict, precios: dict, spreads: list, fee: e
     return filas
 
 
+# ============================================================================== estrategia en producción
+
+
+HORA_CORTE = {c: (hh if dd == 0 else None) for c, dd, hh in CORTES}
+
+
+def entradas_estrategia(filas: list[dict], est, spreads: list, fee: evm.FeeModel) -> tuple[list[dict], list[dict]]:
+    """Aplica las reglas de producción (estrategia.py) a las filas: (entradas, eventos-corte evaluados)."""
+    from .estrategia import coherente, decide, mezclar
+    ents, evaluadas = [], []
+    for f in filas:
+        if f.get("estado") != "ok" or f["tipo"] not in est.tipos or f.get("plazo") not in est.plazos:
+            continue
+        hh = HORA_CORTE.get(f["corte"])
+        if hh is None or not est.hora_desde <= hh < est.hora_hasta or not coherente(f["mercado"], est):
+            continue
+        p, idx = f["mercado"], f["idx"]
+        qb = mezclar(f["q"], p, est.peso_modelo)
+        m = np.clip(np.asarray(p, dtype=float), EPS, 1.0)
+        m = m / m.sum()
+        evaluadas.append({"fecha": f["fecha"], "corte": f["corte"], "log_mezcla": -math.log(max(float(qb[idx]), EPS)),
+                          "log_mercado": -math.log(max(float(m[idx]), EPS)), "log_modelo": f["log_modelo"]})
+        for i in range(len(p)):
+            for lado in est.lados:
+                qq = float(qb[i]) if lado == "YES" else 1.0 - float(qb[i])
+                mid = float(p[i]) if lado == "YES" else 1.0 - float(p[i])
+                if not 0.0 < mid < 1.0:
+                    continue
+                h = medio_spread(spreads, mid)
+                ask = min(0.999, round(mid + h, 4))
+                fps = fee.per_share(ask)
+                entra, ev = decide(qq, mid, ask, fps, 2 * h, est)
+                if not entra:
+                    continue
+                gana = (i == idx) == (lado == "YES")
+                acc = PARAMS.stake_usd / ask
+                ents.append({"fecha": f["fecha"], "corte": f["corte"], "icao": f["icao"], "i": i, "lado": lado, "precio": ask, "q": round(qq, 4), "ev": round(ev, 4), "gana": gana,
+                             "pnl": round(acc * (1.0 if gana else 0.0) - acc * (ask + fps), 4)})
+    return ents, evaluadas
+
+
+def resumen_estrategia(filas: list[dict], est, spreads: list, fee: evm.FeeModel, inicio_prueba: str) -> dict:
+    """Resultados de la estrategia de producción, separados en ajuste (antes) y prueba (después de inicio_prueba)."""
+    ents, evals = entradas_estrategia(filas, est, spreads, fee)
+
+    def bloque(es, ev):
+        out = {"eventos": len(ev)}
+        if ev:
+            out.update({"log_mezcla": round(float(np.mean([e["log_mezcla"] for e in ev])), 4),
+                        "log_mercado": round(float(np.mean([e["log_mercado"] for e in ev])), 4),
+                        "log_modelo": round(float(np.mean([e["log_modelo"] for e in ev])), 4)})
+            lo, hi = _bootstrap(_pares_por_dia(ev, lambda e: e["log_mezcla"] - e["log_mercado"]))
+            out["dif_mezcla_mercado"] = round(out["log_mezcla"] - out["log_mercado"], 4)
+            out["ic_dif"] = [lo, hi]
+        if es:
+            inv = PARAMS.stake_usd * len(es)
+            lo, hi = _bootstrap(_pares_por_dia(es, lambda e: e["pnl"]), escala=PARAMS.stake_usd)
+            out.update({"entradas": len(es), "aciertos": sum(e["gana"] for e in es), "invertido": round(inv, 2),
+                        "pnl": round(sum(e["pnl"] for e in es), 2), "roi": round(sum(e["pnl"] for e in es) / inv, 4),
+                        "ic_roi": [lo, hi], "dias": len({e["fecha"] for e in es})})
+        else:
+            out.update({"entradas": 0})
+        return out
+
+    aj = [e for e in ents if e["fecha"] < inicio_prueba]
+    pr = [e for e in ents if e["fecha"] >= inicio_prueba]
+    por_corte = {c: bloque([e for e in pr if e["corte"] == c], [v for v in evals if v["fecha"] >= inicio_prueba and v["corte"] == c])
+                 for c in sorted({e["corte"] for e in evals})}
+    acc, curva = 0.0, []
+    for d in sorted({e["fecha"] for e in ents}):
+        acc += sum(e["pnl"] for e in ents if e["fecha"] == d)
+        curva.append([d, round(acc, 2)])
+    return {"reglas": est.resumen(), "inicio_prueba": inicio_prueba,
+            "ajuste": bloque(aj, [v for v in evals if v["fecha"] < inicio_prueba]),
+            "prueba": bloque(pr, [v for v in evals if v["fecha"] >= inicio_prueba]),
+            "prueba_por_corte": por_corte, "curva": curva,
+            "por_lado": {l: bloque([e for e in pr if e["lado"] == l], []) for l in est.lados}}
+
+
 # ============================================================================== resumen
 
 
@@ -701,6 +780,9 @@ def ejecutar(dias: int = 60, hasta: date | None = None, solo_simular: bool = Fal
             "fuentes": {t: sum(1 for e in eventos if tipo_fuente(e["fuente"]) == t) for t in ("aviationweather", "weather.gov", "wunderground", "otra")},
             "errores": errores[:50], "n_errores": len(errores), "duracion_min": round((time.monotonic() - t_ini) / 60, 1)}
     resumen = resumir(filas, meta)
+    from .estrategia import ESTRATEGIA
+    inicio_prueba = (hasta - timedelta(days=max(7, dias // 3) - 1)).isoformat()
+    resumen["estrategia"] = resumen_estrategia(filas, ESTRATEGIA, spreads, fee, inicio_prueba)
     SALIDA.mkdir(parents=True, exist_ok=True)
     escribir_json(SALIDA / "resumen.json", resumen, indent=1)
     with gzip.open(SALIDA / "eventos.jsonl.gz", "wt", encoding="utf-8") as f:
