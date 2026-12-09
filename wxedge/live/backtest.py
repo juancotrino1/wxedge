@@ -33,7 +33,6 @@ import numpy as np
 
 from .. import ev as evm
 from ..contracts import bracket_index, parse_bracket
-from ..metar import parse_metar
 from . import model, obs, polymarket, weather
 from .config import CLOB, DATA, GAMMA, IEM_ASOS, MODEL_VERSION, OM_PREVIOUS, PARAMS, ROOT, TAG_DAILY_TEMPERATURE
 from .http import Http, HttpError
@@ -180,20 +179,7 @@ def _previous_tramo(http: Http, st: dict, a: date, b: date) -> dict:
 
 
 def _metar_tramo(http: Http, icao: str, a: date, b: date) -> list[list[str]]:
-    http.pace("iem", 6.0)
-    fin = b + timedelta(days=1)
-    txt = http.get(IEM_ASOS, params=[
-        ("station", weather.iem_id(icao)), ("data", "metar"),
-        ("year1", a.year), ("month1", a.month), ("day1", a.day),
-        ("year2", fin.year), ("month2", fin.month), ("day2", fin.day),
-        ("tz", "Etc/UTC"), ("format", "onlycomma"), ("latlon", "no"), ("missing", "M"),
-        ("trace", "T"), ("direct", "no"), ("report_type", "3")], expect="text", timeout=180)
-    filas = []
-    for row in csv.DictReader(io.StringIO(txt)):
-        raw = (row.get("metar") or "").strip()
-        if raw and raw != "M" and row.get("valid"):
-            filas.append([row["valid"], raw])
-    return filas
+    return weather.metar_iem_filas(http, icao, a, b + timedelta(days=1), timeout=180)
 
 
 def _nbs_tramo(http: Http, icao: str, a: date, b: date) -> list[list]:
@@ -203,17 +189,21 @@ def _nbs_tramo(http: Http, icao: str, a: date, b: date) -> list[list]:
     return [[iso(f["runtime"]), iso(f["ftime"]), f["txn"], f["xnd"]] for f in filas]
 
 
+CARPETA = {"prev": "prev", "metar": "metar2", "nbs": "nbs"}  # metar2: con los informes de media hora
+
+
 def datos_estacion(http: Http, icao: str, st: dict, desde: date, hasta: date, hoy: date, es_eeuu: bool) -> dict:
     """Pronósticos pasados, METAR y NBS de la estación, por tramos de 30 días (los tramos cerrados se guardan)."""
     out = {"prev": {"t": [], "d1": {}, "d2": {}}, "metar": [], "nbs": [], "errores": []}
-    for a, b in _tramos(desde, hasta):
-        cerrado = b < hoy - timedelta(days=2)
+    for a, b0 in _tramos(desde, hasta):
+        b = min(b0, hasta)  # Open-Meteo rechaza fechas futuras lejanas
+        cerrado = b0 < hoy - timedelta(days=2)
         for clave, fn, aplica in (("prev", lambda: _previous_tramo(http, st, a, b), True),
                                   ("metar", lambda: _metar_tramo(http, icao, a, b), True),
                                   ("nbs", lambda: _nbs_tramo(http, icao, a, b), es_eeuu)):
             if not aplica:
                 continue
-            f = CACHE / clave / icao / f"{a.isoformat()}.json"
+            f = CACHE / CARPETA[clave] / icao / f"{a.isoformat()}.json"
             v = _leer(f) if cerrado else None
             if v is None:
                 try:
@@ -286,19 +276,8 @@ class Estacion:
         self.prev = {"t": prev["t"], "d1": {m: [np.nan if x is None else x for x in s] for m, s in prev["d1"].items()},
                      "d2": {m: [np.nan if x is None else x for x in s] for m, s in prev["d2"].items()}}
         self.det = {"t": self.prev["t"], "modelos": self.prev["d1"]}
-        vistos, lst = set(), []
-        for valid, raw in datos["metar"]:
-            if (valid, raw) in vistos:
-                continue
-            vistos.add((valid, raw))
-            try:
-                vt = datetime.strptime(valid, "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
-            except ValueError:
-                continue
-            o = parse_metar(raw, vt)
-            if o is not None:
-                lst.append(o)
-        lst.sort(key=lambda o: o.obs_time_utc)
+        filas = list({(v, r): None for v, r in datos["metar"]})
+        lst = weather.obs_de_filas([list(x) for x in filas])
         self.metar = lst
         self.t_metar = [o.obs_time_utc.timestamp() for o in lst]
         self.nbs = [{"runtime": datetime.fromisoformat(r[0].replace("Z", "+00:00")),
@@ -378,6 +357,12 @@ def simular_evento(est: Estacion, ev: dict, precios: dict, spreads: list, fee: e
         edad = (precios or {}).get("edad_h", {}).get(corte)
         if not p or any(x is None for x in p) or any(e is None or e > 6 for e in edad):
             filas.append({**base, "estado": "sin_precio"})
+            continue
+        # Un intervalo sin órdenes aparece a 0,5 en el historial: si los precios no suman cerca de 1, el
+        # mercado no era negociable en ese momento y compararse con él no dice nada.
+        suma = float(sum(p))
+        if not 0.9 <= suma <= 1.15:
+            filas.append({**base, "estado": "precio_incoherente", "suma": round(suma, 3)})
             continue
         ext_det = {m: weather.extremo_det(est.det, m, ini, fin, tipo) for m in est.det["modelos"]}
         if est.nbs:
@@ -543,12 +528,14 @@ def resumir(filas: list[dict], meta: dict) -> dict:
         a = acuerdo.setdefault(f["fuente"], {"n": 0, "coinciden": 0})
         a["n"] += 1
         a["coinciden"] += f["metar"] == f["ganador"]
-    cuenta = {}
+    cuenta, por_tipo = {}, {}
     for f in filas:
         cuenta[f["estado"]] = cuenta.get(f["estado"], 0) + 1
+        t = por_tipo.setdefault(f"{f['corte']}_{f['tipo']}", {})
+        t[f["estado"]] = t.get(f["estado"], 0) + 1
     return {**meta, "generado": iso(datetime.now(timezone.utc)), "version_modelo": MODEL_VERSION,
             "cobertura": {"filas": len(filas), **cuenta, "eventos": len({f["evento"] for f in filas}),
-                          "eventos_evaluados": len({f["evento"] for f in ok}), "estaciones": len(est)},
+                          "eventos_evaluados": len({f["evento"] for f in ok}), "estaciones": len(est), "por_tipo": por_tipo},
             "acuerdo_metar_oficial": acuerdo, "puntajes": puntajes, "operaciones": operaciones, "curva": curva,
             "estaciones": estaciones, "veredicto": veredicto(puntajes, operaciones)}
 
@@ -658,7 +645,7 @@ def ejecutar(dias: int = 60, hasta: date | None = None, solo_simular: bool = Fal
             datos[k] = {"prev": {"t": [], "d1": {}, "d2": {}}, "metar": [], "nbs": []}
             for a, _ in _tramos(cal_desde, hasta + timedelta(days=1)):
                 for clave in ("prev", "metar", "nbs"):
-                    v = _leer(CACHE / clave / k / f"{a.isoformat()}.json")
+                    v = _leer(CACHE / CARPETA[clave] / k / f"{a.isoformat()}.json")
                     if v is None:
                         continue
                     if clave == "prev":

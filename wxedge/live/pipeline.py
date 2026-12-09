@@ -23,7 +23,7 @@ from .http import Http, HttpError
 from .store import MetarStore, agregar_jsonl, escribir_json, leer_json
 
 Z = 1.2816  # cuantil 90 % unilateral
-CAL_VERSION = 2  # 2: v1 + filtro de picos METAR + errores recortados
+CAL_VERSION = 3  # 2: v1 + filtro de picos METAR + errores recortados; 3: METAR de media hora de IEM
 
 
 def iso(d: datetime) -> str:

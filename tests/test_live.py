@@ -564,3 +564,26 @@ def test_backtest_sin_mirar_el_futuro():
     assert c1 and json.dumps(c1, sort_keys=True) == json.dumps(c2, sort_keys=True)
     c3 = bt.Estacion("KLGA", st, alterado).calibracion(D + timedelta(days=3))
     assert json.dumps(c3, sort_keys=True) != json.dumps(c1, sort_keys=True)
+
+
+def test_metar_media_hora_de_iem():
+    """IEM marca como especiales los METAR de media hora: se recuperan por el horario de la estación."""
+    from wxedge.live import weather
+    base = datetime(2026, 11, 1, tzinfo=timezone.utc)
+    filas = []
+    for h in range(48):
+        for mm in (20, 50):  # estación europea: cada 30 minutos
+            t = base + timedelta(hours=h, minutes=mm)
+            filas.append([t.strftime("%Y-%m-%d %H:%M"), f"EGLC {t:%d%H%M}Z 27010KT 9999 FEW030 10/05 Q1015"])
+    t = base + timedelta(hours=5, minutes=7)
+    filas.append([t.strftime("%Y-%m-%d %H:%M"), f"EGLC {t:%d%H%M}Z 27025G40KT 3000 TSRA 12/05 Q1012"])
+    obs = weather.obs_de_filas(filas)
+    assert sum(o.report_type == "METAR" for o in obs) == 96 and [o.obs_time_utc.minute for o in obs if o.report_type == "SPECI"] == [7]
+    # estación de EE. UU.: rutinario a :51 y especiales sueltos
+    filas = [[(base + timedelta(hours=h, minutes=51)).strftime("%Y-%m-%d %H:%M"),
+              f"KLGA {(base + timedelta(hours=h, minutes=51)):%d%H%M}Z 29010KT 10SM FEW060 08/01 A2981 RMK AO2 T00830011"] for h in range(48)]
+    for mm in (13, 37):
+        t = base + timedelta(hours=7, minutes=mm)
+        filas.append([t.strftime("%Y-%m-%d %H:%M"), f"KLGA {t:%d%H%M}Z 29010KT 2SM BR 09/08 A2981 RMK AO2 T00900080"])
+    obs = weather.obs_de_filas(filas)
+    assert sum(o.report_type == "SPECI" for o in obs) == 2 and sum(o.report_type == "METAR" for o in obs) == 48

@@ -14,6 +14,8 @@ Formatos verificados el 7-dic-2026:
 from __future__ import annotations
 
 import csv
+from dataclasses import replace
+from collections import Counter
 import io
 import math
 import re
@@ -156,29 +158,60 @@ def iem_id(icao: str) -> str:
     return icao[1:] if len(icao) == 4 and icao.startswith("K") else icao
 
 
-def metar_iem(http: Http, icao: str, desde: date, hasta: date, ref: datetime) -> list[MetarObs]:
-    """METAR rutinarios históricos (report_type=3) desde IEM."""
+def marcar_especiales(obs: list[MetarObs]) -> list[MetarObs]:
+    """Marca SPECI los informes fuera del horario fijo de la estación.
+
+    IEM separa «rutinarios» (tipo 3) de «especiales» (tipo 4) con un solo minuto de corte por hora, así que
+    en las estaciones que informan cada 30 minutos (casi todas fuera de EE. UU.) la mitad de sus METAR
+    quedan como especiales. Aquí se decide por el horario propio de la estación: son rutinarios los informes
+    en los minutos que se repiten en al menos el 25 % de las horas (±1 minuto); los demás se tratan como SPECI,
+    igual que el sistema hace con los datos de AWC.
+    """
+    if not obs:
+        return obs
+    horas = {o.obs_time_utc.replace(minute=0, second=0, microsecond=0) for o in obs}
+    cuenta = Counter(o.obs_time_utc.minute for o in obs if o.report_type != "SPECI")
+    fijos = {m for m, c in cuenta.items() if c >= 0.25 * len(horas)}
+    validos = {(m + d) % 60 for m in fijos for d in (-1, 0, 1)}
+    return [o if o.report_type == "SPECI" or o.obs_time_utc.minute in validos else replace(o, report_type="SPECI") for o in obs]
+
+
+def metar_iem_filas(http: Http, icao: str, desde: date, hasta: date, timeout: float = 120) -> list[list[str]]:
+    """[valid, crudo] de IEM con informes rutinarios y especiales (tipos 3 y 4)."""
     http.pace("iem", 6.0)
     txt = http.get(IEM_ASOS, params=[
         ("station", iem_id(icao)), ("data", "metar"),
         ("year1", desde.year), ("month1", desde.month), ("day1", desde.day),
         ("year2", hasta.year), ("month2", hasta.month), ("day2", hasta.day),
         ("tz", "Etc/UTC"), ("format", "onlycomma"), ("latlon", "no"), ("missing", "M"),
-        ("trace", "T"), ("direct", "no"), ("report_type", "3")], expect="text", timeout=60)
-    obs = []
+        ("trace", "T"), ("direct", "no"), ("report_type", "3"), ("report_type", "4")], expect="text", timeout=timeout)
+    filas, vistos = [], set()
     for row in csv.DictReader(io.StringIO(txt)):
         raw = (row.get("metar") or "").strip()
         valid = row.get("valid") or ""
-        if not raw or raw == "M":
-            continue
+        if raw and raw != "M" and valid and (valid, raw) not in vistos:
+            vistos.add((valid, raw))
+            filas.append([valid, raw])
+    return filas
+
+
+def obs_de_filas(filas: list[list[str]]) -> list[MetarObs]:
+    obs = []
+    for valid, raw in filas:
         try:
             vt = datetime.strptime(valid, "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
         except ValueError:
-            vt = ref
+            continue
         o = parse_metar(raw, vt)
         if o is not None:
             obs.append(o)
-    return obs
+    obs.sort(key=lambda o: o.obs_time_utc)
+    return marcar_especiales(obs)
+
+
+def metar_iem(http: Http, icao: str, desde: date, hasta: date, ref: datetime) -> list[MetarObs]:
+    """METAR históricos desde IEM; los que no siguen el horario fijo de la estación quedan como SPECI."""
+    return obs_de_filas(metar_iem_filas(http, icao, desde, hasta, timeout=90))
 
 
 # ------------------------------------------------------------------------------ v1: deterministas y NBS
