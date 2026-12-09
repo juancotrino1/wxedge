@@ -621,6 +621,7 @@ def test_regla_de_produccion():
     t = c.papel[0]
     assert t["label"] == "50-51°F" and t["lado"] == "YES" and t["precio_medio"] == 0.26
     assert c.predicciones["E"]["q_mezcla"][3] > 0.26 + c.est.ev_min
+    assert c.cerca and all(x["falta"] >= 0 for x in c.cerca) and c.cerca == sorted(c.cerca, key=lambda x: x["falta"])
     # fuera de la ventana (7:00 local) no hay entradas
     c.ahora = datetime(2026, 12, 10, 12, 0, tzinfo=timezone.utc)
     c.papel = []

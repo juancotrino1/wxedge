@@ -155,7 +155,8 @@ def _ahora(c) -> dict:
         (out if f["nivel"].startswith("candidata") else vig).append(fila)
     out.sort(key=lambda x: -x["puntaje"])
     vig.sort(key=lambda x: -x["puntaje"])
-    return {"entradas": out, "vigilar": vig[:40], "caja": round(c.caja(), 2), "caja_pasiva": round(c.caja(pasiva=True), 2)}
+    return {"entradas": out, "vigilar": vig[:40], "cerca": c.cerca, "caja": round(c.caja(), 2),
+            "caja_pasiva": round(c.caja(pasiva=True), 2)}
 
 
 def _capital(c) -> dict:

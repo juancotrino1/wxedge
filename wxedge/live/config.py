@@ -35,7 +35,7 @@ USER_AGENT = "wxedge/0.2 (investigacion personal; github)"
 @dataclass(frozen=True)
 class Params:
     # Universo
-    max_estaciones: int = 30          # estaciones con modelo, por volumen de sus eventos
+    max_estaciones: int = 50          # todas las ciudades con mercados de máxima (la simulación cubrió las 48)
     dias_adelante: int = 3            # eventos hasta hoy + 3 días (hora local)
     dias_seguimiento: int = 4         # días tras el cierre para esperar la resolución oficial
     # Pronósticos

@@ -339,6 +339,10 @@ function vAhora() {
     <div class="hero-btns">${soporta ? `<button class="btn" id="btn-avisos">${activos ? "🔔 Avisos activados · desactivar" : "🔔 Avisarme de entradas y resultados"}</button><span class="note">${activos ? "Llegan mientras esta página siga abierta." : ""}</span>` : ""}</div>
   </div>
   <div class="cards">${lista.map(x => tarjeta(x, recientes.has(x.clave))).join("") || (((D.estrategia || {}).aprobacion || {}).opera ? `<div class="empty panel">Ahora mismo ningún mercado cumple la regla. Cuando alguno la cumpla aparecerá aquí y se registrará solo en «Registro».</div>` : "")}</div>
+  ${(A.cerca || []).length ? `<details class="panel"><summary class="ph"><h2>Lo más cerca de cumplir la regla ahora</h2><span class="note">no son entradas: les falta margen</span></summary>
+  <div class="tw"><table><thead><tr><th>Mercado</th><th>Lado</th><th class="n">Precio de compra</th><th class="n">Probabilidad de la regla</th><th class="n">Le falta por acción</th><th>Hora local</th></tr></thead><tbody>
+  ${A.cerca.map(x => `<tr><td>${esc(x.ciudad)} · <span class="mono">${esc(x.label)}</span></td><td class="mono">${x.lado === "YES" ? "SÍ" : "NO"}</td><td class="n">${fmt(x.precio, 3)}</td><td class="n">${pct(x.q, 1)}</td><td class="n">${x.bloqueo ? esc(x.bloqueo) : `${(x.falta * 100).toFixed(1)} ¢`}</td><td>${esc(x.hora_local)}</td></tr>`).join("")}
+  </tbody></table></div><p class="note pb">Para entrar, la probabilidad de la regla menos el precio de compra y la comisión tiene que dejar al menos ${Math.round((((D.estrategia || {}).reglas || {}).ev_min || 0.03) * 100)} centavos por acción, también en el escenario prudente. Mientras falte, no se registra nada.</p></details>` : ""}
   ${ent.length > 12 ? `<p><button class="btn" id="btn-todas">${verTodas ? "Ver solo las 12 mejores" : `Ver las ${ent.length} entradas`}</button></p>` : ""}
 `;
   const b = $("#btn-avisos");

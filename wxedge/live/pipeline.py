@@ -82,6 +82,7 @@ class Ciclo:
         self.punto_capital: dict | None = None
         self.resumen_ordenes: dict = {}
         self.registro_orden: dict = {}
+        self.cerca: list = []
         self.est = estm.ESTRATEGIA
         self.aprobacion = estm.aprobacion(leer_json(DATA / "backtest" / "resumen.json", None), self.est)
         self._migrar_estrategia()
@@ -555,7 +556,7 @@ class Ciclo:
         est = self.est
         self.seg_stats = self.segmentos()
         fee = evm.FeeModel(self.p.fee_rate)
-        candidatas = []
+        candidatas, cerca = [], []
         for eid, d in self.predicciones.items():
             e, pred, fin = d["evento"], d["pred"], d["fin"]
             st = self.estaciones[e.icao]
@@ -589,7 +590,17 @@ class Ciclo:
                         continue
                     mid_lado = float(precios[i]) if lado == "YES" else 1.0 - float(precios[i])
                     entra, _ = estm.decide(qq, mid_lado, ev_.fill.avg_price, ev_.fee_per_share, ev_.spread, est)
-                    if not entra or picos_cambian or not calibrada or not ev_.fill.complete:
+                    bloqueo = ("dato METAR sospechoso" if picos_cambian else "estación sin calibrar" if not calibrada
+                               else "no hay $10 disponibles en el libro" if not ev_.fill.complete else None)
+                    if not entra or bloqueo:
+                        # lo más cerca de cumplir la regla: cuánto falta por acción (solo informativo)
+                        if est.precio_min <= mid_lado <= est.precio_max and (ev_.spread is None or ev_.spread <= est.max_spread):
+                            costo = ev_.fill.avg_price + ev_.fee_per_share
+                            falta = max(est.ev_min - ev_.ev_net, costo - qb_, 0.0)
+                            cerca.append({"ciudad": e.ciudad, "icao": e.icao, "label": m.label, "lado": lado,
+                                          "precio": r4(ev_.fill.avg_price), "q": r4(qq), "q_modelo": r4(float(pred.probs[i]) if lado == "YES" else 1.0 - float(pred.probs[i])),
+                                          "p_mercado": r4(mid_lado), "falta": round(falta, 4), "bloqueo": bloqueo if entra else None,
+                                          "hora_local": local.strftime("%H:%M")})
                         continue
                     q_mod = float(pred.probs[i]) if lado == "YES" else 1.0 - float(pred.probs[i])
                     fila = {
@@ -608,6 +619,8 @@ class Ciclo:
                     filas.append(fila)
                     candidatas.append((fila["puntaje"], fila, e, ev_, asks))
             d["evaluaciones"] = filas
+        cerca.sort(key=lambda x: x["falta"])
+        self.cerca = cerca[:8]
         if not self.aprobacion.get("opera"):
             candidatas = []  # regla descartada o sin evaluar: ni en «Ahora» ni en papel
         self.senales = [c[1] for c in candidatas]
