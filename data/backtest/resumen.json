@@ -1,0 +1,1173 @@
+{
+ "ventana": {
+  "desde": "2026-10-09",
+  "hasta": "2026-12-07",
+  "dias": 60
+ },
+ "cortes": {
+  "vispera": "día anterior 22:00 hora local",
+  "mediodia": "mismo día 12:00 hora local"
+ },
+ "spreads": [
+  [
+   0.01,
+   0.0035,
+   6322
+  ],
+  [
+   0.03,
+   0.01,
+   5434
+  ],
+  [
+   0.06,
+   0.029,
+   4364
+  ],
+  [
+   0.1,
+   0.02,
+   2557
+  ],
+  [
+   0.2,
+   0.025,
+   3787
+  ],
+  [
+   0.35,
+   0.025,
+   5369
+  ],
+  [
+   0.501,
+   0.03,
+   5653
+  ]
+ ],
+ "comision": 0.01,
+ "stake": 10.0,
+ "fuentes": {
+  "aviationweather": 3856,
+  "weather.gov": 280,
+  "wunderground": 28,
+  "otra": 0
+ },
+ "errores": [
+  "prev CYYZ 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\",\"error\":true}",
+  "prev EDDM 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"error\":true,\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\"}",
+  "prev EFHK 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"error\":true,\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\"}",
+  "prev EGLC 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"error\":true,\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\"}",
+  "prev EHAM 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"error\":true,\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\"}",
+  "prev EPWA 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\",\"error\":true}",
+  "prev FACT 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"error\":true,\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\"}",
+  "prev KATL 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\",\"error\":true}",
+  "prev KAUS 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"error\":true,\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\"}",
+  "prev KDAL 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\",\"error\":true}",
+  "prev KDEN 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\",\"error\":true}",
+  "prev KHOU 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\",\"error\":true}",
+  "prev KLAX 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\",\"error\":true}",
+  "prev KLGA 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"error\":true,\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\"}",
+  "prev KMIA 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\",\"error\":true}",
+  "prev KORD 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"error\":true,\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\"}",
+  "prev KSEA 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"error\":true,\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\"}",
+  "prev KSFO 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\",\"error\":true}",
+  "prev LEMD 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\",\"error\":true}",
+  "prev LFPB 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"error\":true,\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\"}",
+  "prev LFPG 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"error\":true,\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\"}",
+  "prev LIMC 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"error\":true,\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\"}",
+  "prev LLBG 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\",\"error\":true}",
+  "prev LTAC 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"error\":true,\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\"}",
+  "prev LTFM 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"error\":true,\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\"}",
+  "prev MMMX 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\",\"error\":true}",
+  "prev MPMG 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\",\"error\":true}",
+  "prev NZWN 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\",\"error\":true}",
+  "prev OEJN 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\",\"error\":true}",
+  "prev OPKC 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\",\"error\":true}",
+  "prev RCSS 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\",\"error\":true}",
+  "prev RJTT 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"error\":true,\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\"}",
+  "prev RKPK 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\",\"error\":true}",
+  "prev RKSI 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\",\"error\":true}",
+  "prev RPLL 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"error\":true,\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\"}",
+  "prev SAEZ 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\",\"error\":true}",
+  "prev SBGR 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"error\":true,\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\"}",
+  "prev UUWW 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"error\":true,\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\"}",
+  "prev VILK 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"error\":true,\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\"}",
+  "prev WMKK 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"error\":true,\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\"}",
+  "prev WSSS 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"error\":true,\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\"}",
+  "prev ZBAA 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\",\"error\":true}",
+  "prev ZGGG 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\",\"error\":true}",
+  "prev ZGSZ 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\",\"error\":true}",
+  "prev ZHHH 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"error\":true,\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\"}",
+  "prev ZSPD 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\",\"error\":true}",
+  "prev ZSQD 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"error\":true,\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\"}",
+  "prev ZUCK 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"error\":true,\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\"}",
+  "prev ZUUU 2026-11-30: previous-runs-api.open-meteo.com: HTTP 400: {\"error\":true,\"reason\":\"Parameter 'end_date' is out of allowed range from 2016-01-01 to 2026-12-24\"}"
+ ],
+ "n_errores": 49,
+ "duracion_min": 34.9,
+ "generado": "2026-12-09T01:07:59Z",
+ "version_modelo": "v1-mezcla",
+ "cobertura": {
+  "filas": 8328,
+  "ok": 7054,
+  "sin_modelo": 1274,
+  "eventos": 4164,
+  "eventos_evaluados": 3527,
+  "estaciones": 49
+ },
+ "acuerdo_metar_oficial": {
+  "weather.gov": {
+   "n": 280,
+   "coinciden": 254
+  },
+  "aviationweather": {
+   "n": 3849,
+   "coinciden": 3620
+  },
+  "wunderground": {
+   "n": 28,
+   "coinciden": 28
+  }
+ },
+ "puntajes": [
+  {
+   "corte": "vispera",
+   "tipo": "max",
+   "n": 1964,
+   "dias": 52,
+   "log_modelo": 1.4168,
+   "log_mercado": 1.182,
+   "dif": 0.2348,
+   "ic": [
+    0.2076,
+    0.2601
+   ],
+   "brier_modelo": 0.6956,
+   "brier_mercado": 0.6109,
+   "acierto_modelo": 0.4328,
+   "acierto_mercado": 0.5204
+  },
+  {
+   "corte": "vispera",
+   "tipo": "min",
+   "n": 1563,
+   "dias": 52,
+   "log_modelo": 1.4702,
+   "log_mercado": 1.9276,
+   "dif": -0.4574,
+   "ic": [
+    -0.493,
+    -0.4195
+   ],
+   "brier_modelo": 0.7191,
+   "brier_mercado": 0.8094,
+   "acierto_modelo": 0.3852,
+   "acierto_mercado": 0.3097
+  },
+  {
+   "corte": "vispera",
+   "tipo": "todos",
+   "n": 3527,
+   "dias": 52,
+   "log_modelo": 1.4405,
+   "log_mercado": 1.5124,
+   "dif": -0.0719,
+   "ic": [
+    -0.0942,
+    -0.0506
+   ],
+   "brier_modelo": 0.706,
+   "brier_mercado": 0.6989,
+   "acierto_modelo": 0.4117,
+   "acierto_mercado": 0.427
+  },
+  {
+   "corte": "mediodia",
+   "tipo": "max",
+   "n": 1964,
+   "dias": 52,
+   "log_modelo": 1.0444,
+   "log_mercado": 0.9603,
+   "dif": 0.0841,
+   "ic": [
+    0.0569,
+    0.1133
+   ],
+   "brier_modelo": 0.5597,
+   "brier_mercado": 0.5259,
+   "acierto_modelo": 0.5616,
+   "acierto_mercado": 0.584
+  },
+  {
+   "corte": "mediodia",
+   "tipo": "min",
+   "n": 1563,
+   "dias": 52,
+   "log_modelo": 0.841,
+   "log_mercado": 0.9057,
+   "dif": -0.0647,
+   "ic": [
+    -0.1554,
+    0.0327
+   ],
+   "brier_modelo": 0.3169,
+   "brier_mercado": 0.4323,
+   "acierto_modelo": 0.7857,
+   "acierto_mercado": 0.7959
+  },
+  {
+   "corte": "mediodia",
+   "tipo": "todos",
+   "n": 3527,
+   "dias": 52,
+   "log_modelo": 0.9543,
+   "log_mercado": 0.9361,
+   "dif": 0.0182,
+   "ic": [
+    -0.0304,
+    0.0684
+   ],
+   "brier_modelo": 0.4521,
+   "brier_mercado": 0.4844,
+   "acierto_modelo": 0.6609,
+   "acierto_mercado": 0.6779
+  }
+ ],
+ "operaciones": [
+  {
+   "corte": "vispera",
+   "tipo": "max",
+   "n": 5408,
+   "eventos": 1840,
+   "aciertos": 1639,
+   "invertido": 54080.0,
+   "pnl": -14982.08,
+   "roi": -0.277,
+   "ic_roi": [
+    -0.3563,
+    -0.1843
+   ],
+   "pnl_medio": -7335.33,
+   "bloqueadas": 707
+  },
+  {
+   "corte": "vispera",
+   "tipo": "min",
+   "n": 4800,
+   "eventos": 1418,
+   "aciertos": 3495,
+   "invertido": 48000.0,
+   "pnl": 6627.69,
+   "roi": 0.1381,
+   "ic_roi": [
+    0.0984,
+    0.1895
+   ],
+   "pnl_medio": 10695.43,
+   "bloqueadas": 6070
+  },
+  {
+   "corte": "vispera",
+   "tipo": "todos",
+   "n": 10208,
+   "eventos": 3258,
+   "aciertos": 5134,
+   "invertido": 102080.0,
+   "pnl": -8354.38,
+   "roi": -0.0818,
+   "ic_roi": [
+    -0.1337,
+    -0.0241
+   ],
+   "pnl_medio": 3360.1,
+   "bloqueadas": 6777
+  },
+  {
+   "corte": "mediodia",
+   "tipo": "max",
+   "n": 3480,
+   "eventos": 1582,
+   "aciertos": 1542,
+   "invertido": 34800.0,
+   "pnl": -155.58,
+   "roi": -0.0045,
+   "ic_roi": [
+    -0.0964,
+    0.0958
+   ],
+   "pnl_medio": 5084.36,
+   "bloqueadas": 1167
+  },
+  {
+   "corte": "mediodia",
+   "tipo": "min",
+   "n": 719,
+   "eventos": 362,
+   "aciertos": 517,
+   "invertido": 7190.0,
+   "pnl": 1454.73,
+   "roi": 0.2023,
+   "ic_roi": [
+    0.1281,
+    0.2778
+   ],
+   "pnl_medio": 2013.5,
+   "bloqueadas": 5272
+  },
+  {
+   "corte": "mediodia",
+   "tipo": "todos",
+   "n": 4199,
+   "eventos": 1944,
+   "aciertos": 2059,
+   "invertido": 41990.0,
+   "pnl": 1299.15,
+   "roi": 0.0309,
+   "ic_roi": [
+    -0.0465,
+    0.1166
+   ],
+   "pnl_medio": 7097.86,
+   "bloqueadas": 6439
+  }
+ ],
+ "curva": {
+  "vispera": [
+   [
+    "2026-10-09",
+    -158.76
+   ],
+   [
+    "2026-10-10",
+    -263.56
+   ],
+   [
+    "2026-10-11",
+    -289.36
+   ],
+   [
+    "2026-10-12",
+    -130.08
+   ],
+   [
+    "2026-10-13",
+    -189.47
+   ],
+   [
+    "2026-10-14",
+    -377.71
+   ],
+   [
+    "2026-10-15",
+    -434.73
+   ],
+   [
+    "2026-10-16",
+    -672.32
+   ],
+   [
+    "2026-10-17",
+    -763.0
+   ],
+   [
+    "2026-10-18",
+    -952.1
+   ],
+   [
+    "2026-10-19",
+    -1013.83
+   ],
+   [
+    "2026-10-20",
+    -1060.17
+   ],
+   [
+    "2026-10-21",
+    -1189.69
+   ],
+   [
+    "2026-10-22",
+    -1181.16
+   ],
+   [
+    "2026-10-23",
+    -1582.37
+   ],
+   [
+    "2026-10-24",
+    -1557.95
+   ],
+   [
+    "2026-10-25",
+    -1522.39
+   ],
+   [
+    "2026-10-26",
+    -1704.43
+   ],
+   [
+    "2026-10-27",
+    -337.89
+   ],
+   [
+    "2026-10-28",
+    -531.88
+   ],
+   [
+    "2026-10-29",
+    801.17
+   ],
+   [
+    "2026-10-30",
+    379.15
+   ],
+   [
+    "2026-10-31",
+    806.38
+   ],
+   [
+    "2026-11-01",
+    649.6
+   ],
+   [
+    "2026-11-02",
+    331.11
+   ],
+   [
+    "2026-11-03",
+    191.9
+   ],
+   [
+    "2026-11-04",
+    -266.97
+   ],
+   [
+    "2026-11-05",
+    -907.67
+   ],
+   [
+    "2026-11-06",
+    -1241.82
+   ],
+   [
+    "2026-11-07",
+    -1091.19
+   ],
+   [
+    "2026-11-08",
+    -1110.12
+   ],
+   [
+    "2026-11-09",
+    -1533.72
+   ],
+   [
+    "2026-11-10",
+    -1665.38
+   ],
+   [
+    "2026-11-11",
+    -1751.84
+   ],
+   [
+    "2026-11-12",
+    -1650.3
+   ],
+   [
+    "2026-11-13",
+    -2002.95
+   ],
+   [
+    "2026-11-14",
+    -2027.02
+   ],
+   [
+    "2026-11-15",
+    -2498.82
+   ],
+   [
+    "2026-11-16",
+    -2934.06
+   ],
+   [
+    "2026-11-17",
+    -3003.72
+   ],
+   [
+    "2026-11-18",
+    -3629.78
+   ],
+   [
+    "2026-11-19",
+    -4080.05
+   ],
+   [
+    "2026-11-20",
+    -4236.11
+   ],
+   [
+    "2026-11-21",
+    -4890.19
+   ],
+   [
+    "2026-11-22",
+    -5281.7
+   ],
+   [
+    "2026-11-23",
+    -5591.76
+   ],
+   [
+    "2026-11-24",
+    -6298.6
+   ],
+   [
+    "2026-11-25",
+    -6800.61
+   ],
+   [
+    "2026-11-26",
+    -7025.16
+   ],
+   [
+    "2026-11-27",
+    -7284.71
+   ],
+   [
+    "2026-11-28",
+    -7973.71
+   ],
+   [
+    "2026-11-29",
+    -8354.38
+   ]
+  ],
+  "mediodia": [
+   [
+    "2026-10-09",
+    -71.4
+   ],
+   [
+    "2026-10-10",
+    -127.12
+   ],
+   [
+    "2026-10-11",
+    -221.49
+   ],
+   [
+    "2026-10-12",
+    -221.14
+   ],
+   [
+    "2026-10-13",
+    -269.63
+   ],
+   [
+    "2026-10-14",
+    -286.4
+   ],
+   [
+    "2026-10-15",
+    -240.67
+   ],
+   [
+    "2026-10-16",
+    -262.71
+   ],
+   [
+    "2026-10-17",
+    -187.76
+   ],
+   [
+    "2026-10-18",
+    -300.06
+   ],
+   [
+    "2026-10-19",
+    -167.64
+   ],
+   [
+    "2026-10-20",
+    -176.54
+   ],
+   [
+    "2026-10-21",
+    -292.88
+   ],
+   [
+    "2026-10-22",
+    -430.42
+   ],
+   [
+    "2026-10-23",
+    -409.68
+   ],
+   [
+    "2026-10-24",
+    -173.5
+   ],
+   [
+    "2026-10-25",
+    548.89
+   ],
+   [
+    "2026-10-26",
+    488.78
+   ],
+   [
+    "2026-10-27",
+    647.08
+   ],
+   [
+    "2026-10-28",
+    745.85
+   ],
+   [
+    "2026-10-29",
+    663.59
+   ],
+   [
+    "2026-10-30",
+    458.51
+   ],
+   [
+    "2026-10-31",
+    243.16
+   ],
+   [
+    "2026-11-01",
+    273.41
+   ],
+   [
+    "2026-11-02",
+    167.29
+   ],
+   [
+    "2026-11-03",
+    171.78
+   ],
+   [
+    "2026-11-04",
+    -97.82
+   ],
+   [
+    "2026-11-05",
+    -244.32
+   ],
+   [
+    "2026-11-06",
+    -55.1
+   ],
+   [
+    "2026-11-07",
+    101.22
+   ],
+   [
+    "2026-11-08",
+    150.6
+   ],
+   [
+    "2026-11-09",
+    326.91
+   ],
+   [
+    "2026-11-10",
+    237.59
+   ],
+   [
+    "2026-11-11",
+    526.44
+   ],
+   [
+    "2026-11-12",
+    493.15
+   ],
+   [
+    "2026-11-13",
+    776.59
+   ],
+   [
+    "2026-11-14",
+    1534.97
+   ],
+   [
+    "2026-11-15",
+    1268.7
+   ],
+   [
+    "2026-11-16",
+    1108.29
+   ],
+   [
+    "2026-11-17",
+    1011.53
+   ],
+   [
+    "2026-11-18",
+    1117.96
+   ],
+   [
+    "2026-11-19",
+    956.86
+   ],
+   [
+    "2026-11-20",
+    1113.83
+   ],
+   [
+    "2026-11-21",
+    1242.84
+   ],
+   [
+    "2026-11-22",
+    2223.44
+   ],
+   [
+    "2026-11-23",
+    2124.27
+   ],
+   [
+    "2026-11-24",
+    1883.63
+   ],
+   [
+    "2026-11-25",
+    1896.05
+   ],
+   [
+    "2026-11-26",
+    1612.6
+   ],
+   [
+    "2026-11-27",
+    1398.31
+   ],
+   [
+    "2026-11-28",
+    1246.21
+   ],
+   [
+    "2026-11-29",
+    1299.15
+   ]
+  ]
+ },
+ "estaciones": [
+  {
+   "icao": "KSEA",
+   "ciudad": "Seattle",
+   "n": 204,
+   "dif": -0.408,
+   "pnl": 1249.91,
+   "ops": 355
+  },
+  {
+   "icao": "OEJN",
+   "ciudad": "Jeddah",
+   "n": 152,
+   "dif": -0.385,
+   "pnl": 88.26,
+   "ops": 236
+  },
+  {
+   "icao": "UUWW",
+   "ciudad": "Moscow",
+   "n": 152,
+   "dif": -0.346,
+   "pnl": -74.85,
+   "ops": 259
+  },
+  {
+   "icao": "RCSS",
+   "ciudad": "Taipei",
+   "n": 174,
+   "dif": -0.33,
+   "pnl": 671.32,
+   "ops": 288
+  },
+  {
+   "icao": "MMMX",
+   "ciudad": "Mexico City",
+   "n": 148,
+   "dif": -0.324,
+   "pnl": 667.61,
+   "ops": 276
+  },
+  {
+   "icao": "KLAX",
+   "ciudad": "Los Angeles",
+   "n": 148,
+   "dif": -0.322,
+   "pnl": -689.11,
+   "ops": 240
+  },
+  {
+   "icao": "ZGSZ",
+   "ciudad": "Shenzhen",
+   "n": 152,
+   "dif": -0.317,
+   "pnl": 436.61,
+   "ops": 258
+  },
+  {
+   "icao": "KDEN",
+   "ciudad": "Denver",
+   "n": 148,
+   "dif": -0.266,
+   "pnl": 1248.59,
+   "ops": 407
+  },
+  {
+   "icao": "CYYZ",
+   "ciudad": "Toronto",
+   "n": 172,
+   "dif": -0.246,
+   "pnl": 38.61,
+   "ops": 380
+  },
+  {
+   "icao": "KORD",
+   "ciudad": "Chicago",
+   "n": 172,
+   "dif": -0.237,
+   "pnl": -609.24,
+   "ops": 310
+  },
+  {
+   "icao": "KHOU",
+   "ciudad": "Houston",
+   "n": 148,
+   "dif": -0.224,
+   "pnl": 150.65,
+   "ops": 274
+  },
+  {
+   "icao": "ZGGG",
+   "ciudad": "Guangzhou",
+   "n": 118,
+   "dif": -0.199,
+   "pnl": 69.2,
+   "ops": 176
+  },
+  {
+   "icao": "KSFO",
+   "ciudad": "San Francisco",
+   "n": 116,
+   "dif": -0.189,
+   "pnl": -473.88,
+   "ops": 250
+  },
+  {
+   "icao": "ZSQD",
+   "ciudad": "Qingdao",
+   "n": 118,
+   "dif": -0.177,
+   "pnl": 311.47,
+   "ops": 197
+  },
+  {
+   "icao": "ZUCK",
+   "ciudad": "Chongqing",
+   "n": 118,
+   "dif": -0.174,
+   "pnl": -192.75,
+   "ops": 215
+  },
+  {
+   "icao": "ZUUU",
+   "ciudad": "Chengdu",
+   "n": 152,
+   "dif": -0.171,
+   "pnl": -219.92,
+   "ops": 359
+  },
+  {
+   "icao": "SBGR",
+   "ciudad": "Sao Paulo",
+   "n": 152,
+   "dif": -0.162,
+   "pnl": -1047.6,
+   "ops": 380
+  },
+  {
+   "icao": "RKPK",
+   "ciudad": "Busan",
+   "n": 118,
+   "dif": -0.139,
+   "pnl": -153.08,
+   "ops": 265
+  },
+  {
+   "icao": "KDAL",
+   "ciudad": "Dallas",
+   "n": 172,
+   "dif": -0.135,
+   "pnl": -742.18,
+   "ops": 344
+  },
+  {
+   "icao": "KAUS",
+   "ciudad": "Austin",
+   "n": 148,
+   "dif": -0.133,
+   "pnl": -775.82,
+   "ops": 285
+  },
+  {
+   "icao": "ZHHH",
+   "ciudad": "Wuhan",
+   "n": 118,
+   "dif": -0.121,
+   "pnl": -255.25,
+   "ops": 258
+  },
+  {
+   "icao": "EFHK",
+   "ciudad": "Helsinki",
+   "n": 152,
+   "dif": -0.107,
+   "pnl": 68.75,
+   "ops": 347
+  },
+  {
+   "icao": "FACT",
+   "ciudad": "Cape Town",
+   "n": 118,
+   "dif": -0.096,
+   "pnl": -194.57,
+   "ops": 304
+  },
+  {
+   "icao": "MPMG",
+   "ciudad": "Panama City",
+   "n": 74,
+   "dif": -0.089,
+   "pnl": 1059.15,
+   "ops": 161
+  },
+  {
+   "icao": "KATL",
+   "ciudad": "Atlanta",
+   "n": 172,
+   "dif": -0.035,
+   "pnl": -526.1,
+   "ops": 277
+  },
+  {
+   "icao": "LTFM",
+   "ciudad": "Istanbul",
+   "n": 118,
+   "dif": -0.019,
+   "pnl": -661.59,
+   "ops": 257
+  },
+  {
+   "icao": "VILK",
+   "ciudad": "Lucknow",
+   "n": 118,
+   "dif": 0.003,
+   "pnl": -297.29,
+   "ops": 218
+  },
+  {
+   "icao": "ZBAA",
+   "ciudad": "Beijing",
+   "n": 152,
+   "dif": 0.044,
+   "pnl": 42.07,
+   "ops": 400
+  },
+  {
+   "icao": "KMIA",
+   "ciudad": "Miami",
+   "n": 204,
+   "dif": 0.067,
+   "pnl": -669.51,
+   "ops": 325
+  },
+  {
+   "icao": "KLGA",
+   "ciudad": "NYC",
+   "n": 204,
+   "dif": 0.072,
+   "pnl": -1070.77,
+   "ops": 349
+  },
+  {
+   "icao": "EPWA",
+   "ciudad": "Warsaw",
+   "n": 152,
+   "dif": 0.079,
+   "pnl": -376.42,
+   "ops": 360
+  },
+  {
+   "icao": "NZWN",
+   "ciudad": "Wellington",
+   "n": 152,
+   "dif": 0.079,
+   "pnl": -859.52,
+   "ops": 270
+  },
+  {
+   "icao": "WSSS",
+   "ciudad": "Singapore",
+   "n": 76,
+   "dif": 0.087,
+   "pnl": -227.39,
+   "ops": 164
+  },
+  {
+   "icao": "LEMD",
+   "ciudad": "Madrid",
+   "n": 152,
+   "dif": 0.088,
+   "pnl": -19.99,
+   "ops": 351
+  },
+  {
+   "icao": "SAEZ",
+   "ciudad": "Buenos Aires",
+   "n": 118,
+   "dif": 0.1,
+   "pnl": -422.12,
+   "ops": 389
+  },
+  {
+   "icao": "RPLL",
+   "ciudad": "Manila",
+   "n": 76,
+   "dif": 0.107,
+   "pnl": 108.63,
+   "ops": 176
+  },
+  {
+   "icao": "WMKK",
+   "ciudad": "Kuala Lumpur",
+   "n": 76,
+   "dif": 0.116,
+   "pnl": 730.44,
+   "ops": 191
+  },
+  {
+   "icao": "EDDM",
+   "ciudad": "Munich",
+   "n": 208,
+   "dif": 0.124,
+   "pnl": -499.3,
+   "ops": 547
+  },
+  {
+   "icao": "LLBG",
+   "ciudad": "Tel Aviv",
+   "n": 152,
+   "dif": 0.149,
+   "pnl": -447.15,
+   "ops": 303
+  },
+  {
+   "icao": "OPKC",
+   "ciudad": "Karachi",
+   "n": 152,
+   "dif": 0.159,
+   "pnl": 1109.94,
+   "ops": 332
+  },
+  {
+   "icao": "EHAM",
+   "ciudad": "Amsterdam",
+   "n": 152,
+   "dif": 0.193,
+   "pnl": -472.03,
+   "ops": 368
+  },
+  {
+   "icao": "RKSI",
+   "ciudad": "Seoul (Incheon)",
+   "n": 152,
+   "dif": 0.216,
+   "pnl": -1146.52,
+   "ops": 280
+  },
+  {
+   "icao": "LIMC",
+   "ciudad": "Milan",
+   "n": 152,
+   "dif": 0.221,
+   "pnl": 1147.49,
+   "ops": 393
+  },
+  {
+   "icao": "EGLC",
+   "ciudad": "London",
+   "n": 208,
+   "dif": 0.226,
+   "pnl": -810.23,
+   "ops": 311
+  },
+  {
+   "icao": "LTAC",
+   "ciudad": "Ankara",
+   "n": 152,
+   "dif": 0.231,
+   "pnl": 39.74,
+   "ops": 338
+  },
+  {
+   "icao": "LFPB",
+   "ciudad": "Paris",
+   "n": 152,
+   "dif": 0.275,
+   "pnl": -629.82,
+   "ops": 302
+  },
+  {
+   "icao": "ZSPD",
+   "ciudad": "Shanghai",
+   "n": 152,
+   "dif": 0.372,
+   "pnl": -582.32,
+   "ops": 290
+  },
+  {
+   "icao": "RJTT",
+   "ciudad": "Tokyo",
+   "n": 152,
+   "dif": 0.444,
+   "pnl": -815.09,
+   "ops": 286
+  },
+  {
+   "icao": "LFPG",
+   "ciudad": "Paris",
+   "n": 56,
+   "dif": 1.614,
+   "pnl": -332.27,
+   "ops": 106
+  }
+ ],
+ "veredicto": [
+  {
+   "corte": "vispera",
+   "tipo": "max",
+   "texto": "Máximas, la víspera: el mercado pronostica mejor que el modelo; las entradas simuladas pierden dinero."
+  },
+  {
+   "corte": "vispera",
+   "tipo": "min",
+   "texto": "Mínimas, la víspera: el modelo pronostica mejor que el mercado; las entradas simuladas ganan dinero."
+  },
+  {
+   "corte": "mediodia",
+   "tipo": "max",
+   "texto": "Máximas, a mediodía: el mercado pronostica mejor que el modelo; las entradas simuladas no dan un resultado claro."
+  },
+  {
+   "corte": "mediodia",
+   "tipo": "min",
+   "texto": "Mínimas, a mediodía: sin diferencia clara entre modelo y mercado; las entradas simuladas ganan dinero."
+  }
+ ]
+}
