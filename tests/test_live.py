@@ -615,7 +615,7 @@ def test_regla_de_produccion():
     c.predicciones = {"E": {"evento": e, "pred": pred, "fin": ini + timedelta(days=1), "inicio": ini, "version": "v1-mezcla",
                             "snap": {"mercado": precios}}}
     c.libros = {f"T{i}": Libro(f"T{i}", [(round(p - 0.01, 2), 500)], [(round(p + 0.01, 2), 500)], p, 0.01, None) for i, p in enumerate(precios)}
-    c.aprobacion = {"aprobada": True, "criterios": []}
+    c.aprobacion = {"aprobada": False, "opera": True, "estado": "en_prueba", "criterios": []}
     r = c.senales_y_papel()
     assert r["candidatas"] >= 1 and r["papel_abiertas_nuevas"] >= 1
     t = c.papel[0]
@@ -627,7 +627,7 @@ def test_regla_de_produccion():
     assert c.senales_y_papel()["candidatas"] == 0
     # sin aprobación: tampoco
     c.ahora, c.papel = t0, []
-    c.aprobacion = {"aprobada": False, "criterios": []}
+    c.aprobacion = {"aprobada": False, "opera": False, "estado": "descartada", "criterios": []}
     r = c.senales_y_papel()
     assert r["candidatas"] == 0 and r["papel_abiertas_nuevas"] == 0 and not c.papel
 
@@ -640,3 +640,9 @@ def test_aprobacion_de_la_regla():
     otra = {"estrategia": {"reglas": {"version": "vieja"}, "prueba": {"entradas": 150, "dias": 15, "roi": 0.06, "ic_roi": [0.01, 0.12]}}}
     assert not estm.aprobacion(mal)["aprobada"] and estm.aprobacion(bien)["aprobada"]
     assert not estm.aprobacion(otra)["aprobada"] and not estm.aprobacion(None)["aprobada"]
+    prueba = {"estrategia": {"reglas": {"version": v}, "ajuste": {"roi": 0.12}, "prueba": {"entradas": 20, "dias": 11, "roi": 0.39, "ic_roi": [0.16, 0.6]}}}
+    pierde = {"estrategia": {"reglas": {"version": v}, "ajuste": {"roi": -0.05}, "prueba": {"entradas": 20, "dias": 11, "roi": 0.39, "ic_roi": [0.16, 0.6]}}}
+    a = estm.aprobacion(prueba)
+    assert a["estado"] == "en_prueba" and a["opera"] and not a["aprobada"]
+    assert estm.aprobacion(pierde)["estado"] == "descartada" and not estm.aprobacion(pierde)["opera"]
+    assert estm.aprobacion(None)["estado"] == "sin_evaluar"

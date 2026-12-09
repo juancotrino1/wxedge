@@ -24,9 +24,12 @@ en la simulación con datos pasados (`wxedge/live/estrategia.py`, `wxedge/live/b
   log-lineal del modelo con el precio del mercado (peso del modelo elegido en los primeros días de la simulación);
   se entra si, pagando el precio de venta y la comisión, se esperan al menos 3 centavos por acción, con margen de
   seguridad, y el precio del lado comprado está entre 0,10 y 0,90. Solo mercados con precios coherentes.
-- **Aprobación**: en los últimos días de la simulación (que no se usaron para elegir la regla) debe haber al menos
-  100 entradas en 10 días distintos y un rendimiento, después de spread y comisión, por encima de 0 con 95 % de
-  confianza. Sin eso, «Ahora» no muestra entradas y no se registra nada en papel.
+- **Estados de la regla** según la simulación (los dias del final no se usan para elegirla):
+  - *aprobada*: al menos 100 entradas en 10 días distintos y rendimiento después de spread y comisión por encima
+    de 0 con 95 % de confianza; se registra en papel.
+  - *en prueba*: no perdió ni en el periodo de ajuste ni en el de prueba, pero tiene pocas entradas; se registra en
+    papel con los precios reales del libro para medirla. No es una señal para arriesgar dinero.
+  - *descartada* o *sin evaluar*: «Ahora» no muestra entradas y no se registra nada.
 - **Reevaluación semanal**: el flujo «Simulación histórica» corre cada lunes con los días nuevos (y se puede lanzar
   a mano; con `solo_simular=true` usa lo ya descargado y tarda pocos minutos). Si la regla pasa, las entradas se
   activan solas en papel en el siguiente ciclo; si deja de pasar, se apagan.
@@ -36,8 +39,9 @@ en la simulación con datos pasados (`wxedge/live/estrategia.py`, `wxedge/live/b
 
 Resultado de la simulación de máximas (24-sep a 7-dic-2026, 2.480 eventos, 48 estaciones), con el modelo usando
 solo lo publicado antes de la hora de cada precio: el mercado pronostica mejor que el modelo en todos los cortes
-(víspera, 9:00, 12:00 y 15:00), y la mezcla óptima casi no le da peso al modelo. Ninguna regla probada gana dinero
-después de costos fuera de muestra, así que hoy no hay entradas.
+(víspera, 9:00, 12:00 y 15:00), y la mezcla óptima casi no le da peso al modelo. La regla candidata entra muy poco
+(24 entradas en el ajuste, +12 %; 20 en la prueba, +39 %): no perdió, pero con tan pocas entradas no es evidencia.
+Por eso queda *en prueba* en papel.
 
 ## Tablero
 

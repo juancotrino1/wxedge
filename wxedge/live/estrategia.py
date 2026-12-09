@@ -105,14 +105,17 @@ def precio_max_entrada(qq: float, fee_rate: float, est: Estrategia = ESTRATEGIA,
     return round(lo, 3) if lo > 0 else None
 
 
-# Para operar en papel las reglas tienen que ganar dinero fuera de muestra en la simulación.
-APROBACION = {"entradas_min": 100, "dias_min": 10}
+# Estados de la regla según la simulación (los dos primeros registran entradas en papel):
+#   aprobada:   gana dinero fuera de muestra con suficientes entradas para confiar (IC 95 % > 0).
+#   en_prueba:  no perdió ni en el ajuste ni en la prueba, pero con pocas entradas: se mide en papel con libros reales.
+#   descartada: perdió dinero en la simulación; sin_evaluar: la simulación no evaluó estas reglas.
+APROBACION = {"entradas_min": 100, "dias_min": 10, "entradas_min_prueba": 10}
 
 
 def aprobacion(resumen_bt: dict | None, est: Estrategia = ESTRATEGIA) -> dict:
-    """¿Pasan las reglas actuales la simulación fuera de muestra? Sin esto no se registran entradas."""
+    """Estado de las reglas actuales según la simulación fuera de muestra."""
     e = (resumen_bt or {}).get("estrategia") or {}
-    pr = e.get("prueba") or {}
+    pr, aj = e.get("prueba") or {}, e.get("ajuste") or {}
     evaluada = bool(e) and (e.get("reglas") or {}).get("version") == est.version
     n, dias = int(pr.get("entradas") or 0), int(pr.get("dias") or 0)
     ic = pr.get("ic_roi") or [None, None]
@@ -124,15 +127,26 @@ def aprobacion(resumen_bt: dict | None, est: Estrategia = ESTRATEGIA) -> dict:
         {"texto": "Rendimiento después de spread y comisión por encima de 0 con 95 % de confianza",
          "valor": pr.get("roi"), "ic": ic, "ok": evaluada and ic[0] is not None and ic[0] > 0},
     ]
-    aprobada = all(c["ok"] for c in crit)
-    if not e:
-        motivo = "La simulación con datos pasados todavía no evaluó estas reglas."
-    elif not evaluada:
-        motivo = "La última simulación evaluó otras reglas; hay que correrla con las actuales."
-    elif aprobada:
-        motivo = "Las reglas ganaron dinero fuera de muestra en la simulación: se registran entradas en papel."
+    roi_aj, roi_pr = aj.get("roi"), pr.get("roi")
+    no_pierde = (evaluada and roi_aj is not None and roi_pr is not None and roi_aj > 0 and roi_pr > 0
+                 and n >= APROBACION["entradas_min_prueba"])
+    if not evaluada:
+        estado = "sin_evaluar"
+        motivo = ("La simulación con datos pasados todavía no evaluó estas reglas." if not e
+                  else "La última simulación evaluó otras reglas; hay que correrla con las actuales.")
+    elif all(c["ok"] for c in crit):
+        estado = "aprobada"
+        motivo = (f"La regla ganó dinero fuera de muestra con {n} entradas en {dias} días "
+                  f"(rendimiento {roi_pr:+.0%} después de costos): se registra en papel.")
+    elif no_pierde:
+        estado = "en_prueba"
+        motivo = (f"La regla no perdió en la simulación (ajuste {roi_aj:+.0%}, prueba {roi_pr:+.0%} después de costos), "
+                  f"pero con solo {n} entradas fuera de muestra no hay evidencia suficiente. Se registra en papel "
+                  f"con los precios reales del libro para medirla; no es una señal para arriesgar dinero.")
     else:
-        motivo = "Ninguna regla le gana al mercado fuera de muestra en la simulación: no se registran entradas."
-    return {"aprobada": aprobada, "evaluada": evaluada, "motivo": motivo, "criterios": crit,
+        estado = "descartada"
+        motivo = "La regla no gana dinero en la simulación después de costos: no se registran entradas."
+    return {"estado": estado, "opera": estado in ("aprobada", "en_prueba"), "aprobada": estado == "aprobada",
+            "evaluada": evaluada, "motivo": motivo, "criterios": crit,
             "simulacion": (resumen_bt or {}).get("generado"), "inicio_prueba": e.get("inicio_prueba"),
             "ventana": (resumen_bt or {}).get("ventana")}

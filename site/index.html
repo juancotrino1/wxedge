@@ -334,11 +334,11 @@ function vAhora() {
   $("#v-ahora").innerHTML = `
   <div class="hero"><div>
     <h1>¿Dónde entrar ahora?</h1>
-    <p class="muted">${ent.length ? `<b>${ent.length}</b> ${ent.length === 1 ? "entrada pasa" : "entradas pasan"} todos los filtros` : "Ninguna entrada pasa todos los filtros en este momento"} · datos ${hace(D.generado)} · se revisa cada 15 min</p>
+    <p class="muted">${ent.length ? `<b>${ent.length}</b> ${ent.length === 1 ? "entrada cumple" : "entradas cumplen"} la regla` : "Ninguna entrada en este momento"} · datos ${hace(D.generado)} · se revisa cada 15 min</p>
     ${reglaHTML()}</div>
     <div class="hero-btns">${soporta ? `<button class="btn" id="btn-avisos">${activos ? "🔔 Avisos activados · desactivar" : "🔔 Avisarme de entradas y resultados"}</button><span class="note">${activos ? "Llegan mientras esta página siga abierta." : ""}</span>` : ""}</div>
   </div>
-  <div class="cards">${lista.map(x => tarjeta(x, recientes.has(x.clave))).join("") || `<div class="empty panel">Cuando el modelo vea una entrada que pase todos los filtros aparecerá aquí, y se registrará sola en «Registro».</div>`}</div>
+  <div class="cards">${lista.map(x => tarjeta(x, recientes.has(x.clave))).join("") || (((D.estrategia || {}).aprobacion || {}).opera ? `<div class="empty panel">Ahora mismo ningún mercado cumple la regla. Cuando alguno la cumpla aparecerá aquí y se registrará solo en «Registro».</div>` : "")}</div>
   ${ent.length > 12 ? `<p><button class="btn" id="btn-todas">${verTodas ? "Ver solo las 12 mejores" : `Ver las ${ent.length} entradas`}</button></p>` : ""}
 `;
   const b = $("#btn-avisos");
@@ -524,7 +524,8 @@ function reglaHTML() {
   const E = D.estrategia || {}, R = E.reglas || {}, Ap = E.aprobacion || {}, P = ((E.simulacion || {}).prueba) || {};
   const regla = R.nombre ? `Solo máximas del mismo día, entre las ${R.hora_desde}:00 y las ${R.hora_hasta}:00 hora local; probabilidad = modelo combinado con el precio del mercado; se entra si, pagando el precio de venta y la comisión, se esperan al menos ${Math.round(R.ev_min * 100)} centavos por acción.` : "";
   const prueba = P.entradas != null ? `En el periodo de prueba de la simulación (${fechaTxt((E.simulacion || {}).inicio_prueba)} en adelante, días que no se usaron para elegir la regla) habría hecho ${P.entradas} entradas${P.entradas ? `, con un rendimiento de ${pct(P.roi, 1)}${P.ic_roi && P.ic_roi[0] != null ? ` (entre ${pct(P.ic_roi[0], 0)} y ${pct(P.ic_roi[1], 0)} con 95 % de confianza)` : ""}` : ""}.` : "";
-  if (Ap.aprobada) return `<p class="aviso">Regla aprobada en la simulación: las entradas se registran en papel. ${prueba} Sigue siendo papel: confírmalo en vivo antes de arriesgar nada. No es una recomendación de inversión.</p>`;
+  if (Ap.opera) return `<div class="panel estado-regla"><div class="pb"><h2>${Ap.aprobada ? "Regla aprobada en la simulación" : "Regla en prueba, solo en papel"}</h2>
+    <p>${esc(Ap.motivo || "")}</p><p class="note">${regla} Entra poco: es lo esperado. No es una recomendación de inversión. <a href="#validacion">Ver la evaluación</a>.</p></div></div>`;
   return `<div class="panel estado-regla"><div class="pb"><h2>Por ahora no hay entradas</h2>
     <p>${esc(Ap.motivo || "La regla aún no pasó la simulación con datos pasados.")} ${prueba}</p>
     <p class="note">${regla} Cuando la simulación semanal muestre que gana dinero fuera de muestra, las entradas aparecerán aquí solas. Mientras tanto el sistema sigue midiendo modelo y mercado. <a href="#validacion">Ver la evaluación</a>.</p></div></div>`;
@@ -543,7 +544,7 @@ function semaforo() {
   const val = x => x.meta ? `${typeof x.valor === "number" ? (Number.isInteger(x.valor) ? x.valor : x.valor.toFixed(1)) : 0} de ${x.meta}` :
     x.valor == null ? "sin datos aún" : (x.texto.startsWith("Rendimiento") ? pct(x.valor, 1) + (x.ic && x.ic[0] != null ? ` (${pct(x.ic[0], 0)} a ${pct(x.ic[1], 0)})` : "") : fmt(x.valor, 3) + ic(x));
   const ico = {ok: '<span class="r-ok">✓ Cumple</span>', progreso: '<span class="r-prov">◐ Faltan datos</span>', no: '<span class="r-bad">✗ No cumple</span>'};
-  return `<div class="panel semaforo"><div class="ph"><h2>¿Hay una regla que funcione? ${V.verdes} de ${V.total} criterios en verde</h2><span class="${V.aprobada ? "r-ok" : "r-bad"}"><b>${esc(V.veredicto)}</b></span></div>
+  return `<div class="panel semaforo"><div class="ph"><h2>¿Hay una regla que funcione? ${V.verdes} de ${V.total} criterios en verde</h2><span class="${V.aprobada ? "r-ok" : V.estado === "en_prueba" ? "r-prov" : "r-bad"}"><b>${esc(V.veredicto)}</b></span></div>
   <p class="muted pb">${esc(V.motivo || "")}</p>
   <div>${V.criterios.map(x => `<div class="sem-r"><div class="sem-e">${ico[x.estado]}</div><div class="sem-t">${esc(x.texto)}</div>
     <div class="sem-b">${x.meta ? `<span class="barra"><i style="width:${Math.min(100, 100 * (x.valor || 0) / x.meta)}%"></i></span>` : ""}</div><div class="sem-v n">${val(x)}</div></div>`).join("")}</div>

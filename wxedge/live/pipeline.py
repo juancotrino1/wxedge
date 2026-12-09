@@ -599,7 +599,7 @@ class Ciclo:
                         "ev_neto": r4(ev_.ev_net), "ev_neto_bajo": r4(ev_.ev_net_low), "dif_prob": r4(ev_.diff_prob),
                         "kelly": r4(ev_.kelly), "profundidad_usd": round(evm.depth_within(asks, 0.02), 1),
                         "horas_al_cierre": round(horas, 2), "nivel": "candidata", "plazo": pred.plazo,
-                        "razones": [f"regla {est.nombre} {est.version}: ganancia esperada {ev_.ev_net:+.3f} por acción"],
+                        "razones": [f"regla {est.nombre} {est.version} ({self.aprobacion.get('estado')}): ganancia esperada {ev_.ev_net:+.3f} por acción"],
                         "puntaje": round(ev_.ev_net * ev_.fill.shares, 3), "acciones": r4(ev_.fill.shares),
                         "completo": ev_.fill.complete, "ambiguedad": 0.0, "p_mercado": r4(mid_lado),
                         "ganancia_esperada_usd": round(ev_.ev_net * ev_.fill.shares, 2),
@@ -608,8 +608,8 @@ class Ciclo:
                     filas.append(fila)
                     candidatas.append((fila["puntaje"], fila, e, ev_, asks))
             d["evaluaciones"] = filas
-        if not self.aprobacion["aprobada"]:
-            candidatas = []  # sin aprobación no hay entradas: ni en «Ahora» ni en papel
+        if not self.aprobacion.get("opera"):
+            candidatas = []  # regla descartada o sin evaluar: ni en «Ahora» ni en papel
         self.senales = [c[1] for c in candidatas]
         abiertas = self._abrir(candidatas)
         try:
@@ -629,7 +629,7 @@ class Ciclo:
         escribir_json(DATA / "estado" / "senales.json", self.senales_vistas)
         self.senales.sort(key=lambda f: -f["puntaje"])
         return {"candidatas": len(candidatas), "papel_abiertas_nuevas": abiertas, "ordenes": self.resumen_ordenes,
-                "aprobada": self.aprobacion["aprobada"]}
+                "regla": self.aprobacion.get("estado")}
 
     def caja(self, pasiva: bool = False) -> float:
         """Capital simulado libre: inicial + resultados liquidados − costo de lo abierto (− órdenes pendientes)."""

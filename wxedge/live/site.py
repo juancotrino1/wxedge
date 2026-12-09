@@ -194,15 +194,15 @@ def _validacion(c, segs: dict) -> dict:
     crit = [{"texto": x["texto"], "valor": x["valor"], "meta": x.get("meta"), "ic": x.get("ic"),
              "estado": "ok" if x["ok"] else ("no" if ap.get("evaluada") else "progreso")} for x in ap["criterios"]]
     cerradas = [t for t in c.papel if t["estado"] == "cerrada" and t.get("costo_total")]
-    if ap["aprobada"]:
-        crit.append({"texto": "Confirmación en vivo: entradas en papel cerradas con resultado oficial", "valor": len(cerradas),
-                     "meta": 100, "estado": "ok" if len(cerradas) >= 100 else "progreso"})
+    crit.append({"texto": "Confirmación en vivo: entradas en papel cerradas con resultado oficial", "valor": len(cerradas),
+                 "meta": 100, "estado": "ok" if len(cerradas) >= 100 else "progreso"})
     verdes = sum(x["estado"] == "ok" for x in crit)
     desde_s = (leer_json(DATA / "estado" / "inicio.json", {}) or {}).get("desde")
+    veredicto = {"aprobada": "Regla aprobada en la simulación: confirmar en vivo antes de arriesgar nada",
+                 "en_prueba": "Regla en prueba en papel: no arriesgar dinero",
+                 "descartada": "Sin entradas: no arriesgar dinero"}.get(ap.get("estado"), "Sin evaluar: no arriesgar dinero")
     return {"criterios": crit, "verdes": verdes, "total": len(crit), "desde": desde_s, "aprobada": ap["aprobada"],
-            "motivo": ap["motivo"],
-            "veredicto": ("Reglas aprobadas en la simulación: se registran en papel; confirma en vivo antes de arriesgar nada"
-                          if ap["aprobada"] else "Sin entradas: no arriesgar dinero")}
+            "estado": ap.get("estado"), "motivo": ap["motivo"], "veredicto": veredicto}
 
 
 def _estrategia(c) -> dict:
