@@ -414,3 +414,153 @@ def test_liquidacion_por_etapas():
     c._liquidar()
     assert b["estado"] == "cerrada" and b["acerto"] is True and b.get("corregida") is True and b["oficial"] == "2026-12-09T00:35:10Z"
     assert a["estado"] == "cerrada" and a["acerto"] is True and not a.get("corregida")
+
+
+# ---------------------------------------------------------------------------------------------- simulación histórica
+
+LAB_MIN = ["33°F or below"] + [f"{a}-{a + 1}°F" for a in range(34, 50, 2)] + ["50°F or higher"]
+
+
+def temp_bt(t: datetime) -> float:
+    return temp_klga(t) + 3.0 * math.sin(t.toordinal() * 0.9)
+
+
+class FakeHttpBT:
+    """Imita Gamma (eventos cerrados), el historial de precios, Previous Runs con fechas, IEM (METAR y NBS)."""
+
+    def __init__(self):
+        self.verdad = {}
+        self.llamadas = []
+
+    def pace(self, *a, **k):
+        pass
+
+    def _extremo(self, dia, tipo):
+        from wxedge.contracts import qualifying_value
+        from zoneinfo import ZoneInfo
+        ini = datetime(dia.year, dia.month, dia.day, tzinfo=ZoneInfo("America/New_York")).astimezone(timezone.utc)
+        ts = [ini.replace(minute=51) + timedelta(hours=h) for h in range(-1, 25)]
+        ts = [t for t in ts if ini <= t < ini + timedelta(days=1)]
+        dec = [int(round(temp_bt(t) * 10)) for t in ts]
+        return int(qualifying_value(max(dec) if tipo == "max" else min(dec), "F"))
+
+    def _evento(self, dia, tipo):
+        from wxedge.contracts import parse_bracket
+        labels = LABELS if tipo == "max" else LAB_MIN
+        eid = dia.toordinal() * 10 + (1 if tipo == "max" else 2)
+        v = self._extremo(dia, tipo)
+        ganador = next(lab for lab in labels if parse_bracket(lab).contains(v))
+        self.verdad[str(eid)] = (labels, v)
+        raw = evento_gamma(eid, dia, [0.1] * len(LABELS), cerrado=True, ganador=ganador)
+        if tipo == "min":
+            raw["title"] = raw["title"].replace("Highest", "Lowest")
+            raw["slug"] = raw["slug"].replace("highest", "lowest")
+            mk0 = raw["markets"][0]
+            raw["markets"] = [{**mk0, "id": str(7900000 + eid % 1000 * 20 + i), "groupItemTitle": lab,
+                               "outcomePrices": json.dumps(["1", "0"] if lab == ganador else ["0", "1"]),
+                               "clobTokenIds": json.dumps([f"tokY{eid}_{i}", f"tokN{eid}_{i}"])} for i, lab in enumerate(labels)]
+        return raw
+
+    def get(self, url, params=None, expect="json", **kw):
+        self.llamadas.append(url)
+        p = dict(params) if params is not None else {}
+        if "gamma-api" in url:
+            if int(p.get("offset", 0)) > 0:
+                return []
+            dia = datetime.fromisoformat(p["end_date_min"].replace("Z", "+00:00")).date()
+            return [self._evento(dia, "max"), self._evento(dia, "min")]
+        if "prices-history" in url:
+            from wxedge.contracts import parse_bracket
+            m = re.match(r"tokY(\d+)_(\d+)", p["market"])
+            labels, v = self.verdad[m.group(1)]
+            centros = []
+            for lab in labels:
+                b = parse_bracket(lab)
+                centros.append((b.lo if b.lo is not None else b.hi - 1) + 0.5 if (b.lo is None or b.hi is None) else (b.lo + b.hi) / 2)
+            w = np.exp(-((np.asarray(centros) - (v + 1.5)) ** 2) / (2 * 2.5 ** 2))
+            w = np.clip(w / w.sum(), 0.002, 0.98)
+            pr = round(float(w[int(m.group(2))]), 3)
+            return {"history": [{"t": t, "p": pr} for t in range(int(p["startTs"]), int(p["endTs"]), 3600)]}
+        if "previous-runs" in url:
+            a = datetime.fromisoformat(p["start_date"]).replace(tzinfo=timezone.utc)
+            b = datetime.fromisoformat(p["end_date"]).replace(tzinfo=timezone.utc) + timedelta(days=1)
+            tiempos = [a + timedelta(hours=i) for i in range(int((b - a).total_seconds() // 3600))]
+            hourly = {"time": [t.strftime("%Y-%m-%dT%H:%M") for t in tiempos]}
+            rng = np.random.default_rng(a.toordinal())
+            for j, mod in enumerate(p["models"].split(",")):
+                for d in (1, 2):
+                    hourly[f"temperature_2m_previous_day{d}_{mod}"] = [
+                        None if mod == "ncep_nbm_conus" and j % 2 else round(temp_bt(t) - 0.5 + 0.2 * (j % 3) + rng.normal(0, 0.4 * d), 1)
+                        for t in tiempos]
+            return {"hourly": hourly}
+        if "mos.py" in url:
+            desde = datetime.strptime(p["sts"], "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc)
+            hasta = datetime.strptime(p["ets"], "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc)
+            filas = ["runtime,ftime,model,txn,xnd,station"]
+            rt = desde.replace(hour=0, minute=0)
+            while rt <= hasta:
+                for dd in range(0, 3):
+                    dia = (rt + timedelta(days=dd)).date()
+                    ft = datetime(dia.year, dia.month, dia.day, tzinfo=timezone.utc) + timedelta(days=1)
+                    filas.append(f"{rt:%Y-%m-%d %H:%M:%S},{ft:%Y-%m-%d %H:%M:%S},NBS,{self._extremo(dia, 'max')},2.0,KLGA")
+                rt += timedelta(hours=12)
+            return "\n".join(filas)
+        if "mesonet" in url:
+            desde = datetime(int(p["year1"]), int(p["month1"]), int(p["day1"]), tzinfo=timezone.utc)
+            hasta = datetime(int(p["year2"]), int(p["month2"]), int(p["day2"]), tzinfo=timezone.utc)
+            filas = ["station,valid,metar"]
+            t = desde.replace(minute=51)
+            while t < hasta:
+                filas.append(f"LGA,{t.strftime('%Y-%m-%d %H:%M')},{metar_linea(t, int(round(temp_bt(t) * 10)))[6:]}")
+                t += timedelta(hours=1)
+            return "\n".join(filas)
+        if url.endswith("/stationinfo"):
+            return [{"icaoId": "KLGA", "lat": 40.77945, "lon": -73.88027, "elev": 9, "site": "La Guardia", "country": "US"}]
+        if url.startswith("https://api.open-meteo.com") and p.get("timezone") == "auto":
+            return {"timezone": "America/New_York"}
+        raise HttpError(f"sin simulación para {url}")
+
+
+def test_backtest_extremo_a_extremo():
+    from datetime import date
+    from wxedge.live import backtest as bt
+    from wxedge.live.store import escribir_json, leer_json
+    est = leer_json(TMP / "data" / "estado" / "estaciones.json", {}) or {}
+    est["KLGA"] = {"lat": 40.77945, "lon": -73.88027, "tz": "America/New_York", "pais": "US"}
+    escribir_json(TMP / "data" / "estado" / "estaciones.json", est)
+    fake = FakeHttpBT()
+    res = bt.ejecutar(dias=6, hasta=date(2026, 11, 28), http=fake, presupuesto_min=30, hilos=2)
+    cob = res["cobertura"]
+    assert cob["eventos"] == 12 and cob["eventos_evaluados"] == 12, cob
+    assert res["acuerdo_metar_oficial"]["aviationweather"]["coinciden"] == res["acuerdo_metar_oficial"]["aviationweather"]["n"] == 12
+    cortes = {(s["corte"], s["tipo"]) for s in res["puntajes"]}
+    assert {("vispera", "max"), ("mediodia", "min"), ("vispera", "todos")} <= cortes
+    v = next(s for s in res["puntajes"] if s["corte"] == "vispera" and s["tipo"] == "todos")
+    assert v["n"] == 12 and v["log_modelo"] < v["log_mercado"]  # el modelo sintético conoce la curva real
+    assert (TMP / "data" / "backtest" / "resumen.json").exists() and (TMP / "data" / "backtest" / "eventos.jsonl.gz").exists()
+    assert res["veredicto"] and all("texto" in x for x in res["veredicto"])
+    # la segunda pasada usa la caché: no vuelve a pedir precios ni tramos cerrados
+    n0 = len(fake.llamadas)
+    bt.ejecutar(dias=6, hasta=date(2026, 11, 28), http=fake, presupuesto_min=30, hilos=2)
+    assert not any("prices-history" in u for u in fake.llamadas[n0:])
+    # cortes en hora local
+    c = bt.cortes_utc(date(2026, 11, 20), "America/New_York")
+    assert iso(c["vispera"]) == "2026-11-20T03:00:00Z" and iso(c["mediodia"]) == "2026-11-20T17:00:00Z"
+
+
+def test_backtest_sin_mirar_el_futuro():
+    """La calibración para el día D no cambia si se alteran las observaciones de D en adelante."""
+    from datetime import date
+    from wxedge.live import backtest as bt
+    fake = FakeHttpBT()
+    st = {"lat": 40.77945, "lon": -73.88027, "tz": "America/New_York", "pais": "US"}
+    hoy = date(2026, 12, 9)
+    datos = bt.datos_estacion(fake, "KLGA", st, date(2026, 9, 20), date(2026, 11, 20), hoy, True)
+    D = date(2026, 11, 10)
+    c1 = bt.Estacion("KLGA", st, datos).calibracion(D)
+    alterado = {**datos, "metar": [[v, re.sub(r" T0(\d{3})", lambda m: f" T0{min(999, int(m.group(1)) + 150):03d}", raw)]
+                                   if v >= "2026-11-10 05:00" else [v, raw] for v, raw in datos["metar"]]}  # 00:00 hora local
+    c2 = bt.Estacion("KLGA", st, alterado).calibracion(D)
+    assert c1 and json.dumps(c1, sort_keys=True) == json.dumps(c2, sort_keys=True)
+    c3 = bt.Estacion("KLGA", st, alterado).calibracion(D + timedelta(days=3))
+    assert json.dumps(c3, sort_keys=True) != json.dumps(c1, sort_keys=True)

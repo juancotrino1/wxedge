@@ -267,6 +267,7 @@ def construir(c) -> dict:
         "predicciones": _predicciones(c),
         "segmentos": segs,
         "validacion": _validacion(c, segs),
+        "backtest": leer_json(DATA / "backtest" / "resumen.json", None),
         "estaciones": estaciones,
         "parametros": {"stake_usd": PARAMS.stake_usd, "fee_rate": PARAMS.fee_rate, "capital_inicial": PARAMS.capital_inicial,
                        "n_eff_margen": PARAMS.n_eff_margen, "max_estaciones": PARAMS.max_estaciones,

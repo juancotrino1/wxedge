@@ -1,0 +1,57 @@
+name: Simulación histórica
+
+on:
+  workflow_dispatch:
+    inputs:
+      dias:
+        description: "Días a simular, hacia atrás desde anteayer"
+        default: "60"
+      solo_simular:
+        description: "Usar solo lo ya descargado (true/false)"
+        default: "false"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: backtest
+  cancel-in-progress: false
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Instalar dependencias
+        run: pip install -q -r requirements.txt
+      - name: Recuperar descargas anteriores
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/backtest
+          key: backtest-${{ github.run_id }}
+          restore-keys: backtest-
+      - name: Simulación con datos pasados (solo lectura de datos públicos, sin operar)
+        run: |
+          ARGS="--dias ${{ inputs.dias }} --presupuesto-min 240"
+          if [ "${{ inputs.solo_simular }}" = "true" ]; then ARGS="$ARGS --solo-simular"; fi
+          python -m wxedge.live backtest $ARGS
+      - name: Guardar descargas para la próxima vez
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/backtest
+          key: backtest-${{ github.run_id }}
+      - name: Guardar resultados en el repositorio
+        run: |
+          git config user.name "wxedge-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/backtest
+          if ! git diff --cached --quiet; then
+            git commit -q -m "simulación histórica $(date -u +%Y-%m-%dT%H:%MZ)"
+            for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 10; done
+          fi

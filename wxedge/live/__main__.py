@@ -1,6 +1,8 @@
 """Uso:
     python -m wxedge.live ciclo      # un ciclo completo (lo que corre cada 15 minutos)
     python -m wxedge.live sondeo     # prueba cada fuente y guarda muestras en data/muestras/
+    python -m wxedge.live backtest [--dias 60] [--hasta AAAA-MM-DD] [--solo-simular] [--presupuesto-min 230]
+                                     # simulación con eventos ya resueltos (ver backtest.py)
 """
 from __future__ import annotations
 
@@ -55,6 +57,20 @@ def main(argv: list[str]) -> int:
         print(json.dumps(resumen, ensure_ascii=False, indent=1, default=str))
         for e in salud.get("errores", []):
             print(f"\n[ERROR en {e['etapa']}] {e['error']}\n{e.get('traza', '')}", file=sys.stderr)
+        return 0
+    if cmd == "backtest":
+        import argparse
+        from datetime import date
+
+        from .backtest import ejecutar
+        ap = argparse.ArgumentParser(prog="wxedge.live backtest")
+        ap.add_argument("--dias", type=int, default=60)
+        ap.add_argument("--hasta", type=date.fromisoformat, default=None)
+        ap.add_argument("--solo-simular", action="store_true")
+        ap.add_argument("--presupuesto-min", type=float, default=230.0)
+        a = ap.parse_args(argv[2:])
+        res = ejecutar(dias=a.dias, hasta=a.hasta, solo_simular=a.solo_simular, presupuesto_min=a.presupuesto_min)
+        print(json.dumps({k: res[k] for k in ("cobertura", "veredicto", "duracion_min", "n_errores")}, ensure_ascii=False, indent=1))
         return 0
     print(__doc__)
     return 2
