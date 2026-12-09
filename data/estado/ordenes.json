@@ -1497,7 +1497,7 @@
  {
   "id": "202612081615-7673667-NO",
   "creada": "2026-12-08T16:15:18Z",
-  "estado": "pendiente",
+  "estado": "cancelada",
   "evento": "1526819",
   "mercado": "7673667",
   "label": "13°C",
@@ -1517,7 +1517,9 @@
   "mejor_ask": 0.34,
   "plazo": 2,
   "modelo": "v1-mezcla",
-  "vence": "2026-12-11T00:00:00Z"
+  "vence": "2026-12-11T00:00:00Z",
+  "cerrada": "2026-12-09T03:15:26Z",
+  "motivo": "el modelo se alejó demasiado del mercado"
  },
  {
   "id": "202612081615-7628102-NO",
@@ -3163,7 +3165,7 @@
  {
   "id": "202612090200-7674886-NO",
   "creada": "2026-12-09T02:00:39Z",
-  "estado": "pendiente",
+  "estado": "llenada",
   "evento": "1527276",
   "mercado": "7674886",
   "label": "50-51°F",
@@ -3183,7 +3185,8 @@
   "mejor_ask": 0.53,
   "plazo": 2,
   "modelo": "v1-mezcla",
-  "vence": "2026-12-11T05:00:00Z"
+  "vence": "2026-12-11T05:00:00Z",
+  "llenada": "2026-12-09T03:15:26Z"
  },
  {
   "id": "202612090300-7673776-NO",
@@ -3209,5 +3212,30 @@
   "plazo": 1,
   "modelo": "v1-mezcla",
   "vence": "2026-12-10T15:00:00Z"
+ },
+ {
+  "id": "202612090315-7651198-YES",
+  "creada": "2026-12-09T03:15:26Z",
+  "estado": "pendiente",
+  "evento": "1521077",
+  "mercado": "7651198",
+  "label": "13°C",
+  "lado": "YES",
+  "ciudad": "London",
+  "icao": "EGLC",
+  "fecha": "2026-12-09",
+  "tipo": "max",
+  "unidad": "C",
+  "titulo": "Highest temperature in London on December 9?",
+  "precio": 0.4,
+  "acciones": 25.0,
+  "q": 0.572,
+  "q_bajo": 0.5272,
+  "precio_max": 0.52,
+  "mejor_bid": 0.39,
+  "mejor_ask": 0.42,
+  "plazo": 0,
+  "modelo": "v1-mezcla",
+  "vence": "2026-12-10T00:00:00Z"
  }
 ]
