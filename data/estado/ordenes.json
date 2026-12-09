@@ -2268,7 +2268,7 @@
  {
   "id": "202612081700-7651198-NO",
   "creada": "2026-12-08T17:00:32Z",
-  "estado": "pendiente",
+  "estado": "cancelada",
   "evento": "1521077",
   "mercado": "7651198",
   "label": "13°C",
@@ -2288,7 +2288,9 @@
   "mejor_ask": 0.36,
   "plazo": 1,
   "modelo": "v1-mezcla",
-  "vence": "2026-12-10T00:00:00Z"
+  "vence": "2026-12-10T00:00:00Z",
+  "cerrada": "2026-12-09T01:15:27Z",
+  "motivo": "el modelo se alejó demasiado del mercado"
  },
  {
   "id": "202612081700-7651495-NO",
@@ -3046,5 +3048,30 @@
   "modelo": "v1-mezcla",
   "vence": "2026-12-10T23:00:00Z",
   "llenada": "2026-12-08T23:45:23Z"
+ },
+ {
+  "id": "202612090115-7674144-NO",
+  "creada": "2026-12-09T01:15:27Z",
+  "estado": "pendiente",
+  "evento": "1526919",
+  "mercado": "7674144",
+  "label": "8°C",
+  "lado": "NO",
+  "ciudad": "Tokyo",
+  "icao": "RJTT",
+  "fecha": "2026-12-10",
+  "tipo": "min",
+  "unidad": "C",
+  "titulo": "Lowest temperature in Tokyo on December 10?",
+  "precio": 0.44,
+  "acciones": 22.73,
+  "q": 0.6543,
+  "q_bajo": 0.6112,
+  "precio_max": 0.6,
+  "mejor_bid": 0.43,
+  "mejor_ask": 0.46,
+  "plazo": 1,
+  "modelo": "v1-mezcla",
+  "vence": "2026-12-10T15:00:00Z"
  }
 ]
