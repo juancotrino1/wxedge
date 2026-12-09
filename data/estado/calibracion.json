@@ -5169,141 +5169,141 @@
   }
  },
  "UUWW": {
-  "fecha": "2026-12-08T20:00:34Z",
-  "cal_version": 2,
+  "fecha": "2026-12-09T11:00:32Z",
+  "cal_version": 3,
   "dias_obs": 45,
   "max": {
    "n": 45,
    "n_eff": 32.5,
-   "sesgo": 0.538,
-   "sesgo_plano": 0.571,
-   "rmse1": 0.674,
-   "rmse2": 1.015,
-   "mae1_crudo": 0.844
+   "sesgo": 0.54,
+   "sesgo_plano": 0.561,
+   "rmse1": 0.637,
+   "rmse2": 0.916,
+   "mae1_crudo": 0.805
   },
   "min": {
    "n": 45,
    "n_eff": 32.5,
-   "sesgo": 1.003,
-   "sesgo_plano": 0.653,
-   "rmse1": 1.154,
-   "rmse2": 1.462,
-   "mae1_crudo": 0.863
+   "sesgo": 0.812,
+   "sesgo_plano": 0.542,
+   "rmse1": 1.173,
+   "rmse2": 1.585,
+   "mae1_crudo": 0.838
   },
   "v1": {
    "max": {
     "modelos": {
      "ecmwf_ifs025": {
-      "sesgo": 0.498,
-      "rmse1": 0.762,
-      "rmse2": 0.826,
+      "sesgo": 0.491,
+      "rmse1": 0.731,
+      "rmse2": 0.766,
       "n": 45
      },
      "ecmwf_aifs025_single": {
-      "sesgo": 0.808,
-      "rmse1": 0.688,
-      "rmse2": 0.983,
+      "sesgo": 0.81,
+      "rmse1": 0.676,
+      "rmse2": 0.95,
       "n": 45
      },
      "gfs_seamless": {
-      "sesgo": 0.349,
-      "rmse1": 1.091,
-      "rmse2": 1.716,
+      "sesgo": 0.368,
+      "rmse1": 1.034,
+      "rmse2": 1.656,
       "n": 45
      },
      "icon_seamless": {
-      "sesgo": 0.776,
-      "rmse1": 0.657,
-      "rmse2": 0.996,
+      "sesgo": 0.771,
+      "rmse1": 0.649,
+      "rmse2": 0.911,
       "n": 45
      },
      "meteofrance_seamless": {
-      "sesgo": 1.616,
-      "rmse1": 0.893,
-      "rmse2": 1.097,
+      "sesgo": 1.608,
+      "rmse1": 0.86,
+      "rmse2": 1.058,
       "n": 45
      },
      "ukmo_seamless": {
-      "sesgo": 0.514,
-      "rmse1": 0.992,
-      "rmse2": 1.142,
+      "sesgo": 0.549,
+      "rmse1": 1.034,
+      "rmse2": 0.949,
       "n": 45
      },
      "jma_seamless": {
-      "sesgo": 1.278,
-      "rmse1": 1.082,
-      "rmse2": 1.112,
+      "sesgo": 1.253,
+      "rmse1": 1.056,
+      "rmse2": 1.055,
       "n": 45
      },
      "gem_seamless": {
-      "sesgo": 0.88,
-      "rmse1": 1.031,
-      "rmse2": 1.309,
+      "sesgo": 0.86,
+      "rmse1": 1.006,
+      "rmse2": 1.257,
       "n": 45
      }
     },
     "blend": {
-     "rmse1": 0.575,
+     "rmse1": 0.557,
      "n1": 45,
-     "rmse2": 0.735,
+     "rmse2": 0.705,
      "n2": 45
     }
    },
    "min": {
     "modelos": {
      "ecmwf_ifs025": {
-      "sesgo": 0.856,
-      "rmse1": 0.909,
-      "rmse2": 1.246,
+      "sesgo": 0.683,
+      "rmse1": 0.97,
+      "rmse2": 1.286,
       "n": 45
      },
      "ecmwf_aifs025_single": {
-      "sesgo": 0.518,
-      "rmse1": 0.692,
-      "rmse2": 0.862,
+      "sesgo": 0.342,
+      "rmse1": 0.8,
+      "rmse2": 0.96,
       "n": 45
      },
      "gfs_seamless": {
-      "sesgo": 1.434,
-      "rmse1": 2.472,
-      "rmse2": 2.4,
+      "sesgo": 1.283,
+      "rmse1": 2.454,
+      "rmse2": 2.469,
       "n": 45
      },
      "icon_seamless": {
-      "sesgo": 0.918,
-      "rmse1": 1.026,
-      "rmse2": 1.295,
+      "sesgo": 0.745,
+      "rmse1": 1.119,
+      "rmse2": 1.381,
       "n": 45
      },
      "meteofrance_seamless": {
-      "sesgo": 1.949,
-      "rmse1": 1.439,
-      "rmse2": 1.431,
+      "sesgo": 1.828,
+      "rmse1": 1.572,
+      "rmse2": 1.507,
       "n": 45
      },
      "ukmo_seamless": {
-      "sesgo": 0.556,
-      "rmse1": 1.447,
-      "rmse2": 1.427,
+      "sesgo": 0.341,
+      "rmse1": 1.331,
+      "rmse2": 1.686,
       "n": 45
      },
      "jma_seamless": {
-      "sesgo": 1.059,
-      "rmse1": 1.477,
-      "rmse2": 1.458,
+      "sesgo": 0.976,
+      "rmse1": 1.55,
+      "rmse2": 1.529,
       "n": 45
      },
      "gem_seamless": {
-      "sesgo": 2.038,
-      "rmse1": 1.4,
-      "rmse2": 1.751,
+      "sesgo": 1.912,
+      "rmse1": 1.362,
+      "rmse2": 1.722,
       "n": 45
      }
     },
     "blend": {
-     "rmse1": 0.691,
+     "rmse1": 0.819,
      "n1": 45,
-     "rmse2": 0.948,
+     "rmse2": 1.06,
      "n2": 45
     }
    }
