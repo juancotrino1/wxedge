@@ -327,7 +327,7 @@
   "tz": "Asia/Taipei",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-09T18:00:00Z"
+  "ultimo_metar": "2026-12-09T19:00:00Z"
  },
  "RJTT": {
   "lat": 35.553,
@@ -349,7 +349,7 @@
   "tz": "Asia/Seoul",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-09T18:00:00Z"
+  "ultimo_metar": "2026-12-09T19:00:00Z"
  },
  "RKSI": {
   "lat": 37.469,
