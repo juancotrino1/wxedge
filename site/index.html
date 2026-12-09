@@ -334,7 +334,12 @@ function vAhora() {
   <div class="hero"><div>
     <h1>¿Dónde entrar ahora?</h1>
     <p class="muted">${ent.length ? `<b>${ent.length}</b> ${ent.length === 1 ? "entrada pasa" : "entradas pasan"} todos los filtros` : "Ninguna entrada pasa todos los filtros en este momento"} · datos ${hace(D.generado)} · se revisa cada 15 min</p>
-    <p class="aviso">Modelo sin validar: ${val}. ${V.verdes === V.total && V.total ? "" : "No arriesgues dinero todavía."} No es una recomendación de inversión.</p></div>
+    <p class="aviso">Modelo sin validar: ${val}. ${V.verdes === V.total && V.total ? "" : "No arriesgues dinero todavía."} No es una recomendación de inversión.</p>${(() => {
+      const B = D.backtest, ov = B && (B.operaciones || []).find(o => o.corte === "vispera" && o.tipo === "todos"), om = B && (B.operaciones || []).find(o => o.corte === "mediodia" && o.tipo === "todos");
+      if (!ov || !om) return "";
+      const txt = o => `${o.roi < 0 ? "perdido" : "ganado"} ${pct(Math.abs(o.roi), 0)}`;
+      return `<p class="aviso">Simulación con ${B.cobertura.eventos_evaluados} eventos pasados: entradas como estas habrían ${txt(ov)} de lo invertido si se marcaban la víspera, y ${txt(om)} si se marcaban el mismo día. <a href="#validacion">Ver detalle</a>.</p>`;
+    })()}</div>
     <div class="hero-btns">${soporta ? `<button class="btn" id="btn-avisos">${activos ? "🔔 Avisos activados · desactivar" : "🔔 Avisarme de entradas y resultados"}</button><span class="note">${activos ? "Llegan mientras esta página siga abierta." : ""}</span>` : ""}</div>
   </div>
   <div class="cards">${lista.map(x => tarjeta(x, recientes.has(x.clave))).join("") || `<div class="empty panel">Cuando el modelo vea una entrada que pase todos los filtros aparecerá aquí, y se registrará sola en «Registro».</div>`}</div>
