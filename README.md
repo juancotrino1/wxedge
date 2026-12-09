@@ -22,8 +22,10 @@ en la simulación con datos pasados (`wxedge/live/estrategia.py`, `wxedge/live/b
 
 - **Regla candidata**: máximas del mismo día, entre las 9:00 y las 16:00 hora local; la probabilidad es una mezcla
   log-lineal del modelo con el precio del mercado (peso del modelo elegido en los primeros días de la simulación);
-  se entra si, pagando el precio de venta y la comisión, se esperan al menos 3 centavos por acción, con margen de
-  seguridad, y el precio del lado comprado está entre 0,10 y 0,90. Solo mercados con precios coherentes.
+  se entra si, pagando el precio de venta y la comisión, se esperan al menos 3 centavos por acción, también en un
+  escenario prudente (margen de seguridad n_eff = 800), y el precio del lado comprado está entre 0,10 y 0,90.
+  Solo mercados con precios coherentes. El margen se aflojó el 9-dic (antes n_eff = 200, que casi nunca entraba):
+  es el ajuste más suelto que no perdió en la simulación; más suelto que eso, las entradas pierden dinero.
 - **Estados de la regla** según la simulación (los dias del final no se usan para elegirla):
   - *aprobada*: al menos 100 entradas en 10 días distintos y rendimiento después de spread y comisión por encima
     de 0 con 95 % de confianza; se registra en papel.

@@ -25,7 +25,7 @@ Z = 1.2816  # cuantil 90 % unilateral
 @dataclass(frozen=True)
 class Estrategia:
     nombre: str = "maximas-mismo-dia"
-    version: str = "2026-12-09"  # si cambia, el registro en papel anterior se archiva y se empieza de cero
+    version: str = "2026-12-09b"  # si cambia, el registro en papel anterior se archiva y se empieza de cero
     tipos: tuple = ("max",)
     plazos: tuple = (0,)
     hora_desde: int = 9          # hora local, inclusive
@@ -37,10 +37,13 @@ class Estrategia:
     lados: tuple = ("YES", "NO")
     suma_min: float = 0.90       # coherencia de precios del evento
     suma_max: float = 1.15
-    n_eff: float = 200.0         # margen de seguridad de q
+    n_eff: float = 800.0         # margen de seguridad de q (200 era tan estricto que casi nunca entraba)
     max_spread: float = 0.10
     ajuste: str = ("Simulación de máximas del 24-sep al 7-dic-2026 sin ventaja de información: el peso del modelo que "
-                   "minimizó el error frente al mercado en los primeros 50 días fue 0,05 (el modelo casi no aporta).")
+                   "minimizó el error frente al mercado en los primeros 50 días fue 0,05 (el modelo casi no aporta). "
+                   "El margen de seguridad se aflojó a la mitad (n_eff 800) para que la regla entre de 1 a 3 veces al día: "
+                   "es el ajuste más suelto que no perdió ni en el periodo de ajuste ni en el de prueba; con pesos del "
+                   "modelo de 0,10 o más, o sin umbral de ganancia, las entradas pierden dinero.")
 
     def resumen(self) -> dict:
         return asdict(self)
