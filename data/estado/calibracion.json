@@ -3453,141 +3453,141 @@
   }
  },
  "ZBAA": {
-  "fecha": "2026-12-08T16:15:18Z",
-  "cal_version": 2,
+  "fecha": "2026-12-09T02:00:39Z",
+  "cal_version": 3,
   "dias_obs": 45,
   "max": {
    "n": 44,
    "n_eff": 32.2,
-   "sesgo": 1.16,
-   "sesgo_plano": 1.237,
-   "rmse1": 0.926,
-   "rmse2": 1.032,
-   "mae1_crudo": 1.363
+   "sesgo": 1.348,
+   "sesgo_plano": 1.433,
+   "rmse1": 0.87,
+   "rmse2": 1.036,
+   "mae1_crudo": 1.464
   },
   "min": {
    "n": 44,
    "n_eff": 32.2,
-   "sesgo": -2.857,
-   "sesgo_plano": -3.027,
-   "rmse1": 1.543,
-   "rmse2": 1.482,
-   "mae1_crudo": 3.091
+   "sesgo": -2.819,
+   "sesgo_plano": -3.121,
+   "rmse1": 1.652,
+   "rmse2": 1.562,
+   "mae1_crudo": 3.186
   },
   "v1": {
    "max": {
     "modelos": {
      "ecmwf_ifs025": {
-      "sesgo": 1.576,
-      "rmse1": 1.183,
-      "rmse2": 1.303,
+      "sesgo": 1.832,
+      "rmse1": 1.133,
+      "rmse2": 1.315,
       "n": 44
      },
      "ecmwf_aifs025_single": {
-      "sesgo": 0.641,
-      "rmse1": 1.144,
-      "rmse2": 1.201,
+      "sesgo": 0.903,
+      "rmse1": 1.197,
+      "rmse2": 1.202,
       "n": 44
      },
      "gfs_seamless": {
-      "sesgo": 0.879,
-      "rmse1": 1.156,
-      "rmse2": 1.166,
+      "sesgo": 1.002,
+      "rmse1": 1.104,
+      "rmse2": 1.196,
       "n": 44
      },
      "icon_seamless": {
-      "sesgo": 1.012,
-      "rmse1": 0.964,
-      "rmse2": 1.268,
+      "sesgo": 1.209,
+      "rmse1": 0.951,
+      "rmse2": 1.21,
       "n": 44
      },
      "meteofrance_seamless": {
-      "sesgo": 0.866,
-      "rmse1": 1.375,
-      "rmse2": 1.739,
+      "sesgo": 0.963,
+      "rmse1": 1.357,
+      "rmse2": 1.648,
       "n": 44
      },
      "ukmo_seamless": {
-      "sesgo": 1.199,
-      "rmse1": 1.547,
-      "rmse2": 1.72,
+      "sesgo": 1.433,
+      "rmse1": 1.486,
+      "rmse2": 1.609,
       "n": 44
      },
      "jma_seamless": {
-      "sesgo": 0.494,
-      "rmse1": 1.109,
-      "rmse2": 1.154,
+      "sesgo": 0.66,
+      "rmse1": 1.151,
+      "rmse2": 1.212,
       "n": 44
      },
      "gem_seamless": {
-      "sesgo": 1.029,
-      "rmse1": 1.172,
-      "rmse2": 1.524,
+      "sesgo": 1.182,
+      "rmse1": 1.271,
+      "rmse2": 1.575,
       "n": 44
      }
     },
     "blend": {
-     "rmse1": 0.869,
+     "rmse1": 0.863,
      "n1": 44,
-     "rmse2": 0.984,
+     "rmse2": 0.992,
      "n2": 44
     }
    },
    "min": {
     "modelos": {
      "ecmwf_ifs025": {
-      "sesgo": -1.875,
-      "rmse1": 1.752,
-      "rmse2": 1.594,
+      "sesgo": -1.827,
+      "rmse1": 1.838,
+      "rmse2": 1.719,
       "n": 44
      },
      "ecmwf_aifs025_single": {
-      "sesgo": -1.831,
-      "rmse1": 1.674,
-      "rmse2": 1.551,
+      "sesgo": -1.819,
+      "rmse1": 1.705,
+      "rmse2": 1.578,
       "n": 44
      },
      "gfs_seamless": {
-      "sesgo": -4.67,
-      "rmse1": 2.101,
-      "rmse2": 2.099,
+      "sesgo": -4.544,
+      "rmse1": 2.326,
+      "rmse2": 2.261,
       "n": 44
      },
      "icon_seamless": {
-      "sesgo": -2.0,
-      "rmse1": 1.546,
-      "rmse2": 1.587,
+      "sesgo": -2.067,
+      "rmse1": 1.522,
+      "rmse2": 1.617,
       "n": 44
      },
      "meteofrance_seamless": {
-      "sesgo": -1.222,
-      "rmse1": 1.445,
-      "rmse2": 1.771,
+      "sesgo": -1.279,
+      "rmse1": 1.399,
+      "rmse2": 1.745,
       "n": 44
      },
      "ukmo_seamless": {
-      "sesgo": -0.673,
-      "rmse1": 2.006,
-      "rmse2": 2.017,
+      "sesgo": -0.709,
+      "rmse1": 1.978,
+      "rmse2": 2.074,
       "n": 44
      },
      "jma_seamless": {
-      "sesgo": -3.088,
-      "rmse1": 1.91,
-      "rmse2": 1.827,
+      "sesgo": -3.007,
+      "rmse1": 2.0,
+      "rmse2": 1.796,
       "n": 44
      },
      "gem_seamless": {
-      "sesgo": 4.343,
-      "rmse1": 2.057,
-      "rmse2": 2.025,
+      "sesgo": 4.338,
+      "rmse1": 1.984,
+      "rmse2": 2.075,
       "n": 44
      }
     },
     "blend": {
-     "rmse1": 1.354,
+     "rmse1": 1.353,
      "n1": 44,
-     "rmse2": 1.345,
+     "rmse2": 1.408,
      "n2": 44
     }
    }
