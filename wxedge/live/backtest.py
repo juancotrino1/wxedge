@@ -40,7 +40,8 @@ from .store import escribir_json, leer_json
 
 CACHE = ROOT / ".cache" / "backtest"
 SALIDA = DATA / "backtest"
-CORTES = (("vispera", -1, 22), ("mediodia", 0, 12))  # (nombre, días respecto al día medido, hora local)
+CORTES = (("vispera", -1, 22), ("manana", 0, 9), ("mediodia", 0, 12), ("tarde", 0, 15))  # (nombre, días, hora local)
+RETRASO_METAR = timedelta(minutes=5)  # un METAR tarda unos minutos en publicarse
 EPS = 1e-4
 Z = 1.2816
 TRAMO = 30  # días por descarga de series largas (los tramos pasados se guardan y no se vuelven a pedir)
@@ -137,28 +138,28 @@ def _http_hilo() -> Http:
 
 
 def precios_evento(ev: dict, cortes: dict[str, datetime], http: Http | None = None) -> dict | None:
-    """Precio de cada intervalo (Sí) en el último punto del historial antes de cada corte."""
-    f = CACHE / "precios" / f"{ev['id']}.json"
+    """Precio de cada intervalo (Sí) en el último punto del historial antes de cada corte, con su hora.
+
+    Se pide a resolución de 10 minutos: el modelo solo puede usar lo publicado antes de la hora de esos precios,
+    porque si no compararía su información de las 12:00 con un precio de las 11:00.
+    """
+    f = CACHE / "precios10" / f"{ev['id']}.json"
     if (v := _leer(f)) is not None:
         return v
     http = http or _http_hilo()
-    t0 = int((min(cortes.values()) - timedelta(hours=48)).timestamp())
-    t1 = int((max(cortes.values()) + timedelta(hours=1)).timestamp())
-    out = {"p": {k: [] for k in cortes}, "edad_h": {k: [] for k in cortes}}
+    t0 = int((min(cortes.values()) - timedelta(hours=2)).timestamp())
+    t1 = int(max(cortes.values()).timestamp())
+    out = {"p": {k: [] for k in cortes}, "t": {k: [] for k in cortes}}
     for tok in ev["tokens"]:
         pts = []
         if tok:
-            res = http.get(f"{CLOB}/prices-history", params={"market": tok, "startTs": t0, "endTs": t1, "fidelity": 60})
+            res = http.get(f"{CLOB}/prices-history", params={"market": tok, "startTs": t0, "endTs": t1, "fidelity": 10})
             pts = sorted((int(x["t"]), float(x["p"])) for x in (res or {}).get("history", []) if x.get("p") is not None)
         ts = [t for t, _ in pts]
         for k, c in cortes.items():
             i = bisect.bisect_right(ts, int(c.timestamp())) - 1
-            if i >= 0:
-                out["p"][k].append(pts[i][1])
-                out["edad_h"][k].append(round((c.timestamp() - pts[i][0]) / 3600, 2))
-            else:
-                out["p"][k].append(None)
-                out["edad_h"][k].append(None)
+            out["p"][k].append(pts[i][1] if i >= 0 else None)
+            out["t"][k].append(pts[i][0] if i >= 0 else None)
     _guardar(f, out)
     return out
 
@@ -348,16 +349,23 @@ def simular_evento(est: Estacion, ev: dict, precios: dict, spreads: list, fee: e
     filas = []
     for corte, ahora in cortes_utc(dia, est.tz).items():
         # solo días completos antes del corte: la víspera aún no termina el día anterior
-        cal = est.calibracion(dia if corte == "mediodia" else dia - timedelta(days=1))
+        cal = est.calibracion(dia if ahora >= ini else dia - timedelta(days=1))
         c_tipo = cal.get(tipo) or {}
         calibrada = (c_tipo.get("blend", {}).get("n1") or 0) >= PARAMS.min_dias_calibracion
         base = {"evento": ev["id"], "icao": est.icao, "ciudad": ev["ciudad"], "fecha": ev["fecha"], "tipo": tipo,
                 "corte": corte, "fuente": tipo_fuente(ev["fuente"]), "ganador": ev["ganador"], "metar": metar_label}
         p = (precios or {}).get("p", {}).get(corte)
-        edad = (precios or {}).get("edad_h", {}).get(corte)
-        if not p or any(x is None for x in p) or any(e is None or e > 6 for e in edad):
+        tp = (precios or {}).get("t", {}).get(corte)
+        if not p or any(x is None for x in p) or not tp or any(t is None for t in tp):
             filas.append({**base, "estado": "sin_precio"})
             continue
+        edad_min = (ahora.timestamp() - min(tp)) / 60
+        if edad_min > 60:
+            filas.append({**base, "estado": "precio_viejo", "edad_min": round(edad_min)})
+            continue
+        # el modelo usa solo lo publicado antes del precio más viejo del evento (sin ventaja de información)
+        ahora = datetime.fromtimestamp(min(tp), tz=timezone.utc) - RETRASO_METAR
+        base["edad_min"] = round(edad_min, 1)
         # Un intervalo sin órdenes aparece a 0,5 en el historial: si los precios no suman cerca de 1, el
         # mercado no era negociable en ese momento y compararse con él no dice nada.
         suma = float(sum(p))
@@ -480,7 +488,7 @@ def resumir(filas: list[dict], meta: dict) -> dict:
         inv = PARAMS.stake_usd * len(es)
         return sum(e["pnl"] for e in es) / inv if inv else None
 
-    for corte in ("vispera", "mediodia"):
+    for corte in [c for c, _, _ in CORTES]:
         for tipo in ("max", "min", "todos"):
             fs = [f for f in ok if f["corte"] == corte and (tipo == "todos" or f["tipo"] == tipo)]
             if not fs:
@@ -522,7 +530,7 @@ def resumir(filas: list[dict], meta: dict) -> dict:
                 s["pnl"] += e["pnl"]
     estaciones = sorted(({**s, "dif": round(float(np.mean(s["dif"])), 3), "pnl": round(s["pnl"], 2)} for s in est.values()),
                         key=lambda s: s["dif"])
-    con_met = [f for f in filas if f.get("metar") and f.get("ganador") and f["corte"] == "vispera"]
+    con_met = [f for f in filas if f.get("metar") and f.get("ganador") and f["corte"] == CORTES[0][0]]
     acuerdo = {}
     for f in con_met:
         a = acuerdo.setdefault(f["fuente"], {"n": 0, "coinciden": 0})
@@ -542,7 +550,7 @@ def resumir(filas: list[dict], meta: dict) -> dict:
 
 def veredicto(puntajes: list[dict], operaciones: list[dict]) -> list[dict]:
     out = []
-    for corte, nombre in (("vispera", "la víspera"), ("mediodia", "a mediodía")):
+    for corte, nombre in (("vispera", "la víspera"), ("manana", "a las 9:00"), ("mediodia", "a mediodía"), ("tarde", "a las 15:00")):
         for tipo, tn in (("max", "máximas"), ("min", "mínimas")):
             s = next((x for x in puntajes if x["corte"] == corte and x["tipo"] == tipo), None)
             o = next((x for x in operaciones if x["corte"] == corte and x["tipo"] == tipo), None)
@@ -585,7 +593,7 @@ def estaciones_para(http: Http, icaos: set[str]) -> dict[str, dict]:
 
 
 def ejecutar(dias: int = 60, hasta: date | None = None, solo_simular: bool = False, presupuesto_min: float = 230.0,
-             http: Http | None = None, hilos: int = 6) -> dict:
+             http: Http | None = None, hilos: int = 6, tipos: tuple = ("max",)) -> dict:
     t_ini = time.monotonic()
     queda = lambda: presupuesto_min * 60 - (time.monotonic() - t_ini)  # noqa: E731
     http_precios = http  # en pruebas se inyecta; en producción cada hilo usa su propio cliente
@@ -603,7 +611,7 @@ def ejecutar(dias: int = 60, hasta: date | None = None, solo_simular: bool = Fal
         except HttpError as e:
             log(f"eventos {d}: {e}")
         d += timedelta(days=1)
-    eventos = [e for e in eventos if e["ganador"] in e["labels"]]
+    eventos = [e for e in eventos if e["ganador"] in e["labels"] and e["tipo"] in tipos]
     log(f"{len(eventos)} eventos resueltos entre {desde} y {hasta}")
     estaciones = estaciones_para(http, {e["icao"] for e in eventos}) if not solo_simular else \
         {k: v for k, v in (leer_json(DATA / "estado" / "estaciones.json", {}) or {}).items() if v.get("tz")}
@@ -640,7 +648,7 @@ def ejecutar(dias: int = 60, hasta: date | None = None, solo_simular: bool = Fal
 
     if solo_simular:
         for ev in eventos:
-            precios[ev["id"]] = _leer(CACHE / "precios" / f"{ev['id']}.json")
+            precios[ev["id"]] = _leer(CACHE / "precios10" / f"{ev['id']}.json")
         for k, st in estaciones.items():
             datos[k] = {"prev": {"t": [], "d1": {}, "d2": {}}, "metar": [], "nbs": []}
             for a, _ in _tramos(cal_desde, hasta + timedelta(days=1)):
@@ -687,7 +695,7 @@ def ejecutar(dias: int = 60, hasta: date | None = None, solo_simular: bool = Fal
                 filas += simular_evento(est, ev, precios.get(ev["id"]), spreads, fee)
             except Exception as e:  # noqa: BLE001
                 errores.append(f"simulación {ev['id']}: {type(e).__name__}: {e}")
-    meta = {"ventana": {"desde": desde.isoformat(), "hasta": hasta.isoformat(), "dias": dias},
+    meta = {"ventana": {"desde": desde.isoformat(), "hasta": hasta.isoformat(), "dias": dias}, "tipos": list(tipos),
             "cortes": {c: f"{'día anterior' if dd else 'mismo día'} {hh}:00 hora local" for c, dd, hh in CORTES},
             "spreads": spreads, "comision": PARAMS.fee_rate, "stake": PARAMS.stake_usd,
             "fuentes": {t: sum(1 for e in eventos if tipo_fuente(e["fuente"]) == t) for t in ("aviationweather", "weather.gov", "wunderground", "otra")},

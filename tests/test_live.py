@@ -480,7 +480,7 @@ class FakeHttpBT:
             w = np.exp(-((np.asarray(centros) - (v + 1.5)) ** 2) / (2 * 2.5 ** 2))
             w = np.clip(w / w.sum(), 0.002, 0.98)
             pr = round(float(w[int(m.group(2))]), 3)
-            return {"history": [{"t": t, "p": pr} for t in range(int(p["startTs"]), int(p["endTs"]), 3600)]}
+            return {"history": [{"t": t, "p": pr} for t in range(int(p["startTs"]), int(p["endTs"]) + 1, 600)]}
         if "previous-runs" in url:
             a = datetime.fromisoformat(p["start_date"]).replace(tzinfo=timezone.utc)
             b = datetime.fromisoformat(p["end_date"]).replace(tzinfo=timezone.utc) + timedelta(days=1)
@@ -529,7 +529,7 @@ def test_backtest_extremo_a_extremo():
     est["KLGA"] = {"lat": 40.77945, "lon": -73.88027, "tz": "America/New_York", "pais": "US"}
     escribir_json(TMP / "data" / "estado" / "estaciones.json", est)
     fake = FakeHttpBT()
-    res = bt.ejecutar(dias=6, hasta=date(2026, 11, 28), http=fake, presupuesto_min=30, hilos=2)
+    res = bt.ejecutar(dias=6, hasta=date(2026, 11, 28), http=fake, presupuesto_min=30, hilos=2, tipos=("max", "min"))
     cob = res["cobertura"]
     assert cob["eventos"] == 12 and cob["eventos_evaluados"] == 12, cob
     assert res["acuerdo_metar_oficial"]["aviationweather"]["coinciden"] == res["acuerdo_metar_oficial"]["aviationweather"]["n"] == 12
@@ -537,11 +537,13 @@ def test_backtest_extremo_a_extremo():
     assert {("vispera", "max"), ("mediodia", "min"), ("vispera", "todos")} <= cortes
     v = next(s for s in res["puntajes"] if s["corte"] == "vispera" and s["tipo"] == "todos")
     assert v["n"] == 12 and v["log_modelo"] < v["log_mercado"]  # el modelo sintético conoce la curva real
+    filas = [json.loads(x) for x in __import__("gzip").open(TMP / "data" / "backtest" / "eventos.jsonl.gz", "rt")]
+    assert all(f["edad_min"] <= 10 for f in filas if f["estado"] == "ok")
     assert (TMP / "data" / "backtest" / "resumen.json").exists() and (TMP / "data" / "backtest" / "eventos.jsonl.gz").exists()
     assert res["veredicto"] and all("texto" in x for x in res["veredicto"])
     # la segunda pasada usa la caché: no vuelve a pedir precios ni tramos cerrados
     n0 = len(fake.llamadas)
-    bt.ejecutar(dias=6, hasta=date(2026, 11, 28), http=fake, presupuesto_min=30, hilos=2)
+    bt.ejecutar(dias=6, hasta=date(2026, 11, 28), http=fake, presupuesto_min=30, hilos=2, tipos=("max", "min"))
     assert not any("prices-history" in u for u in fake.llamadas[n0:])
     # cortes en hora local
     c = bt.cortes_utc(date(2026, 11, 20), "America/New_York")

@@ -68,8 +68,10 @@ def main(argv: list[str]) -> int:
         ap.add_argument("--hasta", type=date.fromisoformat, default=None)
         ap.add_argument("--solo-simular", action="store_true")
         ap.add_argument("--presupuesto-min", type=float, default=230.0)
+        ap.add_argument("--tipos", default="max", help="max, min o max,min")
         a = ap.parse_args(argv[2:])
-        res = ejecutar(dias=a.dias, hasta=a.hasta, solo_simular=a.solo_simular, presupuesto_min=a.presupuesto_min)
+        res = ejecutar(dias=a.dias, hasta=a.hasta, solo_simular=a.solo_simular, presupuesto_min=a.presupuesto_min,
+                       tipos=tuple(x.strip() for x in a.tipos.split(",") if x.strip()))
         print(json.dumps({k: res[k] for k in ("cobertura", "veredicto", "duracion_min", "n_errores")}, ensure_ascii=False, indent=1))
         return 0
     print(__doc__)

@@ -5,7 +5,10 @@ on:
     inputs:
       dias:
         description: "Días a simular, hacia atrás desde anteayer"
-        default: "60"
+        default: "75"
+      tipos:
+        description: "Tipos de mercado: max, min o max,min"
+        default: "max"
       solo_simular:
         description: "Usar solo lo ya descargado (true/false)"
         default: "false"
@@ -37,7 +40,7 @@ jobs:
           restore-keys: backtest-
       - name: Simulación con datos pasados (solo lectura de datos públicos, sin operar)
         run: |
-          ARGS="--dias ${{ inputs.dias }} --presupuesto-min 240"
+          ARGS="--dias ${{ inputs.dias }} --tipos ${{ inputs.tipos }} --presupuesto-min 240"
           if [ "${{ inputs.solo_simular }}" = "true" ]; then ARGS="$ARGS --solo-simular"; fi
           python -m wxedge.live backtest $ARGS
       - name: Guardar descargas para la próxima vez
