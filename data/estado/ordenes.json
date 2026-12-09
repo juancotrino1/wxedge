@@ -2376,7 +2376,7 @@
  {
   "id": "202612081700-7675655-NO",
   "creada": "2026-12-08T17:00:32Z",
-  "estado": "pendiente",
+  "estado": "cancelada",
   "evento": "1527761",
   "mercado": "7675655",
   "label": "21°C",
@@ -2396,7 +2396,9 @@
   "mejor_ask": 0.65,
   "plazo": 2,
   "modelo": "v1-mezcla",
-  "vence": "2026-12-11T06:00:00Z"
+  "vence": "2026-12-11T06:00:00Z",
+  "cerrada": "2026-12-09T01:45:31Z",
+  "motivo": "estación sin calibrar"
  },
  {
   "id": "202612081700-7653661-NO",
@@ -3124,5 +3126,30 @@
   "plazo": 1,
   "modelo": "v1-mezcla",
   "vence": "2026-12-10T06:00:00Z"
+ },
+ {
+  "id": "202612090145-7675632-NO",
+  "creada": "2026-12-09T01:45:31Z",
+  "estado": "pendiente",
+  "evento": "1527759",
+  "mercado": "7675632",
+  "label": "78-79°F",
+  "lado": "NO",
+  "ciudad": "Los Angeles",
+  "icao": "KLAX",
+  "fecha": "2026-12-10",
+  "tipo": "max",
+  "unidad": "F",
+  "titulo": "Highest temperature in Los Angeles on December 10?",
+  "precio": 0.62,
+  "acciones": 16.13,
+  "q": 0.7681,
+  "q_bajo": 0.7299,
+  "precio_max": 0.72,
+  "mejor_bid": 0.61,
+  "mejor_ask": 0.64,
+  "plazo": 2,
+  "modelo": "v1-mezcla",
+  "vence": "2026-12-11T08:00:00Z"
  }
 ]
