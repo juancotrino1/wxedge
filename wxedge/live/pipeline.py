@@ -563,7 +563,18 @@ class Ciclo:
             local = self.ahora.astimezone(ZoneInfo(st["tz"]))
             if not estm.en_ventana(e.tipo, pred.plazo, local.hour + local.minute / 60, est):
                 continue
-            precios = d["snap"].get("mercado") or []
+            # Precios del mercado para la regla: punto medio del libro (como el historial de la simulación). El
+            # «precio mostrado» usa el último negociado cuando el spread es ancho, que puede ser viejo y descuadraba
+            # ~40 % de los eventos; solo se usa en intervalos sin libro de ambos lados.
+            mostrados = d["snap"].get("mercado") or []
+            precios = []
+            for i, m in enumerate(e.mercados):
+                lb = self.libros.get(m.token_yes or "")
+                if lb is not None and lb.best_bid is not None and lb.best_ask is not None:
+                    precios.append((lb.best_bid + lb.best_ask) / 2)
+                else:
+                    precios.append(mostrados[i] if i < len(mostrados) else None)
+            d["precios_regla"] = [r4(x) if x is not None else None for x in precios]
             if not estm.coherente(precios, est):
                 continue
             horas = (fin - self.ahora).total_seconds() / 3600
