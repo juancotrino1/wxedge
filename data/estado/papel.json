@@ -1,1 +1,47 @@
-[]
+[
+ {
+  "id": "202612100530-7673866-NO",
+  "abierta": "2026-12-10T05:30:26Z",
+  "evento": "1526860",
+  "mercado": "7673866",
+  "label": "-1°C",
+  "lado": "NO",
+  "ciudad": "Beijing",
+  "icao": "ZBAA",
+  "fecha": "2026-12-10",
+  "tipo": "max",
+  "unidad": "C",
+  "titulo": "Highest temperature in Beijing on December 10?",
+  "stake": 10.0,
+  "acciones": 22.2222,
+  "precio_medio": 0.45,
+  "comision_por_accion": 0.00248,
+  "costo_total": 10.055,
+  "q": 0.498,
+  "q_bajo": 0.4754,
+  "ev_neto": 0.0455,
+  "ev_neto_bajo": 0.0229,
+  "ev_total_usd": 1.011,
+  "kelly": 0.0418,
+  "nivel": "candidata",
+  "razones": [
+   "regla maximas-mismo-dia 2026-12-09b (en_prueba): ganancia esperada +0.046 por acción"
+  ],
+  "mejor_bid": 0.444,
+  "mejor_ask": 0.45,
+  "spread": 0.006,
+  "profundidad_usd": 12.7,
+  "horas_al_cierre": 10.49,
+  "plazo": 0,
+  "modelo": "v1-mezcla",
+  "libro_usado": [
+   [
+    0.45,
+    28.17
+   ]
+  ],
+  "estado": "abierta",
+  "marca": 0.447,
+  "marca_ts": "2026-12-10T05:30:26Z"
+ }
+]
