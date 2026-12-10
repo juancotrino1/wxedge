@@ -5733,141 +5733,141 @@
   }
  },
  "FACT": {
-  "fecha": "2026-12-09T14:27:37Z",
+  "fecha": "2026-12-10T14:45:28Z",
   "cal_version": 3,
   "dias_obs": 46,
   "max": {
    "n": 45,
    "n_eff": 32.5,
-   "sesgo": -0.608,
-   "sesgo_plano": -0.619,
-   "rmse1": 0.987,
-   "rmse2": 0.884,
-   "mae1_crudo": 0.884
+   "sesgo": -0.53,
+   "sesgo_plano": -0.567,
+   "rmse1": 0.99,
+   "rmse2": 0.896,
+   "mae1_crudo": 0.862
   },
   "min": {
    "n": 45,
    "n_eff": 32.5,
-   "sesgo": 0.155,
-   "sesgo_plano": 0.007,
-   "rmse1": 1.126,
-   "rmse2": 1.091,
-   "mae1_crudo": 0.993
+   "sesgo": 0.206,
+   "sesgo_plano": 0.027,
+   "rmse1": 1.117,
+   "rmse2": 1.066,
+   "mae1_crudo": 1.012
   },
   "v1": {
    "max": {
     "modelos": {
      "ecmwf_ifs025": {
-      "sesgo": -0.396,
-      "rmse1": 1.507,
-      "rmse2": 1.545,
+      "sesgo": -0.205,
+      "rmse1": 1.68,
+      "rmse2": 1.656,
       "n": 45
      },
      "ecmwf_aifs025_single": {
-      "sesgo": 3.399,
-      "rmse1": 1.54,
-      "rmse2": 1.52,
+      "sesgo": 3.671,
+      "rmse1": 1.862,
+      "rmse2": 1.871,
       "n": 45
      },
      "gfs_seamless": {
-      "sesgo": -0.725,
-      "rmse1": 0.899,
-      "rmse2": 0.818,
+      "sesgo": -0.771,
+      "rmse1": 0.897,
+      "rmse2": 0.856,
       "n": 45
      },
      "icon_seamless": {
-      "sesgo": -0.721,
-      "rmse1": 1.197,
-      "rmse2": 1.064,
+      "sesgo": -0.642,
+      "rmse1": 1.196,
+      "rmse2": 1.121,
       "n": 45
      },
      "meteofrance_seamless": {
-      "sesgo": -0.215,
-      "rmse1": 1.599,
-      "rmse2": 1.304,
+      "sesgo": 0.003,
+      "rmse1": 1.869,
+      "rmse2": 1.45,
       "n": 45
      },
      "ukmo_seamless": {
-      "sesgo": -0.979,
-      "rmse1": 1.588,
-      "rmse2": 1.431,
+      "sesgo": -1.043,
+      "rmse1": 1.573,
+      "rmse2": 1.438,
       "n": 45
      },
      "jma_seamless": {
-      "sesgo": 1.844,
-      "rmse1": 1.155,
-      "rmse2": 1.391,
+      "sesgo": 2.033,
+      "rmse1": 1.374,
+      "rmse2": 1.605,
       "n": 45
      },
      "gem_seamless": {
-      "sesgo": -1.002,
-      "rmse1": 1.38,
-      "rmse2": 1.335,
+      "sesgo": -0.934,
+      "rmse1": 1.373,
+      "rmse2": 1.325,
       "n": 45
      }
     },
     "blend": {
-     "rmse1": 0.838,
+     "rmse1": 0.83,
      "n1": 45,
-     "rmse2": 0.771,
+     "rmse2": 0.75,
      "n2": 45
     }
    },
    "min": {
     "modelos": {
      "ecmwf_ifs025": {
-      "sesgo": 0.048,
-      "rmse1": 1.002,
-      "rmse2": 0.879,
+      "sesgo": 0.106,
+      "rmse1": 1.006,
+      "rmse2": 0.88,
       "n": 45
      },
      "ecmwf_aifs025_single": {
-      "sesgo": -0.998,
-      "rmse1": 1.128,
-      "rmse2": 1.175,
+      "sesgo": -0.922,
+      "rmse1": 1.165,
+      "rmse2": 1.238,
       "n": 45
      },
      "gfs_seamless": {
-      "sesgo": 0.548,
-      "rmse1": 1.308,
-      "rmse2": 1.343,
+      "sesgo": 0.645,
+      "rmse1": 1.336,
+      "rmse2": 1.351,
       "n": 45
      },
      "icon_seamless": {
-      "sesgo": -0.112,
-      "rmse1": 1.25,
-      "rmse2": 1.282,
+      "sesgo": -0.125,
+      "rmse1": 1.245,
+      "rmse2": 1.254,
       "n": 45
      },
      "meteofrance_seamless": {
-      "sesgo": -1.039,
-      "rmse1": 1.11,
-      "rmse2": 1.199,
+      "sesgo": -1.018,
+      "rmse1": 1.081,
+      "rmse2": 1.17,
       "n": 45
      },
      "ukmo_seamless": {
-      "sesgo": -0.472,
-      "rmse1": 1.245,
-      "rmse2": 1.271,
+      "sesgo": -0.412,
+      "rmse1": 1.269,
+      "rmse2": 1.283,
       "n": 45
      },
      "jma_seamless": {
-      "sesgo": -1.542,
-      "rmse1": 1.089,
-      "rmse2": 1.086,
+      "sesgo": -1.468,
+      "rmse1": 1.134,
+      "rmse2": 1.149,
       "n": 45
      },
      "gem_seamless": {
-      "sesgo": 2.4,
-      "rmse1": 1.573,
-      "rmse2": 1.708,
+      "sesgo": 2.292,
+      "rmse1": 1.608,
+      "rmse2": 1.804,
       "n": 45
      }
     },
     "blend": {
-     "rmse1": 1.01,
+     "rmse1": 1.007,
      "n1": 45,
-     "rmse2": 0.969,
+     "rmse2": 0.963,
      "n2": 45
     }
    }
@@ -6768,142 +6768,142 @@
   }
  },
  "MPMG": {
-  "fecha": "2026-12-09T14:30:25Z",
+  "fecha": "2026-12-10T14:45:28Z",
   "cal_version": 3,
   "dias_obs": 41,
   "max": {
-   "n": 40,
-   "n_eff": 29.4,
-   "sesgo": 0.74,
-   "sesgo_plano": 0.512,
-   "rmse1": 1.096,
-   "rmse2": 1.04,
-   "mae1_crudo": 0.998
+   "n": 41,
+   "n_eff": 29.8,
+   "sesgo": 0.755,
+   "sesgo_plano": 0.526,
+   "rmse1": 1.065,
+   "rmse2": 1.01,
+   "mae1_crudo": 0.996
   },
   "min": {
-   "n": 40,
-   "n_eff": 29.4,
-   "sesgo": 0.593,
-   "sesgo_plano": 0.442,
-   "rmse1": 0.517,
-   "rmse2": 0.595,
-   "mae1_crudo": 0.635
+   "n": 41,
+   "n_eff": 29.8,
+   "sesgo": 0.625,
+   "sesgo_plano": 0.459,
+   "rmse1": 0.518,
+   "rmse2": 0.602,
+   "mae1_crudo": 0.647
   },
   "v1": {
    "max": {
     "modelos": {
      "ecmwf_ifs025": {
-      "sesgo": 1.58,
-      "rmse1": 1.249,
-      "rmse2": 1.163,
-      "n": 40
+      "sesgo": 1.593,
+      "rmse1": 1.214,
+      "rmse2": 1.129,
+      "n": 41
      },
      "ecmwf_aifs025_single": {
-      "sesgo": 1.846,
-      "rmse1": 0.827,
-      "rmse2": 0.859,
-      "n": 40
+      "sesgo": 1.86,
+      "rmse1": 0.805,
+      "rmse2": 0.832,
+      "n": 41
      },
      "gfs_seamless": {
-      "sesgo": 0.825,
-      "rmse1": 1.552,
-      "rmse2": 1.476,
-      "n": 40
+      "sesgo": 0.849,
+      "rmse1": 1.543,
+      "rmse2": 1.449,
+      "n": 41
      },
      "icon_seamless": {
-      "sesgo": -0.201,
-      "rmse1": 1.035,
-      "rmse2": 1.188,
-      "n": 40
+      "sesgo": -0.178,
+      "rmse1": 1.008,
+      "rmse2": 1.159,
+      "n": 41
      },
      "meteofrance_seamless": {
-      "sesgo": 0.588,
-      "rmse1": 0.849,
-      "rmse2": 0.862,
-      "n": 40
+      "sesgo": 0.606,
+      "rmse1": 0.814,
+      "rmse2": 0.839,
+      "n": 41
      },
      "ukmo_seamless": {
-      "sesgo": 0.703,
-      "rmse1": 1.276,
-      "rmse2": 1.173,
-      "n": 40
+      "sesgo": 0.691,
+      "rmse1": 1.24,
+      "rmse2": 1.146,
+      "n": 41
      },
      "jma_seamless": {
-      "sesgo": 2.439,
-      "rmse1": 0.926,
-      "rmse2": 1.034,
-      "n": 40
+      "sesgo": 2.46,
+      "rmse1": 0.903,
+      "rmse2": 1.01,
+      "n": 41
      },
      "gem_seamless": {
-      "sesgo": 0.293,
-      "rmse1": 1.31,
-      "rmse2": 1.684,
-      "n": 40
+      "sesgo": 0.358,
+      "rmse1": 1.298,
+      "rmse2": 1.657,
+      "n": 41
      }
     },
     "blend": {
-     "rmse1": 0.786,
-     "n1": 40,
-     "rmse2": 0.83,
-     "n2": 40
+     "rmse1": 0.766,
+     "n1": 41,
+     "rmse2": 0.807,
+     "n2": 41
     }
    },
    "min": {
     "modelos": {
      "ecmwf_ifs025": {
-      "sesgo": 0.143,
-      "rmse1": 0.588,
-      "rmse2": 0.752,
-      "n": 40
+      "sesgo": 0.175,
+      "rmse1": 0.585,
+      "rmse2": 0.741,
+      "n": 41
      },
      "ecmwf_aifs025_single": {
-      "sesgo": -0.134,
-      "rmse1": 0.586,
-      "rmse2": 0.625,
-      "n": 40
+      "sesgo": -0.126,
+      "rmse1": 0.57,
+      "rmse2": 0.607,
+      "n": 41
      },
      "gfs_seamless": {
-      "sesgo": 1.964,
-      "rmse1": 0.604,
-      "rmse2": 0.58,
-      "n": 40
+      "sesgo": 1.989,
+      "rmse1": 0.595,
+      "rmse2": 0.612,
+      "n": 41
      },
      "icon_seamless": {
-      "sesgo": -0.326,
-      "rmse1": 0.561,
-      "rmse2": 0.607,
-      "n": 40
+      "sesgo": -0.29,
+      "rmse1": 0.564,
+      "rmse2": 0.608,
+      "n": 41
      },
      "meteofrance_seamless": {
-      "sesgo": -0.262,
-      "rmse1": 0.601,
-      "rmse2": 0.683,
-      "n": 40
+      "sesgo": -0.2,
+      "rmse1": 0.634,
+      "rmse2": 0.713,
+      "n": 41
      },
      "ukmo_seamless": {
-      "sesgo": 0.07,
-      "rmse1": 0.595,
-      "rmse2": 0.735,
-      "n": 40
+      "sesgo": 0.084,
+      "rmse1": 0.579,
+      "rmse2": 0.721,
+      "n": 41
      },
      "jma_seamless": {
-      "sesgo": -0.418,
-      "rmse1": 0.668,
-      "rmse2": 0.693,
-      "n": 40
+      "sesgo": -0.423,
+      "rmse1": 0.648,
+      "rmse2": 0.675,
+      "n": 41
      },
      "gem_seamless": {
-      "sesgo": 0.694,
-      "rmse1": 0.773,
-      "rmse2": 0.82,
-      "n": 40
+      "sesgo": 0.776,
+      "rmse1": 0.819,
+      "rmse2": 0.83,
+      "n": 41
      }
     },
     "blend": {
-     "rmse1": 0.526,
-     "n1": 40,
-     "rmse2": 0.585,
-     "n2": 40
+     "rmse1": 0.522,
+     "n1": 41,
+     "rmse2": 0.583,
+     "n2": 41
     }
    }
   }
