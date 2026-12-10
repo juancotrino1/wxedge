@@ -40,16 +40,17 @@
     28.17
    ]
   ],
-  "estado": "provisional",
+  "estado": "cerrada",
   "marca": 0.992,
   "marca_ts": "2026-12-10T06:00:27Z",
-  "cerrada": "2026-12-10T16:00:31Z",
+  "cerrada": "2026-12-10T17:15:27Z",
   "resuelta": "2026-12-10T06:15:23Z",
   "resultado_label": "0°C",
-  "fuente_resultado": "metar",
+  "fuente_resultado": "polymarket",
   "acerto": true,
   "decision": null,
   "pago": 22.2222,
-  "pnl": 12.1672
+  "pnl": 12.1672,
+  "oficial": "2026-12-10T17:15:23Z"
  }
 ]
