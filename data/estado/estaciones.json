@@ -30,7 +30,7 @@
   "tz": "Europe/Helsinki",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-10T07:50:00Z"
+  "ultimo_metar": "2026-12-10T08:20:00Z"
  },
  "EGLC": {
   "lat": 51.505,
@@ -239,7 +239,7 @@
   "tz": "Asia/Jerusalem",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-10T07:50:00Z"
+  "ultimo_metar": "2026-12-10T08:20:00Z"
  },
  "LTAC": {
   "lat": 40.128,
