@@ -43,12 +43,12 @@
   "estado": "provisional",
   "marca": 0.992,
   "marca_ts": "2026-12-10T06:00:27Z",
-  "cerrada": "2026-12-10T06:15:23Z",
+  "cerrada": "2026-12-10T16:00:31Z",
   "resuelta": "2026-12-10T06:15:23Z",
-  "resultado_label": null,
-  "fuente_resultado": "metar_parcial",
+  "resultado_label": "0°C",
+  "fuente_resultado": "metar",
   "acerto": true,
-  "decision": "la máxima ya llegó a 0°C (14:00 hora local)",
+  "decision": null,
   "pago": 22.2222,
   "pnl": 12.1672
  }
