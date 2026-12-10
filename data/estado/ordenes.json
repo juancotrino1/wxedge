@@ -2,7 +2,7 @@
  {
   "id": "202612100530-7673866-NO",
   "creada": "2026-12-10T05:30:26Z",
-  "estado": "pendiente",
+  "estado": "cancelada",
   "evento": "1526860",
   "mercado": "7673866",
   "label": "-1°C",
@@ -22,6 +22,8 @@
   "mejor_ask": 0.45,
   "plazo": 0,
   "modelo": "v1-mezcla",
-  "vence": "2026-12-10T16:00:00Z"
+  "vence": "2026-12-10T16:00:00Z",
+  "cerrada": "2026-12-10T06:15:23Z",
+  "motivo": "el mercado salió de la ventana de la regla"
  }
 ]
