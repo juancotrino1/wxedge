@@ -25,5 +25,30 @@
   "vence": "2026-12-10T16:00:00Z",
   "cerrada": "2026-12-10T06:15:23Z",
   "motivo": "el mercado salió de la ventana de la regla"
+ },
+ {
+  "id": "202612121400-7719382-NO",
+  "creada": "2026-12-12T14:00:31Z",
+  "estado": "pendiente",
+  "evento": "1538325",
+  "mercado": "7719382",
+  "label": "78-79°F",
+  "lado": "NO",
+  "ciudad": "Miami",
+  "icao": "KMIA",
+  "fecha": "2026-12-12",
+  "tipo": "max",
+  "unidad": "F",
+  "titulo": "Highest temperature in Miami on December 12?",
+  "precio": 0.39,
+  "acciones": 25.64,
+  "q": 0.4529,
+  "q_bajo": 0.4304,
+  "precio_max": 0.423,
+  "mejor_bid": 0.38,
+  "mejor_ask": 0.42,
+  "plazo": 0,
+  "modelo": "v1-mezcla",
+  "vence": "2026-12-13T05:00:00Z"
  }
 ]

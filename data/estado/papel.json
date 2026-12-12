@@ -52,5 +52,50 @@
   "pago": 22.2222,
   "pnl": 12.1672,
   "oficial": "2026-12-10T17:15:23Z"
+ },
+ {
+  "id": "202612121400-7719382-NO",
+  "abierta": "2026-12-12T14:00:31Z",
+  "evento": "1538325",
+  "mercado": "7719382",
+  "label": "78-79°F",
+  "lado": "NO",
+  "ciudad": "Miami",
+  "icao": "KMIA",
+  "fecha": "2026-12-12",
+  "tipo": "max",
+  "unidad": "F",
+  "titulo": "Highest temperature in Miami on December 12?",
+  "stake": 10.0,
+  "acciones": 23.8095,
+  "precio_medio": 0.42,
+  "comision_por_accion": 0.00244,
+  "costo_total": 10.058,
+  "q": 0.4529,
+  "q_bajo": 0.4304,
+  "ev_neto": 0.0305,
+  "ev_neto_bajo": 0.0079,
+  "ev_total_usd": 0.726,
+  "kelly": 0.0137,
+  "nivel": "candidata",
+  "razones": [
+   "regla maximas-mismo-dia 2026-12-09b (en_prueba): ganancia esperada +0.030 por acción"
+  ],
+  "mejor_bid": 0.38,
+  "mejor_ask": 0.42,
+  "spread": 0.04,
+  "profundidad_usd": 41.9,
+  "horas_al_cierre": 14.99,
+  "plazo": 0,
+  "modelo": "v1-mezcla",
+  "libro_usado": [
+   [
+    0.42,
+    26.99
+   ]
+  ],
+  "estado": "abierta",
+  "marca": 0.4,
+  "marca_ts": "2026-12-12T14:00:31Z"
  }
 ]
