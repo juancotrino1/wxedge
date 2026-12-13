@@ -94,8 +94,16 @@
     26.99
    ]
   ],
-  "estado": "abierta",
+  "estado": "provisional",
   "marca": 0.0015,
-  "marca_ts": "2026-12-13T03:45:25Z"
+  "marca_ts": "2026-12-13T03:45:25Z",
+  "cerrada": "2026-12-13T05:00:29Z",
+  "resuelta": "2026-12-13T05:00:29Z",
+  "resultado_label": "78-79°F",
+  "fuente_resultado": "metar",
+  "acerto": false,
+  "decision": null,
+  "pago": 0.0,
+  "pnl": -10.058
  }
 ]
