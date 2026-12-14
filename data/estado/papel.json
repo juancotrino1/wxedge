@@ -106,5 +106,105 @@
   "pago": 0.0,
   "pnl": -10.058,
   "oficial": "2026-12-13T06:17:07Z"
+ },
+ {
+  "id": "202612140800-7761377-NO",
+  "abierta": "2026-12-14T08:00:39Z",
+  "evento": "1547906",
+  "mercado": "7761377",
+  "label": "5°C",
+  "lado": "NO",
+  "ciudad": "Munich",
+  "icao": "EDDM",
+  "fecha": "2026-12-14",
+  "tipo": "max",
+  "unidad": "C",
+  "titulo": "Highest temperature in Munich on December 14?",
+  "stake": 10.0,
+  "acciones": 11.7509,
+  "precio_medio": 0.851,
+  "comision_por_accion": 0.00127,
+  "costo_total": 10.0149,
+  "q": 0.9094,
+  "q_bajo": 0.8964,
+  "ev_neto": 0.0571,
+  "ev_neto_bajo": 0.0441,
+  "ev_total_usd": 0.671,
+  "kelly": 0.2987,
+  "nivel": "candidata",
+  "razones": [
+   "regla maximas-mismo-dia 2026-12-09b (en_prueba): ganancia esperada +0.057 por acción"
+  ],
+  "mejor_bid": 0.85,
+  "mejor_ask": 0.851,
+  "spread": 0.001,
+  "profundidad_usd": 18.7,
+  "horas_al_cierre": 14.99,
+  "plazo": 0,
+  "modelo": "v1-mezcla",
+  "libro_usado": [
+   [
+    0.851,
+    22.0
+   ]
+  ],
+  "estado": "provisional",
+  "cerrada": "2026-12-14T08:00:39Z",
+  "resuelta": "2026-12-14T08:00:39Z",
+  "resultado_label": null,
+  "fuente_resultado": "metar_parcial",
+  "acerto": true,
+  "decision": "la máxima ya llegó a 6°C (08:50 hora local)",
+  "pago": 11.7509,
+  "pnl": 1.736
+ },
+ {
+  "id": "202612140800-7761378-YES",
+  "abierta": "2026-12-14T08:00:39Z",
+  "evento": "1547906",
+  "mercado": "7761378",
+  "label": "6°C",
+  "lado": "YES",
+  "ciudad": "Munich",
+  "icao": "EDDM",
+  "fecha": "2026-12-14",
+  "tipo": "max",
+  "unidad": "C",
+  "titulo": "Highest temperature in Munich on December 14?",
+  "stake": 10.0,
+  "acciones": 11.7442,
+  "precio_medio": 0.8515,
+  "comision_por_accion": 0.00126,
+  "costo_total": 10.0149,
+  "q": 0.8933,
+  "q_bajo": 0.8794,
+  "ev_neto": 0.0406,
+  "ev_neto_bajo": 0.0266,
+  "ev_total_usd": 0.477,
+  "kelly": 0.1807,
+  "nivel": "candidata",
+  "razones": [
+   "regla maximas-mismo-dia 2026-12-09b (en_prueba): ganancia esperada +0.041 por acción"
+  ],
+  "mejor_bid": 0.79,
+  "mejor_ask": 0.85,
+  "spread": 0.06,
+  "profundidad_usd": 53.4,
+  "horas_al_cierre": 14.99,
+  "plazo": 0,
+  "modelo": "v1-mezcla",
+  "libro_usado": [
+   [
+    0.85,
+    10.0
+   ],
+   [
+    0.86,
+    32.0
+   ]
+  ],
+  "estado": "abierta",
+  "marca": 0.82,
+  "marca_ts": "2026-12-14T08:00:39Z"
  }
 ]
