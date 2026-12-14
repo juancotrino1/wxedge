@@ -448,7 +448,7 @@
   "tz": "Asia/Shanghai",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-14T05:00:00Z"
+  "ultimo_metar": "2026-12-14T05:30:00Z"
  },
  "ZGGG": {
   "lat": 23.392,
@@ -459,7 +459,7 @@
   "tz": "Asia/Shanghai",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-14T05:00:00Z"
+  "ultimo_metar": "2026-12-14T05:30:00Z"
  },
  "ZGSZ": {
   "lat": 22.639,
@@ -470,7 +470,7 @@
   "tz": "Asia/Shanghai",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-14T05:00:00Z"
+  "ultimo_metar": "2026-12-14T05:30:00Z"
  },
  "ZHHH": {
   "lat": 30.783,
@@ -492,7 +492,7 @@
   "tz": "Asia/Shanghai",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-14T05:00:00Z"
+  "ultimo_metar": "2026-12-14T05:30:00Z"
  },
  "ZSQD": {
   "lat": 36.362,
@@ -525,6 +525,6 @@
   "tz": "Asia/Shanghai",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-14T05:00:00Z"
+  "ultimo_metar": "2026-12-14T05:30:00Z"
  }
 }
