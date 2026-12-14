@@ -56,7 +56,7 @@
  {
   "id": "202612140800-7761377-NO",
   "creada": "2026-12-14T08:00:39Z",
-  "estado": "pendiente",
+  "estado": "cancelada",
   "evento": "1547906",
   "mercado": "7761377",
   "label": "5°C",
@@ -76,12 +76,14 @@
   "mejor_ask": 0.851,
   "plazo": 0,
   "modelo": "v1-mezcla",
-  "vence": "2026-12-14T23:00:00Z"
+  "vence": "2026-12-14T23:00:00Z",
+  "cerrada": "2026-12-14T08:15:24Z",
+  "motivo": "el mercado salió de la ventana de la regla"
  },
  {
   "id": "202612140800-7761378-YES",
   "creada": "2026-12-14T08:00:39Z",
-  "estado": "pendiente",
+  "estado": "cancelada",
   "evento": "1547906",
   "mercado": "7761378",
   "label": "6°C",
@@ -101,6 +103,8 @@
   "mejor_ask": 0.85,
   "plazo": 0,
   "modelo": "v1-mezcla",
-  "vence": "2026-12-14T23:00:00Z"
+  "vence": "2026-12-14T23:00:00Z",
+  "cerrada": "2026-12-14T08:15:24Z",
+  "motivo": "el mercado salió de la ventana de la regla"
  }
 ]
