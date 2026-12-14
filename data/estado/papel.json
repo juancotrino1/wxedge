@@ -149,12 +149,12 @@
    ]
   ],
   "estado": "provisional",
-  "cerrada": "2026-12-14T08:00:39Z",
+  "cerrada": "2026-12-14T23:00:31Z",
   "resuelta": "2026-12-14T08:00:39Z",
-  "resultado_label": null,
-  "fuente_resultado": "metar_parcial",
+  "resultado_label": "6°C",
+  "fuente_resultado": "metar",
   "acerto": true,
-  "decision": "la máxima ya llegó a 6°C (08:50 hora local)",
+  "decision": null,
   "pago": 11.7509,
   "pnl": 1.736
  },
@@ -203,8 +203,16 @@
     32.0
    ]
   ],
-  "estado": "abierta",
+  "estado": "provisional",
   "marca": 0.992,
-  "marca_ts": "2026-12-14T22:45:36Z"
+  "marca_ts": "2026-12-14T22:45:36Z",
+  "cerrada": "2026-12-14T23:00:31Z",
+  "resuelta": "2026-12-14T23:00:31Z",
+  "resultado_label": "6°C",
+  "fuente_resultado": "metar",
+  "acerto": true,
+  "decision": null,
+  "pago": 11.7442,
+  "pnl": 1.7293
  }
 ]
