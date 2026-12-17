@@ -52,7 +52,7 @@
   "tz": "Europe/Amsterdam",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-17T22:25:00Z"
+  "ultimo_metar": "2026-12-17T22:55:00Z"
  },
  "EPWA": {
   "lat": 52.163,
@@ -195,7 +195,7 @@
   "tz": "America/Los_Angeles",
   "escala": "tenths",
   "fraccion_grupo_t": 1.0,
-  "ultimo_metar": "2026-12-17T21:56:00Z"
+  "ultimo_metar": "2026-12-17T22:56:00Z"
  },
  "LEMD": {
   "lat": 40.466,
@@ -272,7 +272,7 @@
   "tz": "America/Mexico_City",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-17T21:45:00Z"
+  "ultimo_metar": "2026-12-17T22:40:00Z"
  },
  "MPMG": {
   "lat": 8.967,
@@ -305,7 +305,7 @@
   "tz": "Asia/Riyadh",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-17T22:00:00Z"
+  "ultimo_metar": "2026-12-17T23:00:00Z"
  },
  "OPKC": {
   "lat": 24.902,
@@ -316,7 +316,7 @@
   "tz": "Asia/Karachi",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-17T22:30:00Z"
+  "ultimo_metar": "2026-12-17T23:00:00Z"
  },
  "RCSS": {
   "lat": 25.069,
@@ -393,7 +393,7 @@
   "tz": "America/Sao_Paulo",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-17T22:00:00Z"
+  "ultimo_metar": "2026-12-17T23:00:00Z"
  },
  "UUWW": {
   "lat": 55.592,
@@ -437,7 +437,7 @@
   "tz": "Asia/Singapore",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-17T22:30:00Z"
+  "ultimo_metar": "2026-12-17T23:00:00Z"
  },
  "ZBAA": {
   "lat": 40.082,
