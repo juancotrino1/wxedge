@@ -8,7 +8,7 @@
   "tz": "America/Toronto",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-19T09:00:00Z"
+  "ultimo_metar": "2026-12-19T10:00:00Z"
  },
  "EDDM": {
   "lat": 48.348,
@@ -63,7 +63,7 @@
   "tz": "Europe/Warsaw",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-19T09:30:00Z"
+  "ultimo_metar": "2026-12-19T10:00:00Z"
  },
  "FACT": {
   "lat": -33.965,
@@ -74,7 +74,7 @@
   "tz": "Africa/Johannesburg",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-19T09:00:00Z"
+  "ultimo_metar": "2026-12-19T10:00:00Z"
  },
  "KATL": {
   "lat": 33.62972,
@@ -206,7 +206,7 @@
   "tz": "Europe/Madrid",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-19T09:30:00Z"
+  "ultimo_metar": "2026-12-19T10:00:00Z"
  },
  "LFPB": {
   "lat": 48.967,
@@ -217,7 +217,7 @@
   "tz": "Europe/Paris",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-19T09:30:00Z"
+  "ultimo_metar": "2026-12-19T10:00:00Z"
  },
  "LIMC": {
   "lat": 45.631,
@@ -349,7 +349,7 @@
   "tz": "Asia/Seoul",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-19T09:00:00Z"
+  "ultimo_metar": "2026-12-19T10:00:00Z"
  },
  "RKSI": {
   "lat": 37.469,
@@ -371,7 +371,7 @@
   "tz": "Asia/Manila",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-19T09:00:00Z"
+  "ultimo_metar": "2026-12-19T10:00:00Z"
  },
  "SAEZ": {
   "lat": -34.822,
@@ -382,7 +382,7 @@
   "tz": "America/Argentina/Buenos_Aires",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-19T09:00:00Z"
+  "ultimo_metar": "2026-12-19T10:00:00Z"
  },
  "SBGR": {
   "lat": -23.432,
@@ -481,7 +481,7 @@
   "tz": "Asia/Shanghai",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-19T09:00:00Z"
+  "ultimo_metar": "2026-12-19T10:00:00Z"
  },
  "ZSPD": {
   "lat": 31.146,
@@ -503,7 +503,7 @@
   "tz": "Asia/Shanghai",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-19T09:00:00Z"
+  "ultimo_metar": "2026-12-19T10:00:00Z"
  },
  "ZUCK": {
   "lat": 29.718,
@@ -514,7 +514,7 @@
   "tz": "Asia/Shanghai",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-19T09:00:00Z"
+  "ultimo_metar": "2026-12-19T10:00:00Z"
  },
  "ZUUU": {
   "lat": 30.576,
