@@ -63,7 +63,7 @@
   "tz": "Europe/Warsaw",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-23T16:30:00Z"
+  "ultimo_metar": "2026-12-23T17:00:00Z"
  },
  "FACT": {
   "lat": -33.965,
@@ -206,7 +206,7 @@
   "tz": "Europe/Madrid",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-23T16:30:00Z"
+  "ultimo_metar": "2026-12-23T17:00:00Z"
  },
  "LFPB": {
   "lat": 48.967,
@@ -217,7 +217,7 @@
   "tz": "Europe/Paris",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-23T16:30:00Z"
+  "ultimo_metar": "2026-12-23T17:00:00Z"
  },
  "LIMC": {
   "lat": 45.631,
