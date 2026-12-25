@@ -19,7 +19,7 @@
   "tz": "Europe/Berlin",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-25T08:20:00Z"
+  "ultimo_metar": "2026-12-25T08:50:00Z"
  },
  "EFHK": {
   "lat": 60.327,
@@ -30,7 +30,7 @@
   "tz": "Europe/Helsinki",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-25T08:20:00Z"
+  "ultimo_metar": "2026-12-25T08:50:00Z"
  },
  "EGLC": {
   "lat": 51.505,
@@ -85,7 +85,7 @@
   "tz": "America/New_York",
   "escala": "tenths",
   "fraccion_grupo_t": 1.0,
-  "ultimo_metar": "2026-12-25T07:52:00Z"
+  "ultimo_metar": "2026-12-25T08:52:00Z"
  },
  "KAUS": {
   "lat": 30.1831,
@@ -151,7 +151,7 @@
   "tz": "America/New_York",
   "escala": "tenths",
   "fraccion_grupo_t": 1.0,
-  "ultimo_metar": "2026-12-25T07:51:00Z"
+  "ultimo_metar": "2026-12-25T08:51:00Z"
  },
  "KMIA": {
   "lat": 25.78806,
@@ -173,7 +173,7 @@
   "tz": "America/Chicago",
   "escala": "tenths",
   "fraccion_grupo_t": 1.0,
-  "ultimo_metar": "2026-12-25T07:51:00Z"
+  "ultimo_metar": "2026-12-25T08:51:00Z"
  },
  "KSEA": {
   "lat": 47.44467,
@@ -239,7 +239,7 @@
   "tz": "Asia/Jerusalem",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-25T08:20:00Z"
+  "ultimo_metar": "2026-12-25T08:50:00Z"
  },
  "LTAC": {
   "lat": 40.128,
@@ -448,7 +448,7 @@
   "tz": "Asia/Shanghai",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-25T08:00:00Z"
+  "ultimo_metar": "2026-12-25T08:30:00Z"
  },
  "ZGGG": {
   "lat": 23.392,
@@ -459,7 +459,7 @@
   "tz": "Asia/Shanghai",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-25T08:00:00Z"
+  "ultimo_metar": "2026-12-25T08:30:00Z"
  },
  "ZGSZ": {
   "lat": 22.639,
@@ -470,7 +470,7 @@
   "tz": "Asia/Shanghai",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-25T08:00:00Z"
+  "ultimo_metar": "2026-12-25T08:30:00Z"
  },
  "ZHHH": {
   "lat": 30.783,
@@ -492,7 +492,7 @@
   "tz": "Asia/Shanghai",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-25T08:00:00Z"
+  "ultimo_metar": "2026-12-25T08:30:00Z"
  },
  "ZSQD": {
   "lat": 36.362,
@@ -525,6 +525,6 @@
   "tz": "Asia/Shanghai",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-25T08:00:00Z"
+  "ultimo_metar": "2026-12-25T08:30:00Z"
  }
 }
