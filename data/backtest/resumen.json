@@ -1,7 +1,7 @@
 {
  "ventana": {
-  "desde": "2026-10-06",
-  "hasta": "2026-12-19",
+  "desde": "2026-10-13",
+  "hasta": "2026-12-26",
   "dias": 75
  },
  "tipos": [
@@ -17,1588 +17,1714 @@
   [
    0.01,
    0.003,
-   202156
+   334407
   ],
   [
    0.03,
-   0.01,
-   172702
+   0.0095,
+   256883
   ],
   [
    0.06,
    0.016,
-   94956
+   140753
   ],
   [
    0.1,
    0.015,
-   65960
+   98279
   ],
   [
    0.2,
    0.02,
-   98817
+   148714
   ],
   [
    0.35,
    0.02,
-   124469
+   181380
   ],
   [
    0.501,
    0.02,
-   129450
+   181576
   ]
  ],
  "comision": 0.01,
  "stake": 10.0,
  "fuentes": {
-  "aviationweather": 2772,
-  "weather.gov": 170,
-  "wunderground": 17,
+  "aviationweather": 3030,
+  "weather.gov": 100,
+  "wunderground": 10,
   "otra": 0
  },
  "errores": [
-  "precios 1515338: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
   "precios 1515350: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
-  "precios 1515299: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
-  "precios 1515348: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
-  "precios 1515339: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
   "precios 1515349: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
+  "precios 1515339: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
+  "precios 1515299: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
+  "precios 1515338: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
+  "precios 1515348: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
   "precios 1515351: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
-  "precios 1515352: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
-  "precios 1515354: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
   "precios 1515353: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
+  "precios 1515354: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
+  "precios 1515352: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
   "precios 1515356: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
   "precios 1515357: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
   "precios 1515358: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
-  "precios 1515359: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
-  "precios 1515360: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
   "precios 1515362: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
+  "precios 1515360: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
+  "precios 1515359: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
   "precios 1515367: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
-  "precios 1515371: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
-  "precios 1515391: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
   "precios 1515376: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
   "precios 1515381: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
-  "precios 1515396: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
-  "precios 1515411: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
+  "precios 1515391: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
   "precios 1515401: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
-  "precios 1515416: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
+  "precios 1515396: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
   "precios 1515406: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
+  "precios 1515411: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
+  "precios 1515371: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
   "precios 1515421: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
-  "precios 1515431: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
   "precios 1515426: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
+  "precios 1515431: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
+  "precios 1515416: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
   "precios 1515437: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
-  "precios 1515443: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
+  "precios 1515854: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
   "precios 1515448: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
   "precios 1515851: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
-  "precios 1515854: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
+  "precios 1515443: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
   "precios 1515863: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
-  "precios 1515865: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
   "precios 1515864: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
-  "precios 1515867: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
+  "precios 1515865: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
   "precios 1516321: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
   "precios 1515866: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
-  "precios 1516331: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
-  "precios 1516334: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
+  "precios 1515867: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
   "precios 1516322: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
-  "precios 1516333: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
   "precios 1516332: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
-  "precios 1516335: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
-  "precios 1516337: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
+  "precios 1516331: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
+  "precios 1516333: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
+  "precios 1516334: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
   "precios 1516336: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
+  "precios 1516337: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
   "precios 1521077: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
-  "precios 1521015: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}"
+  "precios 1521078: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}",
+  "precios 1516335: HttpError: clob.polymarket.com: HTTP 410: {\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}"
  ],
- "n_errores": 625,
- "duracion_min": 224.2,
- "generado": "2026-12-21T20:35:05Z",
+ "n_errores": 823,
+ "duracion_min": 14.9,
+ "generado": "2026-12-28T17:59:43Z",
  "version_modelo": "v1-mezcla",
  "cobertura": {
-  "filas": 11836,
-  "ok": 4034,
-  "precio_incoherente": 66,
-  "sin_precio": 868,
-  "precio_viejo": 4,
-  "sin_datos_meteo": 6864,
-  "eventos": 2959,
-  "eventos_evaluados": 1026,
-  "estaciones": 19,
+  "filas": 12560,
+  "ok": 8942,
+  "precio_incoherente": 158,
+  "sin_precio": 3292,
+  "precio_viejo": 6,
+  "sin_modelo": 162,
+  "eventos": 3140,
+  "eventos_evaluados": 2271,
+  "estaciones": 48,
   "por_tipo": {
    "vispera_max": {
-    "ok": 1026,
-    "sin_precio": 217,
-    "sin_datos_meteo": 1716
+    "ok": 2269,
+    "sin_precio": 823,
+    "sin_modelo": 46,
+    "precio_viejo": 1,
+    "precio_incoherente": 1
    },
    "manana_max": {
-    "ok": 1016,
-    "sin_precio": 217,
-    "precio_incoherente": 10,
-    "sin_datos_meteo": 1716
+    "ok": 2254,
+    "sin_precio": 823,
+    "precio_incoherente": 17,
+    "sin_modelo": 46
    },
    "mediodia_max": {
-    "ok": 1007,
-    "precio_incoherente": 15,
-    "sin_precio": 217,
-    "precio_viejo": 4,
-    "sin_datos_meteo": 1716
+    "ok": 2227,
+    "precio_incoherente": 44,
+    "sin_precio": 823,
+    "precio_viejo": 5,
+    "sin_modelo": 41
    },
    "tarde_max": {
-    "ok": 985,
-    "sin_precio": 217,
-    "precio_incoherente": 41,
-    "sin_datos_meteo": 1716
+    "ok": 2192,
+    "sin_precio": 823,
+    "precio_incoherente": 96,
+    "sin_modelo": 29
    }
   }
  },
  "acuerdo_metar_oficial": {
   "weather.gov": {
-   "n": 153,
-   "coinciden": 152
+   "n": 100,
+   "coinciden": 93
   },
   "aviationweather": {
-   "n": 710,
-   "coinciden": 710
+   "n": 2945,
+   "coinciden": 2940
+  },
+  "wunderground": {
+   "n": 10,
+   "coinciden": 10
   }
  },
  "puntajes": [
   {
    "corte": "vispera",
    "tipo": "max",
-   "n": 1026,
-   "dias": 63,
-   "log_modelo": 1.3513,
-   "log_mercado": 1.0956,
-   "dif": 0.2557,
+   "n": 2269,
+   "dias": 56,
+   "log_modelo": 1.4299,
+   "log_mercado": 1.1799,
+   "dif": 0.25,
    "ic": [
-    0.2149,
-    0.2971
+    0.2241,
+    0.277
    ],
-   "brier_modelo": 0.674,
-   "brier_mercado": 0.578,
-   "acierto_modelo": 0.463,
-   "acierto_mercado": 0.5507
+   "brier_modelo": 0.6961,
+   "brier_mercado": 0.6093,
+   "acierto_modelo": 0.4398,
+   "acierto_mercado": 0.5214
   },
   {
    "corte": "vispera",
    "tipo": "todos",
-   "n": 1026,
-   "dias": 63,
-   "log_modelo": 1.3513,
-   "log_mercado": 1.0956,
-   "dif": 0.2557,
+   "n": 2269,
+   "dias": 56,
+   "log_modelo": 1.4299,
+   "log_mercado": 1.1799,
+   "dif": 0.25,
    "ic": [
-    0.2149,
-    0.2971
+    0.2241,
+    0.277
    ],
-   "brier_modelo": 0.674,
-   "brier_mercado": 0.578,
-   "acierto_modelo": 0.463,
-   "acierto_mercado": 0.5507
+   "brier_modelo": 0.6961,
+   "brier_mercado": 0.6093,
+   "acierto_modelo": 0.4398,
+   "acierto_mercado": 0.5214
   },
   {
    "corte": "manana",
    "tipo": "max",
-   "n": 1016,
-   "dias": 63,
-   "log_modelo": 1.4857,
-   "log_mercado": 0.984,
-   "dif": 0.5018,
+   "n": 2254,
+   "dias": 56,
+   "log_modelo": 1.6014,
+   "log_mercado": 1.0659,
+   "dif": 0.5355,
    "ic": [
-    0.4265,
-    0.5774
+    0.4771,
+    0.6006
    ],
-   "brier_modelo": 0.698,
-   "brier_mercado": 0.5292,
-   "acierto_modelo": 0.4301,
-   "acierto_mercado": 0.5827
+   "brier_modelo": 0.7101,
+   "brier_mercado": 0.5624,
+   "acierto_modelo": 0.4144,
+   "acierto_mercado": 0.5421
   },
   {
    "corte": "manana",
    "tipo": "todos",
-   "n": 1016,
-   "dias": 63,
-   "log_modelo": 1.4857,
-   "log_mercado": 0.984,
-   "dif": 0.5018,
+   "n": 2254,
+   "dias": 56,
+   "log_modelo": 1.6014,
+   "log_mercado": 1.0659,
+   "dif": 0.5355,
    "ic": [
-    0.4265,
-    0.5774
+    0.4771,
+    0.6006
    ],
-   "brier_modelo": 0.698,
-   "brier_mercado": 0.5292,
-   "acierto_modelo": 0.4301,
-   "acierto_mercado": 0.5827
+   "brier_modelo": 0.7101,
+   "brier_mercado": 0.5624,
+   "acierto_modelo": 0.4144,
+   "acierto_mercado": 0.5421
   },
   {
    "corte": "mediodia",
    "tipo": "max",
-   "n": 1007,
-   "dias": 63,
-   "log_modelo": 1.1372,
-   "log_mercado": 0.834,
-   "dif": 0.3032,
+   "n": 2227,
+   "dias": 56,
+   "log_modelo": 1.1082,
+   "log_mercado": 0.8639,
+   "dif": 0.2443,
    "ic": [
-    0.2491,
-    0.3597
+    0.2144,
+    0.2745
    ],
-   "brier_modelo": 0.5943,
-   "brier_mercado": 0.4651,
-   "acierto_modelo": 0.5144,
-   "acierto_mercado": 0.6485
+   "brier_modelo": 0.5744,
+   "brier_mercado": 0.4798,
+   "acierto_modelo": 0.5433,
+   "acierto_mercado": 0.6304
   },
   {
    "corte": "mediodia",
    "tipo": "todos",
-   "n": 1007,
-   "dias": 63,
-   "log_modelo": 1.1372,
-   "log_mercado": 0.834,
-   "dif": 0.3032,
+   "n": 2227,
+   "dias": 56,
+   "log_modelo": 1.1082,
+   "log_mercado": 0.8639,
+   "dif": 0.2443,
    "ic": [
-    0.2491,
-    0.3597
+    0.2144,
+    0.2745
    ],
-   "brier_modelo": 0.5943,
-   "brier_mercado": 0.4651,
-   "acierto_modelo": 0.5144,
-   "acierto_mercado": 0.6485
+   "brier_modelo": 0.5744,
+   "brier_mercado": 0.4798,
+   "acierto_modelo": 0.5433,
+   "acierto_mercado": 0.6304
   },
   {
    "corte": "tarde",
    "tipo": "max",
-   "n": 985,
-   "dias": 63,
-   "log_modelo": 0.6767,
-   "log_mercado": 0.413,
-   "dif": 0.2637,
+   "n": 2192,
+   "dias": 56,
+   "log_modelo": 0.4681,
+   "log_mercado": 0.3239,
+   "dif": 0.1443,
    "ic": [
-    0.1843,
-    0.3451
+    0.1236,
+    0.1661
    ],
-   "brier_modelo": 0.3764,
-   "brier_mercado": 0.2301,
-   "acierto_modelo": 0.7086,
-   "acierto_mercado": 0.8335
+   "brier_modelo": 0.2594,
+   "brier_mercado": 0.1777,
+   "acierto_modelo": 0.8052,
+   "acierto_mercado": 0.8736
   },
   {
    "corte": "tarde",
    "tipo": "todos",
-   "n": 985,
-   "dias": 63,
-   "log_modelo": 0.6767,
-   "log_mercado": 0.413,
-   "dif": 0.2637,
+   "n": 2192,
+   "dias": 56,
+   "log_modelo": 0.4681,
+   "log_mercado": 0.3239,
+   "dif": 0.1443,
    "ic": [
-    0.1843,
-    0.3451
+    0.1236,
+    0.1661
    ],
-   "brier_modelo": 0.3764,
-   "brier_mercado": 0.2301,
-   "acierto_modelo": 0.7086,
-   "acierto_mercado": 0.8335
+   "brier_modelo": 0.2594,
+   "brier_mercado": 0.1777,
+   "acierto_modelo": 0.8052,
+   "acierto_mercado": 0.8736
   }
  ],
  "operaciones": [
   {
    "corte": "vispera",
    "tipo": "max",
-   "n": 2901,
-   "eventos": 965,
-   "aciertos": 840,
-   "invertido": 29010.0,
-   "pnl": -8822.87,
-   "roi": -0.3041,
+   "n": 6673,
+   "eventos": 2150,
+   "aciertos": 1954,
+   "invertido": 66730.0,
+   "pnl": -18976.52,
+   "roi": -0.2844,
    "ic_roi": [
-    -0.3759,
-    -0.2211
+    -0.3561,
+    -0.2041
    ],
-   "pnl_medio": -6134.64,
-   "bloqueadas": 468
+   "pnl_medio": -12043.91,
+   "bloqueadas": 835
   },
   {
    "corte": "vispera",
    "tipo": "todos",
-   "n": 2901,
-   "eventos": 965,
-   "aciertos": 840,
-   "invertido": 29010.0,
-   "pnl": -8822.87,
-   "roi": -0.3041,
+   "n": 6673,
+   "eventos": 2150,
+   "aciertos": 1954,
+   "invertido": 66730.0,
+   "pnl": -18976.52,
+   "roi": -0.2844,
    "ic_roi": [
-    -0.3759,
-    -0.2211
+    -0.3561,
+    -0.2041
    ],
-   "pnl_medio": -6134.64,
-   "bloqueadas": 468
+   "pnl_medio": -12043.91,
+   "bloqueadas": 835
   },
   {
    "corte": "manana",
    "tipo": "max",
-   "n": 1845,
-   "eventos": 789,
-   "aciertos": 679,
-   "invertido": 18450.0,
-   "pnl": -3587.29,
-   "roi": -0.1944,
+   "n": 4311,
+   "eventos": 1752,
+   "aciertos": 1696,
+   "invertido": 43110.0,
+   "pnl": -5824.18,
+   "roi": -0.1351,
    "ic_roi": [
-    -0.2723,
-    -0.1037
+    -0.2061,
+    -0.0536
    ],
-   "pnl_medio": -2014.96,
-   "bloqueadas": 1107
+   "pnl_medio": -1377.47,
+   "bloqueadas": 2308
   },
   {
    "corte": "manana",
    "tipo": "todos",
-   "n": 1845,
-   "eventos": 789,
-   "aciertos": 679,
-   "invertido": 18450.0,
-   "pnl": -3587.29,
-   "roi": -0.1944,
+   "n": 4311,
+   "eventos": 1752,
+   "aciertos": 1696,
+   "invertido": 43110.0,
+   "pnl": -5824.18,
+   "roi": -0.1351,
    "ic_roi": [
-    -0.2723,
-    -0.1037
+    -0.2061,
+    -0.0536
    ],
-   "pnl_medio": -2014.96,
+   "pnl_medio": -1377.47,
+   "bloqueadas": 2308
+  },
+  {
+   "corte": "mediodia",
+   "tipo": "max",
+   "n": 4303,
+   "eventos": 1849,
+   "aciertos": 1546,
+   "invertido": 43030.0,
+   "pnl": -8020.12,
+   "roi": -0.1864,
+   "ic_roi": [
+    -0.2424,
+    -0.1314
+   ],
+   "pnl_medio": -3991.59,
    "bloqueadas": 1107
   },
   {
    "corte": "mediodia",
-   "tipo": "max",
-   "n": 1854,
-   "eventos": 833,
-   "aciertos": 635,
-   "invertido": 18540.0,
-   "pnl": -4134.13,
-   "roi": -0.223,
-   "ic_roi": [
-    -0.3076,
-    -0.1335
-   ],
-   "pnl_medio": -2428.83,
-   "bloqueadas": 730
-  },
-  {
-   "corte": "mediodia",
    "tipo": "todos",
-   "n": 1854,
-   "eventos": 833,
-   "aciertos": 635,
-   "invertido": 18540.0,
-   "pnl": -4134.13,
-   "roi": -0.223,
+   "n": 4303,
+   "eventos": 1849,
+   "aciertos": 1546,
+   "invertido": 43030.0,
+   "pnl": -8020.12,
+   "roi": -0.1864,
    "ic_roi": [
-    -0.3076,
-    -0.1335
+    -0.2424,
+    -0.1314
    ],
-   "pnl_medio": -2428.83,
-   "bloqueadas": 730
+   "pnl_medio": -3991.59,
+   "bloqueadas": 1107
   },
   {
    "corte": "tarde",
    "tipo": "max",
-   "n": 1030,
-   "eventos": 551,
-   "aciertos": 303,
-   "invertido": 10300.0,
-   "pnl": -1827.84,
-   "roi": -0.1775,
+   "n": 2125,
+   "eventos": 1121,
+   "aciertos": 511,
+   "invertido": 21250.0,
+   "pnl": -7300.18,
+   "roi": -0.3435,
    "ic_roi": [
-    -0.3333,
-    0.0124
+    -0.4582,
+    -0.2097
    ],
-   "pnl_medio": -289.19,
-   "bloqueadas": 824
+   "pnl_medio": -4934.4,
+   "bloqueadas": 950
   },
   {
    "corte": "tarde",
    "tipo": "todos",
-   "n": 1030,
-   "eventos": 551,
-   "aciertos": 303,
-   "invertido": 10300.0,
-   "pnl": -1827.84,
-   "roi": -0.1775,
+   "n": 2125,
+   "eventos": 1121,
+   "aciertos": 511,
+   "invertido": 21250.0,
+   "pnl": -7300.18,
+   "roi": -0.3435,
    "ic_roi": [
-    -0.3333,
-    0.0124
+    -0.4582,
+    -0.2097
    ],
-   "pnl_medio": -289.19,
-   "bloqueadas": 824
+   "pnl_medio": -4934.4,
+   "bloqueadas": 950
   }
  ],
  "curva": {
   "vispera": [
    [
-    "2026-10-06",
-    -95.34
-   ],
-   [
-    "2026-10-07",
-    -268.31
-   ],
-   [
-    "2026-10-08",
-    -363.26
-   ],
-   [
-    "2026-10-09",
-    -407.81
-   ],
-   [
-    "2026-10-10",
-    -603.45
-   ],
-   [
-    "2026-10-11",
-    -687.74
-   ],
-   [
-    "2026-10-12",
-    -803.91
-   ],
-   [
     "2026-10-13",
-    -939.05
+    -152.99
    ],
    [
     "2026-10-14",
-    -1094.66
+    -352.72
    ],
    [
     "2026-10-15",
-    -1090.82
+    -397.12
    ],
    [
     "2026-10-16",
-    -1239.05
+    -602.93
    ],
    [
     "2026-10-17",
-    -1404.63
+    -791.96
    ],
    [
     "2026-10-18",
-    -1573.73
+    -1006.54
    ],
    [
     "2026-10-19",
-    -1559.92
+    -1038.32
    ],
    [
     "2026-10-20",
-    -1752.32
+    -1297.49
    ],
    [
     "2026-10-21",
-    -1856.41
+    -1464.08
    ],
    [
     "2026-10-22",
-    -1774.8
+    -1440.88
    ],
    [
     "2026-10-23",
-    -2049.29
+    -2052.91
    ],
    [
     "2026-10-24",
-    -2269.74
+    -2430.62
    ],
    [
     "2026-10-25",
-    -2292.42
+    -2646.77
    ],
    [
     "2026-10-26",
-    -2453.08
+    -3094.13
    ],
    [
     "2026-10-27",
-    -2385.57
+    -1817.63
    ],
    [
     "2026-10-28",
-    -2499.27
+    -2149.48
    ],
    [
     "2026-10-29",
-    -2590.43
+    -1839.1
    ],
    [
     "2026-10-30",
-    -2795.32
+    -2487.53
    ],
    [
     "2026-10-31",
-    -2930.95
+    -1950.45
    ],
    [
     "2026-11-01",
-    -2952.96
+    -2098.48
    ],
    [
     "2026-11-02",
-    -3206.02
+    -2428.67
    ],
    [
     "2026-11-03",
-    -3427.47
+    -2946.0
    ],
    [
     "2026-11-04",
-    -3743.66
+    -3659.17
    ],
    [
     "2026-11-05",
-    -4103.56
+    -4521.78
    ],
    [
     "2026-11-06",
-    -4515.67
+    -5186.49
    ],
    [
     "2026-11-07",
-    -4666.06
+    -5415.84
    ],
    [
     "2026-11-08",
-    -4952.05
+    -5489.19
    ],
    [
     "2026-11-09",
-    -5241.03
+    -6037.46
    ],
    [
     "2026-11-10",
-    -5233.69
+    -6257.45
    ],
    [
     "2026-11-11",
-    -5294.33
+    -6632.88
    ],
    [
     "2026-11-12",
-    -5390.56
+    -6808.6
    ],
    [
     "2026-11-13",
-    -5693.47
+    -7160.16
    ],
    [
     "2026-11-14",
-    -5764.59
+    -7102.82
    ],
    [
     "2026-11-15",
-    -5944.5
+    -7668.19
    ],
    [
     "2026-11-16",
-    -6272.01
+    -8305.74
    ],
    [
     "2026-11-17",
-    -6457.92
+    -8855.6
    ],
    [
     "2026-11-18",
-    -6622.06
+    -9384.3
    ],
    [
     "2026-11-19",
-    -6942.11
+    -9854.5
    ],
    [
     "2026-11-20",
-    -6987.91
+    -10199.83
    ],
    [
     "2026-11-21",
-    -7294.02
+    -11049.41
    ],
    [
     "2026-11-22",
-    -7499.2
+    -11776.49
    ],
    [
     "2026-11-23",
-    -7456.65
+    -11950.58
    ],
    [
     "2026-11-24",
-    -7682.46
+    -12609.86
    ],
    [
     "2026-11-25",
-    -7862.65
+    -13196.32
    ],
    [
     "2026-11-26",
-    -7789.16
+    -13712.7
    ],
    [
     "2026-11-27",
-    -7695.02
+    -14121.74
    ],
    [
     "2026-11-28",
-    -7826.43
+    -14733.64
    ],
    [
     "2026-11-29",
-    -8023.25
+    -15478.42
    ],
    [
     "2026-11-30",
-    -8099.05
+    -15842.9
    ],
    [
     "2026-12-01",
-    -8335.16
+    -16540.68
    ],
    [
     "2026-12-02",
-    -8595.1
+    -17044.22
    ],
    [
     "2026-12-03",
-    -8755.31
+    -17504.35
    ],
    [
     "2026-12-04",
-    -9047.91
+    -18260.87
    ],
    [
     "2026-12-05",
-    -9369.25
+    -18587.05
    ],
    [
     "2026-12-06",
-    -8734.27
+    -18282.97
    ],
    [
     "2026-12-07",
-    -8822.87
+    -18976.52
    ]
   ],
   "manana": [
    [
-    "2026-10-06",
-    -92.13
-   ],
-   [
-    "2026-10-07",
-    -100.38
-   ],
-   [
-    "2026-10-08",
-    -197.68
-   ],
-   [
-    "2026-10-09",
-    -243.1
-   ],
-   [
-    "2026-10-10",
-    -254.14
-   ],
-   [
-    "2026-10-11",
-    -295.05
-   ],
-   [
-    "2026-10-12",
-    -424.86
-   ],
-   [
     "2026-10-13",
-    -493.59
+    -101.47
    ],
    [
     "2026-10-14",
-    -586.62
+    -227.95
    ],
    [
     "2026-10-15",
-    -634.63
+    -289.0
    ],
    [
     "2026-10-16",
-    -613.76
+    -312.89
    ],
    [
     "2026-10-17",
-    -666.94
+    -347.36
    ],
    [
     "2026-10-18",
-    -767.2
+    -467.2
    ],
    [
     "2026-10-19",
-    -754.31
+    -452.66
    ],
    [
     "2026-10-20",
-    -818.14
+    -541.39
    ],
    [
     "2026-10-21",
-    -806.03
+    -544.46
    ],
    [
     "2026-10-22",
-    -729.15
+    -480.45
    ],
    [
     "2026-10-23",
-    -774.03
+    -525.74
    ],
    [
     "2026-10-24",
-    -866.93
+    -765.78
    ],
    [
     "2026-10-25",
-    -886.44
+    -656.69
    ],
    [
     "2026-10-26",
-    -995.24
+    -725.85
    ],
    [
     "2026-10-27",
-    -1035.86
+    178.59
    ],
    [
     "2026-10-28",
-    -1148.64
+    371.01
    ],
    [
     "2026-10-29",
-    -1193.55
+    81.84
    ],
    [
     "2026-10-30",
-    -1274.07
+    -41.42
    ],
    [
     "2026-10-31",
-    -1482.16
+    -473.51
    ],
    [
     "2026-11-01",
-    -1681.61
+    -823.16
    ],
    [
     "2026-11-02",
-    -1810.61
+    -1118.52
    ],
    [
     "2026-11-03",
-    -1832.14
+    -1337.94
    ],
    [
     "2026-11-04",
-    -1895.0
+    -1541.07
    ],
    [
     "2026-11-05",
-    -2155.44
+    -1961.68
    ],
    [
     "2026-11-06",
-    -2331.89
+    -2181.52
    ],
    [
     "2026-11-07",
-    -2266.44
+    -2136.65
    ],
    [
     "2026-11-08",
-    -2358.32
+    -2384.06
    ],
    [
     "2026-11-09",
-    -2522.38
+    -2655.98
    ],
    [
     "2026-11-10",
-    -2541.34
+    -2868.29
    ],
    [
     "2026-11-11",
-    -2492.09
+    -2803.82
    ],
    [
     "2026-11-12",
-    -2369.42
+    -2545.99
    ],
    [
     "2026-11-13",
-    -2519.8
+    -2754.5
    ],
    [
     "2026-11-14",
-    -2647.31
+    -2971.69
    ],
    [
     "2026-11-15",
-    -2521.65
+    -3122.35
    ],
    [
     "2026-11-16",
-    -2678.29
+    -3278.01
    ],
    [
     "2026-11-17",
-    -2783.74
+    -3223.0
    ],
    [
     "2026-11-18",
-    -2845.28
+    -3435.63
    ],
    [
     "2026-11-19",
-    -3028.48
+    -3850.06
    ],
    [
     "2026-11-20",
-    -2676.02
+    -3566.04
    ],
    [
     "2026-11-21",
-    -2580.66
+    -3578.75
    ],
    [
     "2026-11-22",
-    -2713.03
+    -3877.33
    ],
    [
     "2026-11-23",
-    -2820.35
+    -3272.47
    ],
    [
     "2026-11-24",
-    -2893.33
+    -3470.66
    ],
    [
     "2026-11-25",
-    -2964.96
+    -3826.65
    ],
    [
     "2026-11-26",
-    -2855.25
+    -3905.66
    ],
    [
     "2026-11-27",
-    -2944.2
+    -4145.4
    ],
    [
     "2026-11-28",
-    -3065.17
+    -4263.61
    ],
    [
     "2026-11-29",
-    -3176.87
+    -4493.94
    ],
    [
     "2026-11-30",
-    -3298.14
+    -4472.62
    ],
    [
     "2026-12-01",
-    -3217.8
+    -4580.79
    ],
    [
     "2026-12-02",
-    -3413.23
+    -4811.11
    ],
    [
     "2026-12-03",
-    -3396.27
+    -4961.02
    ],
    [
     "2026-12-04",
-    -3477.16
+    -5108.89
    ],
    [
     "2026-12-05",
-    -3648.05
+    -5505.14
    ],
    [
     "2026-12-06",
-    -3428.51
+    -5549.63
    ],
    [
     "2026-12-07",
-    -3587.29
+    -5824.18
    ]
   ],
   "mediodia": [
    [
-    "2026-10-06",
-    -84.34
-   ],
-   [
-    "2026-10-07",
-    -73.96
-   ],
-   [
-    "2026-10-08",
-    -134.4
-   ],
-   [
-    "2026-10-09",
-    -224.74
-   ],
-   [
-    "2026-10-10",
-    -295.71
-   ],
-   [
-    "2026-10-11",
-    -375.18
-   ],
-   [
-    "2026-10-12",
-    -429.64
-   ],
-   [
     "2026-10-13",
-    -456.43
+    -77.17
    ],
    [
     "2026-10-14",
-    -574.74
+    -190.33
    ],
    [
     "2026-10-15",
-    -549.13
+    -174.8
    ],
    [
     "2026-10-16",
-    -563.85
+    -225.3
    ],
    [
     "2026-10-17",
-    -547.48
+    -243.91
    ],
    [
     "2026-10-18",
-    -603.93
+    -303.74
    ],
    [
     "2026-10-19",
-    -592.85
+    -332.94
    ],
    [
     "2026-10-20",
-    -691.85
+    -462.17
    ],
    [
     "2026-10-21",
-    -761.52
+    -530.83
    ],
    [
     "2026-10-22",
-    -871.41
+    -660.85
    ],
    [
     "2026-10-23",
-    -880.86
+    -923.07
    ],
    [
     "2026-10-24",
-    -1013.66
+    -1014.86
    ],
    [
     "2026-10-25",
-    -1140.46
+    -936.97
    ],
    [
     "2026-10-26",
-    -867.44
+    -794.72
    ],
    [
     "2026-10-27",
-    -911.55
+    -738.6
    ],
    [
     "2026-10-28",
-    -914.22
+    -888.23
    ],
    [
     "2026-10-29",
-    -1023.63
+    -848.78
    ],
    [
     "2026-10-30",
-    -1205.48
+    -1295.16
    ],
    [
     "2026-10-31",
-    -1292.16
+    -1575.39
    ],
    [
     "2026-11-01",
-    -1460.47
+    -1954.63
    ],
    [
     "2026-11-02",
-    -1624.17
+    -2470.82
    ],
    [
     "2026-11-03",
-    -1803.04
+    -2776.48
    ],
    [
     "2026-11-04",
-    -1944.84
+    -3138.32
    ],
    [
     "2026-11-05",
-    -2082.95
+    -3369.55
    ],
    [
     "2026-11-06",
-    -2298.65
+    -3737.97
    ],
    [
     "2026-11-07",
-    -2403.12
+    -3589.61
    ],
    [
     "2026-11-08",
-    -2566.94
+    -3637.34
    ],
    [
     "2026-11-09",
-    -2733.03
+    -3969.7
    ],
    [
     "2026-11-10",
-    -2618.94
+    -4130.0
    ],
    [
     "2026-11-11",
-    -2657.26
+    -4142.98
    ],
    [
     "2026-11-12",
-    -2747.09
+    -4090.3
    ],
    [
     "2026-11-13",
-    -2864.06
+    -4359.44
    ],
    [
     "2026-11-14",
-    -2970.2
+    -4448.16
    ],
    [
     "2026-11-15",
-    -2924.43
+    -4483.44
    ],
    [
     "2026-11-16",
-    -3037.06
+    -4732.59
    ],
    [
     "2026-11-17",
-    -3027.81
+    -4824.97
    ],
    [
     "2026-11-18",
-    -3152.81
+    -4985.93
    ],
    [
     "2026-11-19",
-    -3360.92
+    -5467.6
    ],
    [
     "2026-11-20",
-    -3385.84
+    -5591.3
    ],
    [
     "2026-11-21",
-    -3384.99
+    -5698.71
    ],
    [
     "2026-11-22",
-    -3509.39
+    -5584.39
    ],
    [
     "2026-11-23",
-    -3527.0
+    -5674.83
    ],
    [
     "2026-11-24",
-    -3770.86
+    -6010.94
    ],
    [
     "2026-11-25",
-    -3961.72
+    -6599.15
    ],
    [
     "2026-11-26",
-    -3911.33
+    -6791.26
    ],
    [
     "2026-11-27",
-    -3762.92
+    -6883.82
    ],
    [
     "2026-11-28",
-    -3916.13
+    -7021.51
    ],
    [
     "2026-11-29",
-    -4061.26
+    -7238.68
    ],
    [
     "2026-11-30",
-    -4044.23
+    -7323.25
    ],
    [
     "2026-12-01",
-    -3814.38
+    -7212.28
    ],
    [
     "2026-12-02",
-    -3828.51
+    -7197.67
    ],
    [
     "2026-12-03",
-    -3653.62
+    -7260.0
    ],
    [
     "2026-12-04",
-    -3679.86
+    -7473.46
    ],
    [
     "2026-12-05",
-    -3900.01
+    -7649.23
    ],
    [
     "2026-12-06",
-    -4068.29
+    -7910.95
    ],
    [
     "2026-12-07",
-    -4134.13
+    -8020.12
    ]
   ],
   "tarde": [
    [
-    "2026-10-06",
-    30.26
-   ],
-   [
-    "2026-10-07",
-    60.85
-   ],
-   [
-    "2026-10-08",
-    397.16
-   ],
-   [
-    "2026-10-09",
-    399.46
-   ],
-   [
-    "2026-10-10",
-    342.57
-   ],
-   [
-    "2026-10-11",
-    517.21
-   ],
-   [
-    "2026-10-12",
-    541.41
-   ],
-   [
     "2026-10-13",
-    637.31
+    75.7
    ],
    [
     "2026-10-14",
-    586.42
+    4.72
    ],
    [
     "2026-10-15",
-    600.67
+    9.78
    ],
    [
     "2026-10-16",
-    589.63
+    -5.26
    ],
    [
     "2026-10-17",
-    551.43
+    -63.6
    ],
    [
     "2026-10-18",
-    502.59
+    -130.74
    ],
    [
     "2026-10-19",
-    389.13
+    -274.41
    ],
    [
     "2026-10-20",
-    388.8
+    234.96
    ],
    [
     "2026-10-21",
-    403.54
+    229.51
    ],
    [
     "2026-10-22",
-    394.71
+    238.02
    ],
    [
     "2026-10-23",
-    286.85
+    -146.29
    ],
    [
     "2026-10-24",
-    157.49
+    -274.94
    ],
    [
     "2026-10-25",
-    292.16
+    -219.15
    ],
    [
     "2026-10-26",
-    173.97
+    -496.9
    ],
    [
     "2026-10-27",
-    108.2
+    -672.84
    ],
    [
     "2026-10-28",
-    -69.65
+    -935.34
    ],
    [
     "2026-10-29",
-    -105.38
+    -653.26
    ],
    [
     "2026-10-30",
-    -160.42
+    -536.58
    ],
    [
     "2026-10-31",
-    -304.64
+    -844.59
    ],
    [
     "2026-11-01",
-    -470.6
+    -1210.8
    ],
    [
     "2026-11-02",
-    -581.41
+    -1472.84
    ],
    [
     "2026-11-03",
-    -659.13
+    -1588.29
    ],
    [
     "2026-11-04",
-    -770.51
+    -1805.11
    ],
    [
     "2026-11-05",
-    -870.75
+    -1999.34
    ],
    [
     "2026-11-06",
-    -974.06
+    -2272.01
    ],
    [
     "2026-11-07",
-    -946.67
+    -2458.47
    ],
    [
     "2026-11-08",
-    -1083.4
+    -2663.27
    ],
    [
     "2026-11-09",
-    -1090.63
+    -2830.26
    ],
    [
     "2026-11-10",
-    -1197.49
+    -2916.61
    ],
    [
     "2026-11-11",
-    -852.12
+    -2705.27
    ],
    [
     "2026-11-12",
-    -635.52
+    -2787.27
    ],
    [
     "2026-11-13",
-    -246.46
+    -2567.32
    ],
    [
     "2026-11-14",
-    -395.57
+    -2945.7
    ],
    [
     "2026-11-15",
-    -477.52
+    -2889.24
    ],
    [
     "2026-11-16",
-    -545.21
+    -3274.16
    ],
    [
     "2026-11-17",
-    -573.3
+    -3495.6
    ],
    [
     "2026-11-18",
-    -657.68
+    -3591.21
    ],
    [
     "2026-11-19",
-    -697.92
+    -3843.96
    ],
    [
     "2026-11-20",
-    -648.65
+    -3955.91
    ],
    [
     "2026-11-21",
-    -791.34
+    -4292.98
    ],
    [
     "2026-11-22",
-    -953.78
+    -4768.29
    ],
    [
     "2026-11-23",
-    -1001.83
+    -4785.08
    ],
    [
     "2026-11-24",
-    -1064.23
+    -4984.47
    ],
    [
     "2026-11-25",
-    -1117.73
+    -5346.03
    ],
    [
     "2026-11-26",
-    -1241.12
+    -5648.56
    ],
    [
     "2026-11-27",
-    -1348.07
+    -5971.83
    ],
    [
     "2026-11-28",
-    -1346.41
+    -5762.98
    ],
    [
     "2026-11-29",
-    -1408.94
+    -5983.45
    ],
    [
     "2026-11-30",
-    -1317.88
+    -6125.21
    ],
    [
     "2026-12-01",
-    -1399.8
+    -6315.4
    ],
    [
     "2026-12-02",
-    -1441.33
+    -6659.15
    ],
    [
     "2026-12-03",
-    -1493.07
+    -6863.44
    ],
    [
     "2026-12-04",
-    -1517.18
+    -6874.69
    ],
    [
     "2026-12-05",
-    -1668.43
+    -7101.37
    ],
    [
     "2026-12-06",
-    -1718.7
+    -7129.49
    ],
    [
     "2026-12-07",
-    -1827.84
+    -7300.18
    ]
   ]
  },
  "estaciones": [
   {
+   "icao": "ZGGG",
+   "ciudad": "Guangzhou",
+   "n": 183,
+   "dif": 0.044,
+   "pnl": 302.23,
+   "ops": 337
+  },
+  {
+   "icao": "RCSS",
+   "ciudad": "Taipei",
+   "n": 222,
+   "dif": 0.053,
+   "pnl": 1419.01,
+   "ops": 399
+  },
+  {
+   "icao": "UUWW",
+   "ciudad": "Moscow",
+   "n": 183,
+   "dif": 0.099,
+   "pnl": -230.03,
+   "ops": 334
+  },
+  {
    "icao": "EFHK",
    "ciudad": "Helsinki",
    "n": 182,
-   "dif": 0.132,
-   "pnl": -451.29,
-   "ops": 210
+   "dif": 0.112,
+   "pnl": -378.9,
+   "ops": 212
+  },
+  {
+   "icao": "MPMG",
+   "ciudad": "Panama City",
+   "n": 173,
+   "dif": 0.137,
+   "pnl": 1259.17,
+   "ops": 292
+  },
+  {
+   "icao": "ZSQD",
+   "ciudad": "Qingdao",
+   "n": 182,
+   "dif": 0.159,
+   "pnl": -559.11,
+   "ops": 309
   },
   {
    "icao": "KSEA",
    "ciudad": "Seattle",
-   "n": 250,
-   "dif": 0.195,
-   "pnl": 986.75,
-   "ops": 530
+   "n": 222,
+   "dif": 0.165,
+   "pnl": 927.77,
+   "ops": 490
+  },
+  {
+   "icao": "LLBG",
+   "ciudad": "Tel Aviv",
+   "n": 182,
+   "dif": 0.171,
+   "pnl": 301.65,
+   "ops": 338
+  },
+  {
+   "icao": "VILK",
+   "ciudad": "Lucknow",
+   "n": 182,
+   "dif": 0.177,
+   "pnl": -787.65,
+   "ops": 289
   },
   {
    "icao": "EGLC",
    "ciudad": "London",
-   "n": 249,
-   "dif": 0.213,
-   "pnl": -1459.91,
-   "ops": 445
-  },
-  {
-   "icao": "CYYZ",
-   "ciudad": "Toronto",
-   "n": 251,
-   "dif": 0.242,
-   "pnl": -713.51,
-   "ops": 560
-  },
-  {
-   "icao": "KLAX",
-   "ciudad": "Los Angeles",
-   "n": 178,
-   "dif": 0.246,
-   "pnl": -1680.37,
-   "ops": 317
+   "n": 221,
+   "dif": 0.188,
+   "pnl": -1323.87,
+   "ops": 392
   },
   {
    "icao": "KMIA",
    "ciudad": "Miami",
-   "n": 247,
-   "dif": 0.246,
-   "pnl": -1129.36,
-   "ops": 403
-  },
-  {
-   "icao": "KORD",
-   "ciudad": "Chicago",
-   "n": 243,
-   "dif": 0.256,
-   "pnl": -1540.52,
-   "ops": 413
+   "n": 219,
+   "dif": 0.192,
+   "pnl": -662.73,
+   "ops": 337
   },
   {
    "icao": "EPWA",
    "ciudad": "Warsaw",
    "n": 181,
-   "dif": 0.263,
-   "pnl": -1058.96,
-   "ops": 361
+   "dif": 0.197,
+   "pnl": -992.78,
+   "ops": 357
   },
   {
-   "icao": "FACT",
-   "ciudad": "Cape Town",
-   "n": 176,
-   "dif": 0.266,
-   "pnl": -794.52,
-   "ops": 357
+   "icao": "RKSI",
+   "ciudad": "Seoul (Incheon)",
+   "n": 184,
+   "dif": 0.204,
+   "pnl": -1461.18,
+   "ops": 322
+  },
+  {
+   "icao": "CYYZ",
+   "ciudad": "Toronto",
+   "n": 223,
+   "dif": 0.213,
+   "pnl": -905.35,
+   "ops": 494
+  },
+  {
+   "icao": "LTFM",
+   "ciudad": "Istanbul",
+   "n": 180,
+   "dif": 0.214,
+   "pnl": -1017.86,
+   "ops": 336
+  },
+  {
+   "icao": "RPLL",
+   "ciudad": "Manila",
+   "n": 183,
+   "dif": 0.221,
+   "pnl": -785.83,
+   "ops": 360
+  },
+  {
+   "icao": "WSSS",
+   "ciudad": "Singapore",
+   "n": 184,
+   "dif": 0.23,
+   "pnl": -1332.41,
+   "ops": 364
+  },
+  {
+   "icao": "KLAX",
+   "ciudad": "Los Angeles",
+   "n": 178,
+   "dif": 0.233,
+   "pnl": -1695.76,
+   "ops": 322
   },
   {
    "icao": "KDEN",
    "ciudad": "Denver",
    "n": 177,
-   "dif": 0.298,
-   "pnl": -317.5,
-   "ops": 366
+   "dif": 0.236,
+   "pnl": -497.83,
+   "ops": 382
+  },
+  {
+   "icao": "KORD",
+   "ciudad": "Chicago",
+   "n": 215,
+   "dif": 0.238,
+   "pnl": -1305.69,
+   "ops": 351
+  },
+  {
+   "icao": "OEJN",
+   "ciudad": "Jeddah",
+   "n": 182,
+   "dif": 0.24,
+   "pnl": -1070.45,
+   "ops": 311
+  },
+  {
+   "icao": "FACT",
+   "ciudad": "Cape Town",
+   "n": 176,
+   "dif": 0.256,
+   "pnl": -732.46,
+   "ops": 349
+  },
+  {
+   "icao": "LTAC",
+   "ciudad": "Ankara",
+   "n": 177,
+   "dif": 0.267,
+   "pnl": -604.08,
+   "ops": 406
+  },
+  {
+   "icao": "WMKK",
+   "ciudad": "Kuala Lumpur",
+   "n": 180,
+   "dif": 0.271,
+   "pnl": -511.72,
+   "ops": 351
+  },
+  {
+   "icao": "ZUCK",
+   "ciudad": "Chongqing",
+   "n": 183,
+   "dif": 0.275,
+   "pnl": -1386.74,
+   "ops": 381
+  },
+  {
+   "icao": "RJTT",
+   "ciudad": "Tokyo",
+   "n": 182,
+   "dif": 0.287,
+   "pnl": -768.81,
+   "ops": 340
   },
   {
    "icao": "KSFO",
    "ciudad": "San Francisco",
    "n": 180,
-   "dif": 0.319,
-   "pnl": -1513.47,
-   "ops": 427
+   "dif": 0.288,
+   "pnl": -1340.92,
+   "ops": 431
+  },
+  {
+   "icao": "NZWN",
+   "ciudad": "Wellington",
+   "n": 181,
+   "dif": 0.298,
+   "pnl": -906.19,
+   "ops": 338
   },
   {
    "icao": "KLGA",
    "ciudad": "NYC",
-   "n": 248,
-   "dif": 0.349,
-   "pnl": -1101.9,
-   "ops": 349
+   "n": 220,
+   "dif": 0.316,
+   "pnl": -828.67,
+   "ops": 295
   },
   {
-   "icao": "KATL",
-   "ciudad": "Atlanta",
-   "n": 249,
-   "dif": 0.365,
-   "pnl": -683.61,
-   "ops": 405
+   "icao": "OPKC",
+   "ciudad": "Karachi",
+   "n": 182,
+   "dif": 0.321,
+   "pnl": -1096.75,
+   "ops": 314
   },
   {
-   "icao": "LEMD",
-   "ciudad": "Madrid",
-   "n": 181,
-   "dif": 0.377,
-   "pnl": -44.38,
-   "ops": 448
+   "icao": "ZHHH",
+   "ciudad": "Wuhan",
+   "n": 180,
+   "dif": 0.322,
+   "pnl": -1487.77,
+   "ops": 411
   },
   {
    "icao": "KHOU",
    "ciudad": "Houston",
    "n": 182,
-   "dif": 0.384,
-   "pnl": -920.84,
-   "ops": 398
+   "dif": 0.335,
+   "pnl": -784.98,
+   "ops": 388
+  },
+  {
+   "icao": "ZSPD",
+   "ciudad": "Shanghai",
+   "n": 184,
+   "dif": 0.35,
+   "pnl": -1463.72,
+   "ops": 291
+  },
+  {
+   "icao": "ZUUU",
+   "ciudad": "Chengdu",
+   "n": 178,
+   "dif": 0.351,
+   "pnl": -1236.55,
+   "ops": 443
+  },
+  {
+   "icao": "SAEZ",
+   "ciudad": "Buenos Aires",
+   "n": 182,
+   "dif": 0.401,
+   "pnl": -1908.13,
+   "ops": 601
   },
   {
    "icao": "EHAM",
    "ciudad": "Amsterdam",
    "n": 182,
-   "dif": 0.429,
-   "pnl": -946.43,
-   "ops": 301
+   "dif": 0.414,
+   "pnl": -1011.01,
+   "ops": 292
+  },
+  {
+   "icao": "SBGR",
+   "ciudad": "Sao Paulo",
+   "n": 177,
+   "dif": 0.414,
+   "pnl": -1832.54,
+   "ops": 531
+  },
+  {
+   "icao": "LEMD",
+   "ciudad": "Madrid",
+   "n": 181,
+   "dif": 0.422,
+   "pnl": 55.57,
+   "ops": 457
+  },
+  {
+   "icao": "KATL",
+   "ciudad": "Atlanta",
+   "n": 221,
+   "dif": 0.433,
+   "pnl": -981.81,
+   "ops": 353
+  },
+  {
+   "icao": "LFPB",
+   "ciudad": "Paris",
+   "n": 184,
+   "dif": 0.433,
+   "pnl": -1132.35,
+   "ops": 361
+  },
+  {
+   "icao": "ZBAA",
+   "ciudad": "Beijing",
+   "n": 183,
+   "dif": 0.437,
+   "pnl": -1031.31,
+   "ops": 361
   },
   {
    "icao": "KDAL",
    "ciudad": "Dallas",
-   "n": 248,
-   "dif": 0.509,
-   "pnl": -2292.69,
-   "ops": 530
+   "n": 220,
+   "dif": 0.472,
+   "pnl": -2041.43,
+   "ops": 461
+  },
+  {
+   "icao": "ZGSZ",
+   "ciudad": "Shenzhen",
+   "n": 183,
+   "dif": 0.487,
+   "pnl": -637.54,
+   "ops": 323
+  },
+  {
+   "icao": "LIMC",
+   "ciudad": "Milan",
+   "n": 182,
+   "dif": 0.505,
+   "pnl": -979.86,
+   "ops": 373
+  },
+  {
+   "icao": "RKPK",
+   "ciudad": "Busan",
+   "n": 182,
+   "dif": 0.513,
+   "pnl": -1505.72,
+   "ops": 376
+  },
+  {
+   "icao": "LFPG",
+   "ciudad": "Paris",
+   "n": 40,
+   "dif": 0.56,
+   "pnl": -643.89,
+   "ops": 95
+  },
+  {
+   "icao": "EDDM",
+   "ciudad": "Munich",
+   "n": 220,
+   "dif": 0.594,
+   "pnl": -2030.13,
+   "ops": 444
   },
   {
    "icao": "KAUS",
    "ciudad": "Austin",
    "n": 182,
-   "dif": 0.583,
-   "pnl": -576.8,
-   "ops": 330
-  },
-  {
-   "icao": "EDDM",
-   "ciudad": "Munich",
-   "n": 248,
-   "dif": 0.618,
-   "pnl": -2132.84,
-   "ops": 480
+   "dif": 0.614,
+   "pnl": -493.89,
+   "ops": 318
   }
  ],
  "veredicto": [
@@ -1620,7 +1746,7 @@
   {
    "corte": "tarde",
    "tipo": "max",
-   "texto": "Máximas, a las 15:00: el mercado pronostica mejor que el modelo; las entradas simuladas no dan un resultado claro."
+   "texto": "Máximas, a las 15:00: el mercado pronostica mejor que el modelo; las entradas simuladas pierden dinero."
   }
  ],
  "estrategia": {
@@ -1649,342 +1775,358 @@
    "max_spread": 0.1,
    "ajuste": "Simulación de máximas del 24-sep al 7-dic-2026 sin ventaja de información: el peso del modelo que minimizó el error frente al mercado en los primeros 50 días fue 0,05 (el modelo casi no aporta). El margen de seguridad se aflojó a la mitad (n_eff 800) para que la regla entre de 1 a 3 veces al día: es el ajuste más suelto que no perdió ni en el periodo de ajuste ni en el de prueba; con pesos del modelo de 0,10 o más, o sin umbral de ganancia, las entradas pierden dinero."
   },
-  "inicio_prueba": "2026-11-25",
+  "inicio_prueba": "2026-12-02",
   "ajuste": {
-   "eventos": 2314,
-   "log_mezcla": 0.7571,
-   "log_mercado": 0.7574,
-   "log_modelo": 1.0715,
-   "dif_mezcla_mercado": -0.0003,
+   "eventos": 5876,
+   "log_mezcla": 0.7566,
+   "log_mercado": 0.7567,
+   "log_modelo": 1.0638,
+   "dif_mezcla_mercado": -0.0001,
    "ic_dif": [
-    -0.0026,
-    0.0022
+    -0.0014,
+    0.0013
    ],
-   "entradas": 67,
-   "aciertos": 28,
-   "invertido": 670.0,
-   "pnl": -172.41,
-   "roi": -0.2573,
+   "entradas": 176,
+   "aciertos": 88,
+   "invertido": 1760.0,
+   "pnl": -158.64,
+   "roi": -0.0901,
    "ic_roi": [
-    -0.502,
-    0.0044
+    -0.2774,
+    0.1125
    ],
-   "dias": 38
+   "dias": 48
   },
   "prueba": {
-   "eventos": 694,
-   "log_mezcla": 0.7112,
-   "log_mercado": 0.7115,
-   "log_modelo": 1.2131,
-   "dif_mezcla_mercado": -0.0003,
+   "eventos": 797,
+   "log_mezcla": 0.7413,
+   "log_mercado": 0.7403,
+   "log_modelo": 1.07,
+   "dif_mezcla_mercado": 0.001,
    "ic_dif": [
-    -0.0048,
-    0.0044
+    -0.0017,
+    0.0043
    ],
-   "entradas": 40,
-   "aciertos": 21,
-   "invertido": 400.0,
-   "pnl": -52.88,
-   "roi": -0.1322,
+   "entradas": 52,
+   "aciertos": 30,
+   "invertido": 520.0,
+   "pnl": -9.08,
+   "roi": -0.0175,
    "ic_roi": [
-    -0.421,
-    0.077
+    -0.28,
+    0.2495
    ],
-   "dias": 12
+   "dias": 6
   },
   "prueba_por_corte": {
    "manana": {
-    "eventos": 237,
-    "log_mezcla": 0.912,
-    "log_mercado": 0.9122,
-    "log_modelo": 1.3908,
-    "dif_mezcla_mercado": -0.0002,
+    "eventos": 273,
+    "log_mezcla": 1.0356,
+    "log_mercado": 1.0308,
+    "log_modelo": 1.6373,
+    "dif_mezcla_mercado": 0.0048,
     "ic_dif": [
-     -0.0046,
-     0.0046
+     0.0006,
+     0.0099
     ],
-    "entradas": 9,
+    "entradas": 13,
     "aciertos": 6,
-    "invertido": 90.0,
-    "pnl": 24.18,
-    "roi": 0.2686,
+    "invertido": 130.0,
+    "pnl": -15.32,
+    "roi": -0.1179,
     "ic_roi": [
-     -0.4507,
-     1.1654
+     -0.6298,
+     0.5339
     ],
     "dias": 6
    },
    "mediodia": {
-    "eventos": 238,
-    "log_mezcla": 0.8212,
-    "log_mercado": 0.8216,
-    "log_modelo": 1.2366,
-    "dif_mezcla_mercado": -0.0004,
+    "eventos": 269,
+    "log_mezcla": 0.8338,
+    "log_mercado": 0.8358,
+    "log_modelo": 1.0572,
+    "dif_mezcla_mercado": -0.002,
     "ic_dif": [
-     -0.0056,
-     0.0051
+     -0.0065,
+     0.0035
     ],
-    "entradas": 20,
+    "entradas": 16,
     "aciertos": 8,
-    "invertido": 200.0,
-    "pnl": -79.33,
-    "roi": -0.3967,
+    "invertido": 160.0,
+    "pnl": -33.34,
+    "roi": -0.2083,
     "ic_roi": [
-     -0.7202,
-     -0.1479
+     -0.6424,
+     0.0271
     ],
-    "dias": 10
+    "dias": 5
    },
    "tarde": {
-    "eventos": 219,
-    "log_mezcla": 0.3743,
-    "log_mercado": 0.3745,
-    "log_modelo": 0.9953,
-    "dif_mezcla_mercado": -0.0002,
+    "eventos": 255,
+    "log_mezcla": 0.3286,
+    "log_mercado": 0.3285,
+    "log_modelo": 0.4761,
+    "dif_mezcla_mercado": 0.0001,
     "ic_dif": [
-     -0.0063,
-     0.0049
+     -0.0032,
+     0.0046
     ],
-    "entradas": 11,
-    "aciertos": 7,
-    "invertido": 110.0,
-    "pnl": 2.28,
-    "roi": 0.0207,
+    "entradas": 23,
+    "aciertos": 16,
+    "invertido": 230.0,
+    "pnl": 39.58,
+    "roi": 0.1721,
     "ic_roi": [
-     -0.4115,
-     0.5973
+     -0.0722,
+     0.491
     ],
-    "dias": 7
+    "dias": 6
    }
   },
   "curva": [
    [
-    "2026-10-07",
-    8.65
-   ],
-   [
-    "2026-10-08",
-    4.68
-   ],
-   [
-    "2026-10-10",
-    20.93
-   ],
-   [
     "2026-10-13",
-    21.19
+    0.26
    ],
    [
     "2026-10-16",
-    13.8
+    3.18
    ],
    [
     "2026-10-17",
-    3.75
+    -6.87
    ],
    [
     "2026-10-18",
-    -6.31
+    -16.93
    ],
    [
     "2026-10-19",
-    -16.35
+    -26.98
    ],
    [
     "2026-10-20",
-    -22.17
+    -32.8
    ],
    [
     "2026-10-21",
-    -32.21
+    -42.83
    ],
    [
     "2026-10-22",
-    -42.28
+    -52.9
    ],
    [
     "2026-10-23",
-    -52.36
+    -62.98
+   ],
+   [
+    "2026-10-24",
+    -83.09
    ],
    [
     "2026-10-25",
-    -69.35
+    -90.36
    ],
    [
     "2026-10-26",
-    -79.41
+    -105.93
+   ],
+   [
+    "2026-10-27",
+    -101.57
    ],
    [
     "2026-10-28",
-    -72.21
+    -94.37
    ],
    [
     "2026-10-29",
-    -46.9
+    -81.97
    ],
    [
     "2026-10-30",
-    -38.4
+    -88.37
+   ],
+   [
+    "2026-10-31",
+    -77.85
    ],
    [
     "2026-11-01",
-    -36.37
+    -49.67
    ],
    [
     "2026-11-02",
-    -34.12
+    -42.3
    ],
    [
     "2026-11-03",
-    -44.18
+    -70.85
    ],
    [
     "2026-11-04",
-    -41.57
+    -78.26
    ],
    [
     "2026-11-05",
-    -51.63
+    -88.32
    ],
    [
     "2026-11-06",
-    -81.76
+    -114.67
    ],
    [
     "2026-11-07",
-    -91.79
+    -122.78
+   ],
+   [
+    "2026-11-08",
+    -132.85
    ],
    [
     "2026-11-09",
-    -89.39
+    -99.45
    ],
    [
     "2026-11-10",
-    -83.03
+    -113.19
+   ],
+   [
+    "2026-11-11",
+    -123.25
    ],
    [
     "2026-11-12",
-    -113.17
+    -153.38
    ],
    [
     "2026-11-13",
-    -123.23
+    -171.67
    ],
    [
     "2026-11-14",
-    -121.63
+    -146.87
    ],
    [
     "2026-11-15",
-    -151.82
+    -177.06
    ],
    [
     "2026-11-16",
-    -146.33
+    -166.45
    ],
    [
     "2026-11-17",
-    -156.37
+    -186.55
    ],
    [
     "2026-11-18",
-    -176.48
+    -197.27
+   ],
+   [
+    "2026-11-19",
+    -197.17
    ],
    [
     "2026-11-20",
-    -186.54
+    -205.42
    ],
    [
     "2026-11-21",
-    -204.77
+    -213.31
    ],
    [
     "2026-11-22",
-    -209.95
+    -216.4
    ],
    [
     "2026-11-23",
-    -166.59
+    -101.3
    ],
    [
     "2026-11-24",
-    -172.41
+    -60.37
    ],
    [
     "2026-11-25",
-    -158.68
+    -46.64
    ],
    [
     "2026-11-26",
-    -145.12
+    -63.24
    ],
    [
     "2026-11-27",
-    -144.6
+    -102.95
    ],
    [
     "2026-11-28",
-    -140.82
+    -85.59
    ],
    [
     "2026-11-29",
-    -160.92
+    -114.34
    ],
    [
     "2026-11-30",
-    -159.75
+    -120.19
+   ],
+   [
+    "2026-12-01",
+    -158.64
    ],
    [
     "2026-12-02",
-    -166.13
+    -208.99
    ],
    [
     "2026-12-03",
-    -196.27
+    -190.98
    ],
    [
     "2026-12-04",
-    -202.7
+    -212.17
    ],
    [
     "2026-12-05",
-    -207.19
+    -185.57
    ],
    [
     "2026-12-06",
-    -227.32
+    -159.17
    ],
    [
     "2026-12-07",
-    -225.29
+    -167.72
    ]
   ],
   "por_lado": {
    "YES": {
     "eventos": 0,
-    "entradas": 7,
-    "aciertos": 6,
-    "invertido": 70.0,
-    "pnl": 18.96,
-    "roi": 0.2709,
+    "entradas": 14,
+    "aciertos": 10,
+    "invertido": 140.0,
+    "pnl": -1.4,
+    "roi": -0.01,
     "ic_roi": [
-     -0.1316,
-     0.8235
+     -0.2943,
+     0.4706
     ],
     "dias": 5
    },
    "NO": {
     "eventos": 0,
-    "entradas": 33,
-    "aciertos": 15,
-    "invertido": 330.0,
-    "pnl": -71.84,
-    "roi": -0.2177,
+    "entradas": 38,
+    "aciertos": 20,
+    "invertido": 380.0,
+    "pnl": -7.67,
+    "roi": -0.0202,
     "ic_roi": [
-     -0.5097,
-     0.0038
+     -0.3976,
+     0.3348
     ],
-    "dias": 11
+    "dias": 6
    }
   }
  }
