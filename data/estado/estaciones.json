@@ -63,7 +63,7 @@
   "tz": "Europe/Warsaw",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-28T19:00:00Z"
+  "ultimo_metar": "2026-12-28T19:30:00Z"
  },
  "FACT": {
   "lat": -33.965,
@@ -217,7 +217,7 @@
   "tz": "Europe/Paris",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-28T19:00:00Z"
+  "ultimo_metar": "2026-12-28T19:30:00Z"
  },
  "LIMC": {
   "lat": 45.631,
