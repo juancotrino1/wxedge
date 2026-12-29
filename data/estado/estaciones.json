@@ -8,7 +8,7 @@
   "tz": "America/Toronto",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-29T09:00:00Z"
+  "ultimo_metar": "2026-12-29T10:00:00Z"
  },
  "EDDM": {
   "lat": 48.348,
@@ -74,7 +74,7 @@
   "tz": "Africa/Johannesburg",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-29T09:00:00Z"
+  "ultimo_metar": "2026-12-29T10:00:00Z"
  },
  "KATL": {
   "lat": 33.62972,
@@ -327,7 +327,7 @@
   "tz": "Asia/Taipei",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-29T09:30:00Z"
+  "ultimo_metar": "2026-12-29T10:00:00Z"
  },
  "RJTT": {
   "lat": 35.553,
@@ -426,7 +426,7 @@
   "tz": "Asia/Kuala_Lumpur",
   "escala": "whole",
   "fraccion_grupo_t": 0.0,
-  "ultimo_metar": "2026-12-29T09:30:00Z"
+  "ultimo_metar": "2026-12-29T10:00:00Z"
  },
  "WSSS": {
   "lat": 1.368,
