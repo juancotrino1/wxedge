@@ -3876,141 +3876,141 @@
   }
  },
  "ZUCK": {
-  "fecha": "2027-01-01T09:45:40Z",
+  "fecha": "2027-01-02T10:00:43Z",
   "cal_version": 3,
   "dias_obs": 45,
   "max": {
    "n": 44,
    "n_eff": 32.2,
-   "sesgo": -0.287,
-   "sesgo_plano": 0.1,
-   "rmse1": 1.429,
-   "rmse2": 1.436,
-   "mae1_crudo": 1.043
+   "sesgo": -0.302,
+   "sesgo_plano": 0.017,
+   "rmse1": 1.315,
+   "rmse2": 1.384,
+   "mae1_crudo": 0.962
   },
   "min": {
    "n": 44,
    "n_eff": 32.2,
-   "sesgo": 0.172,
-   "sesgo_plano": 0.187,
-   "rmse1": 0.776,
-   "rmse2": 0.775,
-   "mae1_crudo": 0.636
+   "sesgo": 0.151,
+   "sesgo_plano": 0.143,
+   "rmse1": 0.746,
+   "rmse2": 0.75,
+   "mae1_crudo": 0.593
   },
   "v1": {
    "max": {
     "modelos": {
      "ecmwf_ifs025": {
-      "sesgo": -1.049,
-      "rmse1": 1.799,
-      "rmse2": 1.825,
+      "sesgo": -1.044,
+      "rmse1": 1.71,
+      "rmse2": 1.751,
       "n": 44
      },
      "ecmwf_aifs025_single": {
-      "sesgo": -0.686,
-      "rmse1": 1.029,
-      "rmse2": 1.105,
+      "sesgo": -0.709,
+      "rmse1": 0.995,
+      "rmse2": 1.054,
       "n": 44
      },
      "gfs_seamless": {
-      "sesgo": 0.077,
-      "rmse1": 1.51,
-      "rmse2": 1.669,
+      "sesgo": 0.012,
+      "rmse1": 1.427,
+      "rmse2": 1.663,
       "n": 44
      },
      "icon_seamless": {
-      "sesgo": 0.108,
-      "rmse1": 1.317,
-      "rmse2": 1.264,
+      "sesgo": 0.087,
+      "rmse1": 1.257,
+      "rmse2": 1.206,
       "n": 44
      },
      "meteofrance_seamless": {
-      "sesgo": -1.368,
-      "rmse1": 1.67,
-      "rmse2": 1.812,
+      "sesgo": -1.471,
+      "rmse1": 1.645,
+      "rmse2": 1.791,
       "n": 44
      },
      "ukmo_seamless": {
-      "sesgo": 0.16,
-      "rmse1": 1.493,
-      "rmse2": 1.816,
+      "sesgo": 0.127,
+      "rmse1": 1.437,
+      "rmse2": 1.744,
       "n": 44
      },
      "jma_seamless": {
-      "sesgo": -1.067,
-      "rmse1": 1.617,
-      "rmse2": 1.739,
+      "sesgo": -1.091,
+      "rmse1": 1.563,
+      "rmse2": 1.639,
       "n": 44
      },
      "gem_seamless": {
-      "sesgo": 1.762,
-      "rmse1": 1.457,
-      "rmse2": 1.365,
+      "sesgo": 1.744,
+      "rmse1": 1.399,
+      "rmse2": 1.295,
       "n": 44
      }
     },
     "blend": {
-     "rmse1": 1.185,
+     "rmse1": 1.137,
      "n1": 44,
-     "rmse2": 1.206,
+     "rmse2": 1.136,
      "n2": 44
     }
    },
    "min": {
     "modelos": {
      "ecmwf_ifs025": {
-      "sesgo": 0.87,
-      "rmse1": 1.13,
-      "rmse2": 1.265,
+      "sesgo": 0.816,
+      "rmse1": 1.104,
+      "rmse2": 1.261,
       "n": 44
      },
      "ecmwf_aifs025_single": {
-      "sesgo": -0.755,
-      "rmse1": 0.87,
-      "rmse2": 0.982,
+      "sesgo": -0.796,
+      "rmse1": 0.858,
+      "rmse2": 0.972,
       "n": 44
      },
      "gfs_seamless": {
-      "sesgo": -0.639,
-      "rmse1": 1.259,
-      "rmse2": 1.29,
+      "sesgo": -0.61,
+      "rmse1": 1.231,
+      "rmse2": 1.292,
       "n": 44
      },
      "icon_seamless": {
-      "sesgo": 0.287,
-      "rmse1": 0.825,
-      "rmse2": 0.957,
+      "sesgo": 0.245,
+      "rmse1": 0.811,
+      "rmse2": 0.948,
       "n": 44
      },
      "meteofrance_seamless": {
-      "sesgo": 0.128,
-      "rmse1": 1.061,
-      "rmse2": 1.357,
+      "sesgo": 0.157,
+      "rmse1": 1.042,
+      "rmse2": 1.338,
       "n": 44
      },
      "ukmo_seamless": {
-      "sesgo": 1.705,
-      "rmse1": 1.659,
-      "rmse2": 1.819,
+      "sesgo": 1.668,
+      "rmse1": 1.624,
+      "rmse2": 1.777,
       "n": 44
      },
      "jma_seamless": {
-      "sesgo": 1.054,
-      "rmse1": 1.464,
-      "rmse2": 1.451,
+      "sesgo": 1.015,
+      "rmse1": 1.415,
+      "rmse2": 1.419,
       "n": 44
      },
      "gem_seamless": {
-      "sesgo": 3.136,
-      "rmse1": 1.33,
-      "rmse2": 1.383,
+      "sesgo": 3.254,
+      "rmse1": 1.394,
+      "rmse2": 1.466,
       "n": 44
      }
     },
     "blend": {
-     "rmse1": 0.729,
+     "rmse1": 0.713,
      "n1": 44,
-     "rmse2": 0.742,
+     "rmse2": 0.733,
      "n2": 44
     }
    }
